@@ -12,9 +12,15 @@ const pathOf = (url) => new URL(url).pathname;
  * đều nằm trong cùng container `user-profile__skills-v2-modal`.
  */
 class SkillSuggestionHelper {
-  /** @param {import('./ProfileSkillPage').ProfileSkillPage} owner */
-  constructor(owner) {
+  /**
+   * @param {import('./ProfileSkillPage').ProfileSkillPage} owner
+   * @param {{ counterHiddenWhenEmpty?: boolean }} [options]
+   *   counterHiddenWhenEmpty: Mobile Web chỉ hiện "Kỹ năng đã chọn · Đã chọn x/20" khi có ít nhất 1 skill;
+   *   lúc chưa chọn gì trang hiện trạng thái trống "Bạn chưa cập nhật kỹ năng nào" (Figma node 16384:122377 / 16384:122411).
+   */
+  constructor(owner, { counterHiddenWhenEmpty = false } = {}) {
     this.owner = owner;
+    this.counterHiddenWhenEmpty = counterHiddenWhenEmpty;
     this.page = owner.page;
     this.editor = owner.skillsEditor;
     this.card = this.editor.getByRole('region', { name: 'Gợi ý kỹ năng' });
@@ -22,6 +28,7 @@ class SkillSuggestionHelper {
     this.chips = this.card.locator('[id^="skill-suggestions-"]').getByRole('button');
     this.selectedSkills = this.editor.locator('[data-test-id="common__chip"]');
     this.counter = this.editor.getByText(/^Đã chọn \d+\/20$/);
+    this.emptySelectedState = this.editor.getByText('Bạn chưa cập nhật kỹ năng nào', { exact: true });
     this.editorSearchInput = this.editor.getByPlaceholder('Nhập kỹ năng');
     this.editorTitle = this.editor.getByRole('heading', { name: 'Kỹ năng', exact: true });
     // Desktop: "Lưu thông tin"; Mobile Web (trang Kỹ năng): "Lưu thay đổi"
@@ -48,7 +55,8 @@ class SkillSuggestionHelper {
   async openEditor() {
     await this.owner.actions.click(this.owner.btnOpenSkillsEditor, { timeout: 20000 });
     await this.owner.actions.waitForVisible(this.editorSearchInput, { timeout: 15000 });
-    await expect(this.counter).toBeVisible({ timeout: 15000 });
+    const loaded = this.counterHiddenWhenEmpty ? this.counter.or(this.emptySelectedState) : this.counter;
+    await expect(loaded.first()).toBeVisible({ timeout: 15000 });
   }
 
   /**
@@ -133,6 +141,12 @@ class SkillSuggestionHelper {
   }
 
   async expectSelectedCount(count) {
+    if (count === 0 && this.counterHiddenWhenEmpty) {
+      await expect(this.emptySelectedState).toBeVisible();
+      await expect(this.counter).toBeHidden();
+      await expect(this.selectedSkills).toHaveCount(0);
+      return;
+    }
     await expect(this.counter).toHaveText(`Đã chọn ${count}/20`);
     await expect(this.selectedSkills).toHaveCount(count);
   }

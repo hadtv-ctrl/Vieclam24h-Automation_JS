@@ -1,5 +1,6 @@
 const { expect } = require('@playwright/test');
 const { ProfileSkillPage } = require('../desktop/profile/ProfileSkillPage');
+const { SkillSuggestionHelper } = require('../desktop/profile/SkillSuggestionHelper');
 
 /**
  * Trang Kỹ năng + bottom sheet "Thêm kỹ năng" trên Mobile Web — Skill Normalization v1.1 (JS-8828).
@@ -15,6 +16,8 @@ class MobileProfileSkillPage extends ProfileSkillPage {
     this.selectedCounter = this.skillsSheet.getByText(/^Đã chọn \d+\/20$/);
     this.suggestionPanel = this.skillsSheet;
     this.btnSave = this.skillsSheet.getByRole('button', { name: 'Lưu kỹ năng' });
+    // Trang Kỹ năng mobile ẩn bộ đếm "Đã chọn x/20" khi chưa chọn skill nào (theo Figma)
+    this.suggestions = new SkillSuggestionHelper(this, { counterHiddenWhenEmpty: true });
   }
 
   selectedChip(skillName) {
