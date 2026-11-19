@@ -1,5 +1,6 @@
 const { BasePage } = require('../BasePage');
 const { LoginOtpRequest } = require('./login/LoginOtpRequest');
+const { LoginModalSession } = require('./login/LoginModalSession');
 
 class LoginPopup extends BasePage {
   /**
@@ -82,6 +83,7 @@ class LoginPopup extends BasePage {
     ({ zaloOtpBtn: this.zaloOtpBtn, smsOtpBtn: this.smsOtpBtn, otherMethodsBtn: this.otherMethodsBtn, otpExpiryText: this.otpExpiryText, requestOtpBtn: this.requestOtpBtn } = this.otpRequest);
     // Giữ API public cũ của LoginPopup: ủy quyền sang LoginOtpRequest.DELEGATED_METHODS
     for (const name of LoginOtpRequest.DELEGATED_METHODS) this[name] = (...args) => this.otpRequest[name](...args);
+    this.modalSession = new LoginModalSession(this);
   }
 
   async clickLoginHeader() {
@@ -212,6 +214,10 @@ class LoginPopup extends BasePage {
   async clickResendOtp() {
     return this.actions.click(this.resendOtpBtn);
   }
+
+  /** Đăng nhập SĐT + OTP SMS / đóng popup đang mở: xem pages/desktop/login/LoginModalSession.js */
+  async loginWithPhoneOtpInOpenModal(user) { return this.modalSession.loginWithPhoneOtpInOpenModal(user); }
+  async closeLoginModal() { return this.modalSession.closeLoginModal(); }
 }
 
 module.exports = { LoginPopup };

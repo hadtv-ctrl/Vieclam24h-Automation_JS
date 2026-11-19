@@ -1,6 +1,7 @@
 const { BasePage } = require('../BasePage');
 const { HomePopupHelper } = require('./home/HomePopupHelper');
 const { HomeSessionHelper } = require('./home/HomeSessionHelper');
+const { HomeViewedJobCardHelper } = require('./home/HomeViewedJobCardHelper');
 const { PageHealthMonitor } = require('../base/PageHealthMonitor');
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -27,6 +28,7 @@ class HomePage extends BasePage {
     this.noCVJobLink = page.getByRole('link', { name: 'Việc không cần CV' });
     this.homePopupHelper = new HomePopupHelper(this);
     this.sessionHelper = new HomeSessionHelper(this);
+    this.viewedJobCardHelper = new HomeViewedJobCardHelper(this);
     this.lotteJobLink = page.getByRole('link', { name: 'Nhân Viên Bán Hàng - Lotte' });
   }
 
@@ -174,6 +176,14 @@ class HomePage extends BasePage {
   }
 
   async logout() { return this.sessionHelper.logout(); }
+
+  // --- HomeViewedJobCardHelper (home/HomeViewedJobCardHelper.js) — JS-8944 login section ---
+  async expectViewedJobCardVisible(job) { return this.viewedJobCardHelper.expectViewedJobCardVisible(job); }
+  async expectDefaultLoginSectionVisible() { return this.viewedJobCardHelper.expectDefaultLoginSectionVisible(); }
+  async expectNoGuestLoginSection() { return this.viewedJobCardHelper.expectNoGuestLoginSection(); }
+  async openViewedJobFromCard() { return this.viewedJobCardHelper.openViewedJobFromCard(); }
+  async clickViewedJobCardLogin() { return this.viewedJobCardHelper.clickCardLogin(); }
+  async clickDefaultLoginSectionLogin() { return this.viewedJobCardHelper.clickDefaultLogin(); }
 }
 
 module.exports = { HomePage };

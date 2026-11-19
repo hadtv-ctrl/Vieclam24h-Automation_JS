@@ -4,9 +4,11 @@
       "label": "QC",
       "baseURL": "https://seeker.vl24hv2.qc.sieuviet-team.com",
       "apiBaseURL": "https://api.vl24hv2.qc.sieuviet-team.com",
+      "adminURL": "https://admin.vl24hv2.qc.sieuviet-team.com",
       "_siteLabels": {
-        "baseURL": "Cổng Quản Trị Admin",
-        "apiBaseURL": "Backend REST API"
+        "baseURL": "Cổng Quản Trị Site page JS",
+        "apiBaseURL": "Backend REST API",
+        "adminURL": "Cổng Admin Hệ Thống"
       }
     },
     "stg": {

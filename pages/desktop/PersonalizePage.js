@@ -108,12 +108,13 @@ class PersonalizePage extends BasePage {
   async select5Locations(options) { return this.onboardingHelper.select5Locations(options); }
   async select6thLocationIfAvailable() { return this.onboardingHelper.select6thLocationIfAvailable(); }
   async openExtendedLocationsDropdown() { return this.onboardingHelper.openExtendedLocationsDropdown(); }
-  async completeStep1JobTitle(jobTitle) { return this.onboardingHelper.completeStep1JobTitle(jobTitle); }
-  async completeStep2Locations(locations) { return this.onboardingHelper.completeStep2Locations(locations); }
-  async completeStep3Salary(minSalary, maxSalary) { return this.onboardingHelper.completeStep3Salary(minSalary, maxSalary); }
+  async completeLocationStep(locations) { return this.onboardingHelper.completeLocationStep(locations); }
+  async completeSalaryStep(minSalary, maxSalary) { return this.onboardingHelper.completeSalaryStep(minSalary, maxSalary); }
+  async completeJobTitleStep(jobTitle) { return this.onboardingHelper.completeJobTitleStep(jobTitle); }
+  async expectMiniOnboardingStep(stepNumber) { return this.onboardingHelper.expectMiniOnboardingStep(stepNumber); }
+  async expectJobListWithoutMiniOnboarding() { return this.onboardingHelper.expectJobListWithoutMiniOnboarding(); }
   async verifyPersonalizedPageAfterOnboarding(options) { return this.onboardingHelper.verifyPersonalizedPageAfterOnboarding(options); }
-  async reachOnboardingStep1JobTitle(phone, otp, fullName) { return this.onboardingHelper.reachOnboardingStep1JobTitle(phone, otp, fullName); }
-  async reachOnboardingStep2Locations(phone, otp, fullName) { return this.onboardingHelper.reachOnboardingStep2Locations(phone, otp, fullName); }
+  async reachMiniOnboardingFirstStep(phone, otp, fullName) { return this.onboardingHelper.reachMiniOnboardingFirstStep(phone, otp, fullName); }
   async deselectLocation(btnName = 'Cần Thơ', options = {}) { return this.onboardingHelper.toggleLocation(btnName, 'location_deselected', options); }
   async selectSingleLocation(btnName = 'Cần Thơ', options = {}) { return this.onboardingHelper.toggleLocation(btnName, 'location_selected', options); }
 

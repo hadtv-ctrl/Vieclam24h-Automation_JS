@@ -2,7 +2,7 @@
 id: REQ-007
 title: Tìm kiếm việc làm qua trợ lý Chop AI chatbot
 status: Confirmed
-version: 1.1
+version: 1.2
 risk: medium
 owner: QA
 test_cases: test-cases/REQ-007-tim-viec-qua-chop-ai-chatbot.md
@@ -13,7 +13,7 @@ test_cases: test-cases/REQ-007-tim-viec-qua-chop-ai-chatbot.md
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã | REQ-007 |
-| Phiên bản | 1.1 |
+| Phiên bản | 1.2 — 19/11/2026: thêm AC-097, AC-098 (regression JS-9033, JS-9023) |
 | Vai trò | Người tìm việc đã đăng nhập hoặc khách vãng lai |
 | Nguồn dựng | Automation hiện có, dựng ngược theo AI_PROMPTS.md mục 3.4 |
 | Trạng thái tổng thể | Confirmed |
@@ -71,6 +71,25 @@ Hệ thống cung cấp trợ lý ảo thông minh Chop AI Chatbot cho phép ng�
 - Trạng thái: Confirmed (JS-8786; PO xác nhận định dạng chip ở B15).
 - Nguồn: tests/e2e/desktop/chop-web-cau-mau-theo-config-bdd.spec.js
 
+### AC-097 — Job title viết hoa trùng title gợi ý không tạo bản trùng trong filter Occupation (JS-9033)
+
+**Given** người dùng đã đăng nhập tìm việc trong Chớp với job title viết HOA (vd. "KẾ TOÁN NỘI BỘ")
+**When** người dùng mở danh sách kết quả và filter Occupation
+**Then** chip Occupation chỉ hiển thị title chuẩn trong list gợi ý của API ("Kế toán nội bộ"), không có "+1"
+**And** trong panel Occupation chỉ có đúng 1 title được chọn, không có thêm bản viết HOA do người dùng nhập (so sánh không phân biệt hoa/thường).
+
+- Trạng thái: Confirmed (QC 19/11/2026; bug JS-9033 đã fix, verify trên MR-802 ngày 17/11/2026).
+- Nguồn: tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js (TC-210)
+
+### AC-098 — Xoá job title trong filter Occupation thì không cho Áp dụng (JS-9023)
+
+**Given** filter Occupation đang có job title từ câu tìm kiếm
+**When** người dùng xoá job title trong panel Occupation
+**Then** nút "Áp dụng" bị disabled; muốn bỏ lọc theo job title chỉ có thể bấm "Xoá bộ lọc".
+
+- Trạng thái: Confirmed (QC 19/11/2026; trước fix, bấm Áp dụng vẫn lọc theo job title cũ).
+- Nguồn: tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js (TC-211)
+
 ## Nghiệp vụ và độ phủ Automation
 
 | Nhánh nghiệp vụ | Tình trạng | Test Case / Ghi chú |
@@ -82,6 +101,7 @@ Hệ thống cung cấp trợ lý ảo thông minh Chop AI Chatbot cho phép ng�
 | Lọc nâng cao chi tiết việc làm (Lương, kinh nghiệm, cấp bậc) | **Đã phủ** | tests/e2e/desktop/job_search_filter_detail-bdd.spec.js |
 | Chatbot không tìm thấy việc làm phù hợp | Chưa phủ | Kiểm tra hiển thị empty state khi từ khóa không có kết quả |
 | Câu mẫu Chớp Web theo cấu hình admin (floating panel, Hỏi Chớp, dropdown tìm kiếm) | **Đã phủ** | AC-027, AC-028, AC-029 (TC-107..TC-109) |
+| Filter Occupation: job title khác hoa/thường, xoá job title rồi Áp dụng | **Đã phủ** | AC-097, AC-098 (TC-210, TC-211) — regression JS-9033, JS-9023 |
 | Ứng tuyển trực tiếp từ trong danh sách bot | Chưa phủ | Luồng bấm nút apply ngay trong Job Drawer của bot |
 
 ## Open questions

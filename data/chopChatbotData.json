@@ -5,11 +5,21 @@
   "industryOption": "Nhân viên kinh doanh xuất nhậ",
   "locationFilter": {
     "city": "TP.HCM",
-    "districts": ["Quận 1", "Quận 4", "Quận 3"]
+    "districts": [
+      "Quận 1",
+      "Quận 4",
+      "Quận 3"
+    ]
   },
   "expectedLocationDisplay": "Quận 1, Quận 3, Quận",
   "salaryHighOption": "Từ 15 triệu trở lên",
   "experienceKeyword": "kinh nghiệm 3 năm",
   "experienceFilterFrom": "3 năm",
-  "experienceFilterTo": "2 năm"
+  "experienceFilterTo": "2 năm",
+  "occupationRegression": {
+    "_comment": "JS-9033/JS-9023: job title viết HOA trong câu chat phải khớp không phân biệt hoa/thường với title trong list suggest của API",
+    "chatQuery": "tìm việc KẾ TOÁN NỘI BỘ tại TP.HCM lương từ 10 triệu",
+    "typedTitle": "KẾ TOÁN NỘI BỘ",
+    "suggestedTitle": "Kế toán nội bộ"
+  }
 }

@@ -107,3 +107,22 @@ Only record a lesson after the issue is reproducible and its root cause is known
 - Preventive rule: Do not call `closeAdsIfVisible()` on pages whose own floating panels or dialogs are under test. Prefer deterministic suppression of timed popups over closing them after they appear.
 - Regression check: `npx playwright test tests/e2e/desktop/chop-web-cau-mau-theo-config-bdd.spec.js tests/e2e/mobile-web/chop-web-cau-mau-theo-config-bdd.mobile.spec.js --project="Desktop Regression Tests" --project="Mobile Chrome Regression Tests"`.
 - Related files: `pages/desktop/ChopWebEntryPage.js`, `pages/mobile-web/MobileChopWebEntryPage.js`, `core/utils/chopWebApiHelper.js`.
+
+### 2026-11-19 — Lượt xem hợp lệ Job detail, ảnh full-page và query tìm kiếm (JS-8944, JS-8838)
+
+- Date: 2026-11-19
+- Area: Synchronization & evidence (`pages/desktop/JobDetailPage.js`, `pages/desktop/search/JobSearchAlertSectionHelper.js`)
+- Symptom:
+  1. Tua giờ bằng `page.clock.runFor()` / `fastForward()` để mô phỏng 20 giây xem Job detail làm tab treo tới hết timeout ("Target page, context or browser has been closed").
+  2. Job mở mà không cuộn vẫn được tính lượt xem hợp lệ (TC-191 fail).
+  3. Từ khoá "zzq khong co ket qua" hiển thị trong ô tìm kiếm thành "zzq+khong+co+ket+qua".
+  4. Đếm job card bằng `a[data-job-id]` sai khi đã đăng nhập (khối việc gợi ý cũng dùng thẻ này) và sai ở trang 2 / trang SEO.
+- Root cause:
+  1. Một timer của trang tự lặp khi giờ giả nhảy, nên Playwright clock không dùng được trên site này.
+  2. `capture()` mặc định chụp full-page, làm khối "Địa điểm làm việc" lọt vào viewport và kích hoạt IntersectionObserver của trang.
+  3. `URLSearchParams` mã hoá khoảng trắng thành `+`, site không giải mã `+`.
+  4. Danh sách kết quả chính có `open_from=0201_<trang>_*` (search) hoặc `0401_<trang>_*` (trang SEO); khối gợi ý dùng mã khác.
+- Correct pattern: chờ trạng thái thật (`expect.poll` trên `localStorage.vl24h_valid_viewed_jobs`) thay vì tua giờ; ca "chưa đủ điều kiện" dùng tab thứ hai làm mốc thời gian; bước kiểm "chưa cuộn" chỉ chụp viewport (`capture(name, false)`); dựng query bằng `encodeURIComponent`; lọc job card theo `RESULT_JOB_CARD_SELECTOR`.
+- Preventive rule: không dùng Playwright clock cho tính năng đếm thời gian trên site này; không chụp full-page ở bước mà vị trí cuộn là điều kiện nghiệp vụ.
+- Regression check: `npx playwright test tests/e2e/desktop/smart-login-nudge-card-trang-chu-js-8944.spec.js --project="Desktop Regression Tests"`.
+- Related files: `pages/desktop/JobDetailPage.js`, `pages/desktop/search/JobSearchAlertSectionHelper.js`, `pages/desktop/search/JobGoalNudgeHelper.js`.

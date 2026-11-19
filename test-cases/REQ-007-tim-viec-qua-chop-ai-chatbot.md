@@ -12,6 +12,8 @@
 | TC-107 | AC-027 | Khách vãng lai thấy 3 câu mẫu đầu của cấu hình admin ở floating panel, dialog Hỏi Chớp và dropdown tìm kiếm | P1 | Có | tests/e2e/desktop/chop-web-cau-mau-theo-config-bdd.spec.js<br>tests/e2e/mobile-web/chop-web-cau-mau-theo-config-bdd.mobile.spec.js |
 | TC-108 | AC-028 | Khách chọn câu mẫu ở floating panel, gửi và đăng nhập thì Chớp nhận đúng câu đã chọn | P1 | Có | tests/e2e/desktop/chop-web-cau-mau-theo-config-bdd.spec.js |
 | TC-109 | AC-029 | Ứng viên có job goal không có mức lương thấy chip lương lấy câu salary_min đầu tiên của cấu hình | P1 | Có | tests/e2e/desktop/chop-web-cau-mau-theo-config-bdd.spec.js |
+| TC-210 | AC-097 | Job title viết HOA trùng title gợi ý thì filter Occupation chỉ có 1 title, không hiện "+1" (regression JS-9033) | P1 | Có | tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js |
+| TC-211 | AC-098 | Xoá job title trong filter Occupation thì nút Áp dụng bị disabled, chỉ còn Xoá bộ lọc (regression JS-9023) | P1 | Có | tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js |
 
 
 ## Chi tiết
@@ -145,3 +147,22 @@
 |---|---|---|
 | 1 | Đăng nhập ở trang chủ, mở dialog "Hỏi Chớp" | Có 3 chip |
 | 2 | Kiểm tra chip | Chip 1–2 bắt đầu bằng "Tôi muốn tìm việc" (cá nhân hoá theo job goal); chip 3 là câu `salary_min` đầu tiên trong cấu hình |
+
+### TC-210 — Occupation viết HOA không tạo "+1" (JS-9033)
+
+- **Tiền điều kiện:** tài khoản ứng viên tạo từ API, đăng nhập trong Chớp (`/chop-tro-ly-ai.html`). Dữ liệu `data/chopChatbotData.json` → `occupationRegression`.
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Gửi "tìm việc KẾ TOÁN NỘI BỘ tại TP.HCM lương từ 10 triệu", mở danh sách kết quả | Drawer "Công việc gợi ý cho bạn" mở |
+| 2 | Xem chip Occupation | Chỉ "Kế toán nội bộ", không có "+1" |
+| 3 | Mở filter Occupation | Đúng 1 option được chọn (icon check) và chỉ có 1 option "Kế toán nội bộ" bất kể hoa/thường |
+
+### TC-211 — Xoá job title thì Áp dụng disabled (JS-9023)
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Như TC-210 bước 1, mở filter Occupation | Có 1 job title được chọn |
+| 2 | Bấm X xoá job title trong ô tìm kiếm ngành nghề | Ô trống, không còn option nào được chọn |
+| 3 | Kiểm tra nút ở chân panel | "Áp dụng" disabled, "Xoá bộ lọc" bấm được |
+

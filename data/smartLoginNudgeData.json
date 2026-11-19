@@ -1,0 +1,8 @@
+{
+  "_comment": "excludeCompanyPattern: job của NTD cá nhân không được ghi nhận lượt xem hợp lệ trên QC 19/11/2026 (Q-015-01, chờ xác nhận) nên không dùng làm job mẫu.",
+  "searchParams": {
+    "q": "kinh doanh"
+  },
+  "personalizedPagePath": "/viec-lam-danh-rieng-cho-ban.html",
+  "excludeCompanyPattern": "^Cá Nhân"
+}

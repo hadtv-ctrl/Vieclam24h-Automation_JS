@@ -4,6 +4,8 @@ const { JobSearchFilterHelper } = require('./search/JobSearchFilterHelper');
 const { JobSearchCityPickerHelper } = require('./search/JobSearchCityPickerHelper');
 const { JobSearchRestoreHelper } = require('./search/JobSearchRestoreHelper');
 const { JobSearchListHelper } = require('./search/JobSearchListHelper');
+const { JobSearchAlertSectionHelper } = require('./search/JobSearchAlertSectionHelper');
+const { JobGoalNudgeHelper } = require('./search/JobGoalNudgeHelper');
 
 class JobSearchPage extends BasePage {
   /**
@@ -73,6 +75,8 @@ class JobSearchPage extends BasePage {
     this.cityPickerHelper = new JobSearchCityPickerHelper(this);
     this.restoreHelper = new JobSearchRestoreHelper(this);
     this.listHelper = new JobSearchListHelper(this);
+    this.alertSectionHelper = new JobSearchAlertSectionHelper(this);
+    this.jobGoalNudgeHelper = new JobGoalNudgeHelper(this);
   }
 
   async navigate() {
@@ -136,6 +140,22 @@ class JobSearchPage extends BasePage {
   startDocumentStatusRecorder() { return this.restoreHelper.startDocumentStatusRecorder(); }
   async expectSearchFormReady() { return this.restoreHelper.expectSearchFormReady(); }
   async expectWarningToastHidden() { return this.restoreHelper.expectWarningToastHidden(); }
+
+  // --- JobSearchAlertSectionHelper (search/JobSearchAlertSectionHelper.js) — JS-8944 điểm chạm 2 ---
+  async openSearchResults(params) { return this.alertSectionHelper.openSearchResults(params); }
+  async openSearchResultsPath(relativePath) { return this.alertSectionHelper.openSearchResultsPath(relativePath); }
+  async getJobPaths(count, options) { return this.alertSectionHelper.getJobPaths(count, options); }
+  async expectAlertSectionAfterLastJob(options) { return this.alertSectionHelper.expectAlertSectionAfterLastJob(options); }
+  async expectAlertSectionHidden() { return this.alertSectionHelper.expectAlertSectionHidden(); }
+  async clickReceiveAlert() { return this.alertSectionHelper.clickReceiveAlert(); }
+  async goToNextResultsPage() { return this.alertSectionHelper.goToNextResultsPage(); }
+  async expectSavedSearchCount(count) { return this.alertSectionHelper.expectSavedSearchCount(count); }
+
+  // --- JobGoalNudgeHelper (search/JobGoalNudgeHelper.js) — JS-8838 US-2 ---
+  async expectJobGoalNudgeAsking(questionType, prefilledValue) { return this.jobGoalNudgeHelper.expectNudgeAsking(questionType, prefilledValue); }
+  async expectNoJobGoalNudge() { return this.jobGoalNudgeHelper.expectNoNudge(); }
+  async expectJobGoalNudgeAfterFifthJobCard() { return this.jobGoalNudgeHelper.expectNudgeAfterFifthJobCard(); }
+  async saveJobGoalNudge() { return this.jobGoalNudgeHelper.saveNudge(); }
 }
 
 module.exports = { JobSearchPage };

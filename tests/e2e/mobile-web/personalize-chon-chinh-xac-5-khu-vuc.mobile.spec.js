@@ -14,7 +14,6 @@ test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tr
 
     const testPhone = generateRandomVNPhone();
     const testFullName = 'Hà Đinh';
-    const testJobTitle = 'nhân viên bán hàng';
 
     await test.step('Given Tiền điều kiện: Khách vãng lai truy cập trực tiếp Personalized Page và mở form đăng ký / xác thực trên mobile', async () => {
       await personalizePage.navigateToPersonalizedPage();
@@ -33,11 +32,7 @@ test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tr
       await personalizePage.enterFullNameAndAcceptConsent(testFullName);
     });
 
-    await test.step('When [Bước 1 Mini-onboarding] Nhập và chọn vị trí công việc mong muốn trên mobile', async () => {
-      await personalizePage.completeStep1JobTitle(testJobTitle);
-    });
-
-    await test.step('When [Bước 2 Mini-onboarding] Chọn lần lượt đúng 5 khu vực làm việc (TP.HCM, Hà Nội, Bình Dương, Đồng Nai, Cần Thơ)', async () => {
+    await test.step('When [Bước 1/3 Mini-onboarding - Khu vực] Chọn lần lượt đúng 5 khu vực làm việc (TP.HCM, Hà Nội, Bình Dương, Đồng Nai, Cần Thơ)', async () => {
       await expect(personalizePage.chonToiDa5Text).toBeVisible({ timeout: 15000 });
       await personalizePage.select5Locations();
       await personalizePage.capture('02_mobile_5_locations_selected_in_mini_onboarding');
@@ -55,7 +50,7 @@ test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tr
       await personalizePage.tiepTheoBtn.click({ force: true });
     });
 
-    await test.step('Then [2] Hệ thống lưu thành công 5 khu vực và chuyển sang Bước 3 (Mức lương)', async () => {
+    await test.step('Then [2] Hệ thống lưu thành công 5 khu vực và chuyển sang Bước 2/3 (Mức lương)', async () => {
       await expect(personalizePage.step3Indicator.first()).toBeVisible({ timeout: 15000 });
       expect(page.url()).toContain(personalizePage.personalizedPath);
       await personalizePage.capture('05_mobile_step3_salary_screen_displayed');

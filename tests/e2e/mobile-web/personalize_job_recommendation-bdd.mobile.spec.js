@@ -38,16 +38,16 @@ test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý 
       await personalizePage.enterFullNameAndAcceptConsent(fullName || 'Hà Đinh');
     });
 
-    await test.step('When [Bước 1 Mini-onboarding] Nhập và chọn vị trí công việc mong muốn trên mobile', async () => {
-      await personalizePage.completeStep1JobTitle(testJobTitle);
+    await test.step('When [Bước 1/3 Mini-onboarding - Khu vực] Chọn khu vực làm việc mong muốn trên mobile', async () => {
+      await personalizePage.completeLocationStep(testLocations);
     });
 
-    await test.step('When [Bước 2 Mini-onboarding] Chọn khu vực làm việc mong muốn trên mobile', async () => {
-      await personalizePage.completeStep2Locations(testLocations);
+    await test.step('When [Bước 2/3 Mini-onboarding - Mức lương] Thiết lập khoảng mức lương mong muốn và bấm Tiếp theo trên mobile', async () => {
+      await personalizePage.completeSalaryStep(minSalary, maxSalary);
     });
 
-    await test.step('When [Bước 3 Mini-onboarding] Thiết lập khoảng mức lương mong muốn và Hoàn tất trên mobile', async () => {
-      await personalizePage.completeStep3Salary(minSalary, maxSalary);
+    await test.step('When [Bước 3/3 Mini-onboarding - Vị trí công việc] Nhập, chọn vị trí công việc mong muốn và Hoàn tất trên mobile', async () => {
+      await personalizePage.completeJobTitleStep(testJobTitle);
     });
 
     await test.step('Then Kiểm tra danh sách việc làm gợi ý và trạng thái hoàn tất thành công trên Personalized Page mobile', async () => {

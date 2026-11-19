@@ -56,118 +56,84 @@ class MobilePersonalizePage extends PersonalizePage {
   }
 
   /**
-   * Hoàn tất Bước 1 Onboarding mini trên Mobile Web:
-   * Trên Mobile Web, nút "Nhập vị trí công việc" cần được click trước để mở input nhập liệu
+   * Bước 1/3 - Khu vực trên Mobile Web (thứ tự mới JS-8838 US-5): chọn khu vực rồi bấm Tiếp theo.
    */
-  async completeStep1JobTitle(jobTitle = 'nhân viên bán hàng') {
+  async completeLocationStep(locations = ['TP.HCM']) {
+    await this.expectMiniOnboardingStep(1);
+    await this.waitForElement(this.chonToiDa5Text, 15000);
+    await this.capture('onboarding_01_location_before_selection');
+    for (const loc of locations) {
+      const btn = this.getLocationBtn(loc);
+      await this.waitForElement(btn, 10000);
+      await btn.click({ force: true });
+    }
+    await this.capture('onboarding_02_location_selected');
+    await this.page.getByRole('button', { name: /Tiếp theo|Tiếp tục/i }).first().click({ force: true });
+    await this.expectMiniOnboardingStep(2);
+  }
+
+  /**
+   * Bước 2/3 - Mức lương trên Mobile Web: nhập khoảng lương rồi bấm Tiếp theo.
+   */
+  async completeSalaryStep(minSalary = '10', maxSalary = '15') {
+    await this.expectMiniOnboardingStep(2);
+    const inputs = this.page.locator('input[placeholder*="VD" i], input[role="textbox"]');
+    await this.waitForElement(inputs.first(), 10000);
+    await inputs.nth(0).fill(minSalary);
+    await inputs.nth(1).fill(maxSalary);
+    await this.capture('onboarding_03_salary_range_entered');
+    await this.page.getByRole('button', { name: /Tiếp theo|Tiếp tục/i }).first().click({ force: true });
+    await this.expectMiniOnboardingStep(3);
+  }
+
+  /**
+   * Bước 3/3 - Vị trí công việc trên Mobile Web:
+   * nút "Nhập vị trí công việc" có thể cần bấm trước để mở input (drawer), sau đó bấm Hoàn tất.
+   */
+  async completeJobTitleStep(jobTitle = 'nhân viên bán hàng') {
+    await this.expectMiniOnboardingStep(3);
     const openJobTitleBtn = this.page.getByRole('button', { name: /Nhập vị trí công việc/i })
       .or(this.page.locator('button').filter({ hasText: /Nhập vị trí công việc/i }))
       .first();
-
     if (await openJobTitleBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
       await this.actions.click(openJobTitleBtn);
     }
 
     const input = this.page.locator('input[name="job_title"], input[placeholder*="vị trí công việc" i], [data-test-id="common__input"], input[placeholder*="Tìm" i]').first();
     await this.waitForElement(input, 15000);
-    await this.capture('onboarding_01_job_title_before_input');
     await this.actions.click(input);
     await this.actions.fill(input, jobTitle);
 
-    // Tìm item gợi ý và click với force: true để tránh overlay chặn pointer events
+    // Gợi ý autocomplete là optional: vị trí nhập tay vẫn hợp lệ khi API không trả gợi ý trùng khớp.
     const suggestionItem = this.page.locator('[role="listitem"], li, [data-test-id*="select-dropdown"] li, [data-test-id*="select-dropdown"] div')
       .filter({ hasText: new RegExp(`^${jobTitle}`, 'i') })
       .first();
     await suggestionItem.waitFor({ state: 'visible', timeout: 6000 }).catch(() => null);
-
     if (await suggestionItem.isVisible().catch(() => false)) {
       await suggestionItem.click({ force: true }).catch(() => null);
     }
+    await this.capture('onboarding_04_job_title_entered');
 
-    // Đóng drawer nếu còn che màn hình
-    const closeDrawerBtn = this.page.locator('.dialog_bodyTouchPanY__SL4Bq, [data-test-id="common__dialog"]')
-      .locator('button, [cursor="pointer"]')
-      .filter({ hasText: /|close/i })
-      .first();
-    if (await closeDrawerBtn.isVisible({ timeout: 1500 }).catch(() => false)) {
-      await closeDrawerBtn.click({ force: true }).catch(() => null);
-    }
-
-    await this.capture('onboarding_02_job_title_entered');
-
-    // WebKit: drawer gợi ý còn animate nên click force có thể rơi vào khoảng trống → lặp tới khi sang Bước 2
-    const nextBtn = this.page.getByRole('button', { name: /Tiếp theo|Tiếp tục/i }).first();
+    // WebKit: drawer gợi ý còn animate nên click force có thể rơi vào khoảng trống → lặp tới khi rời bước 3/3
+    const submitBtn = this.page.getByRole('button', { name: /Hoàn tất/i }).first();
+    const step3Label = this.page.getByText('3/3 - Vị trí công việc').first();
     await expect(async () => {
-      await nextBtn.click({ timeout: 5000 });
-      await expect(this.chonToiDa5Text).toBeVisible({ timeout: 5000 });
+      await submitBtn.click({ timeout: 5000 });
+      await expect(step3Label).toBeHidden({ timeout: 5000 });
     }).toPass({ timeout: 30000 });
   }
 
   /**
-   * Hoàn tất Bước 2 Onboarding mini trên Mobile Web:
-   * Chọn các khu vực mong muốn và click Tiếp theo
+   * Điều hướng trực tiếp đến Personalized Page, đăng ký + xác thực, dừng ở Bước 1/3 - Khu vực trên Mobile.
    */
-  async completeStep2Locations(locations = ['TP.HCM']) {
-    const step2Indicator = this.chonToiDa5Text.or(this.page.getByText(/Chọn tối đa 5 khu vực/i)).first();
-    await this.waitForElement(step2Indicator, 15000);
-    await this.capture('onboarding_03_locations_before_select');
-
-    for (const loc of locations) {
-      const btn = this.getLocationBtn(loc);
-      await this.waitForElement(btn, 10000);
-      await btn.click({ force: true });
-    }
-    await this.capture('onboarding_04_locations_selected');
-
-    const nextBtn = this.page.getByRole('button', { name: /Tiếp theo|Tiếp tục/i }).first();
-    await nextBtn.click({ force: true });
-  }
-
-  /**
-   * Hoàn tất Bước 3 Onboarding mini trên Mobile Web:
-   * Điền khoảng mức lương mong muốn và click Hoàn tất
-   */
-  async completeStep3Salary(minSalary = '10', maxSalary = '15') {
-    await this.capture('onboarding_05_salary_before_input');
-    const salaryInput = this.page.locator('input[placeholder*="VD" i], input[role="textbox"]').first();
-    await this.waitForElement(salaryInput, 10000);
-
-    const inputs = this.page.locator('input[placeholder*="VD" i], input[role="textbox"]');
-    if (await inputs.count() >= 2) {
-      await inputs.nth(0).fill(minSalary);
-      await inputs.nth(1).fill(maxSalary);
-    }
-    await this.capture('onboarding_05_step3_salary_range_entered');
-
-    const submitBtn = this.page.getByRole('button', { name: /Hoàn tất/i }).first();
-    await submitBtn.click({ force: true });
-  }
-
-  /**
-   * Điều hướng trực tiếp đến Personalized Page và hoàn tất xác thực đến Bước 1 trên Mobile
-   */
-  async reachOnboardingStep1JobTitle(phone = null, otp = '1111', fullName = 'Hà Đinh') {
+  async reachMiniOnboardingFirstStep(phone = null, otp = '1111', fullName = 'Hà Đinh') {
     await this.navigateToPersonalizedPage();
     await this.closeBannerIfVisible();
     await this.registerPhoneAndOtp(phone || generateRandomVNPhone(), otp);
     await this.enterFullNameAndAcceptConsent(fullName);
-
-    const step1Indicator = this.page.getByRole('button', { name: /Nhập vị trí công việc/i })
-      .or(this.page.locator('button').filter({ hasText: /Nhập vị trí công việc/i }))
-      .or(this.jobTitleInput)
-      .first();
-    await this.waitForElement(step1Indicator, 15000);
-    await this.capture('onboarding_step1_job_title_ready');
-  }
-
-  /**
-   * Điều hướng trực tiếp đến Personalized Page và hoàn tất xác thực để đến Bước 2 (Khu vực) trên Mobile
-   */
-  async reachOnboardingStep2Locations(phone = null, otp = '1111', fullName = 'Hà Đinh') {
-    await this.reachOnboardingStep1JobTitle(phone, otp, fullName);
-    await this.completeStep1JobTitle('nhân viên bán hàng');
+    await this.expectMiniOnboardingStep(1);
     await this.waitForElement(this.chonToiDa5Text, 15000);
-    await this.capture('onboarding_step2_locations_ready');
+    await this.capture('onboarding_step1_location_ready');
   }
 
   /** Nút khu vực trên Mobile Web (không có step2Modal như desktop) */

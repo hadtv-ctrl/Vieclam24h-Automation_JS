@@ -1,6 +1,7 @@
 const { BasePage } = require('../BasePage');
 const { LoginPopup } = require('./LoginPopup');
 const { ChopChatbotFilterHelper } = require('./chatbot/ChopChatbotFilterHelper');
+const { ChopChatbotOccupationHelper } = require('./chatbot/ChopChatbotOccupationHelper');
 const { ChopChatbotSessionHelper } = require('./chatbot/ChopChatbotSessionHelper');
 
 /**
@@ -53,6 +54,7 @@ class ChopChatbotPage extends BasePage {
     this.drawerTotalJobsBanner = this.page.getByText(/Chớp đã tìm được \d+ công việc/i).first();
     this.botGuidanceFallback = this.page.getByText(/Chào bạn, mình là Chớp|Bạn đang tìm kiếm công việc thuộc lĩnh vực nào/i).first();
     this.filterHelper = new ChopChatbotFilterHelper(this);
+    this.occupationHelper = new ChopChatbotOccupationHelper(this);
     this.sessionHelper = new ChopChatbotSessionHelper(this);
   }
 
@@ -149,6 +151,10 @@ class ChopChatbotPage extends BasePage {
   async expectLocationFilterDisplayed(locationDisplay) { return this.filterHelper.expectLocationFilterDisplayed(locationDisplay); }
   async expectSalaryFilterDisplayed(salaryDisplay) { return this.filterHelper.expectSalaryFilterDisplayed(salaryDisplay); }
   async expectExperienceFilterDisplayed(expDisplay) { return this.filterHelper.expectExperienceFilterDisplayed(expDisplay); }
+  async expectOccupationChipShowsSingleTitle(expectedTitle) { return this.occupationHelper.expectOccupationChipShowsSingleTitle(expectedTitle); }
+  async expectSingleSelectedOccupation(expectedTitle, typedTitle) { return this.occupationHelper.expectSingleSelectedOccupation(expectedTitle, typedTitle); }
+  async clearOccupationJobTitle() { return this.occupationHelper.clearOccupationJobTitle(); }
+  async expectOccupationApplyDisabledAndClearEnabled() { return this.occupationHelper.expectOccupationApplyDisabledAndClearEnabled(); }
 
   // --- ChopChatbotSessionHelper (pages/desktop/chatbot/ChopChatbotSessionHelper.js) ---
   async navigateToChatbot() { return this.sessionHelper.navigateToChatbot(); }

@@ -1,7 +1,10 @@
+const { expect } = require('@playwright/test');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
 /**
- * Onboarding mini 3 bước trên Personalized Page (Vị trí → Khu vực → Mức lương) và các thao tác biên khu vực.
+ * Onboarding mini 3 bước trên Personalized Page và các thao tác biên khu vực.
+ * Thứ tự từ JS-8838 (US-5, release 19/11/2026): 1/3 Khu vực → 2/3 Mức lương → 3/3 Vị trí công việc
+ * (V1.0 cũ: Vị trí → Khu vực → Mức lương). Mỗi bước assert nhãn "n/3 - …" nên mọi spec gọi helper đều kiểm luôn thứ tự.
  * Gọi chéo qua `this.owner` để MobilePersonalizePage vẫn override được từng bước.
  */
 class PersonalizeOnboardingHelper {
@@ -15,10 +18,34 @@ class PersonalizeOnboardingHelper {
     return o.step2Modal.getByRole('button', { name: /Khác/i }).or(o.page.getByRole('button', { name: /Khác/i })).first();
   }
 
+  /** Nhãn tiến trình của từng bước mini-onboarding theo thứ tự mới (JS-8838 US-5). */
+  static stepLabel(stepNumber) {
+    return { 1: '1/3 - Khu vực', 2: '2/3 - Mức lương', 3: '3/3 - Vị trí công việc' }[stepNumber];
+  }
+
+  /** Mini-onboarding đang ở đúng bước `stepNumber` (1 = Khu vực, 2 = Mức lương, 3 = Vị trí công việc). */
+  async expectMiniOnboardingStep(stepNumber) {
+    const label = PersonalizeOnboardingHelper.stepLabel(stepNumber);
+    await expect(this.owner.page.getByText(label).first()).toBeVisible({ timeout: 15000 });
+  }
+
+  /**
+   * Personalized page hiển thị job list ngay, không bắt làm mini-onboarding (JS-8838 US-2 AC10).
+   * Data còn thiếu được hỏi ở section phụ bên cạnh job list ("Chớp ơi, tìm thêm việc đúng nhu cầu!"),
+   * section này cũng dùng nhãn "1/3 - Khu vực" nên không dùng nhãn bước để phân biệt.
+   */
+  async expectJobListWithoutMiniOnboarding() {
+    const o = this.owner;
+    await expect(o.personalizedHeading).toBeVisible({ timeout: 20000 });
+    await expect(o.curatedJobListTitle).toBeVisible({ timeout: 20000 });
+    await expect(o.unlockListText).toBeHidden();
+    await expect(o.missingDataSectionTitle).toBeVisible();
+  }
+
   async completeDirectMiniOnboarding(jobTitle = 'nhân viên bán hàng', minSalary = '10', maxSalary = '15') {
-    await this.owner.completeStep1JobTitle(jobTitle);
-    await this.owner.completeStep2Locations(['TP.HCM']);
-    await this.owner.completeStep3Salary(minSalary, maxSalary);
+    await this.owner.completeLocationStep(['TP.HCM']);
+    await this.owner.completeSalaryStep(minSalary, maxSalary);
+    await this.owner.completeJobTitleStep(jobTitle);
   }
 
   /** Chọn 5 khu vực hợp lệ ban đầu trong Onboarding mini */
@@ -68,53 +95,49 @@ class PersonalizeOnboardingHelper {
     }
   }
 
-  /** Hoàn tất Bước 1: Vị trí công việc mong muốn */
-  async completeStep1JobTitle(jobTitle = 'nhân viên bán hàng') {
+  /** Bước 1/3 - Khu vực: chọn khu vực rồi bấm Tiếp theo, trang chuyển sang bước 2/3 (không reload). */
+  async completeLocationStep(locations = ['TP.HCM']) {
     const o = this.owner;
+    await this.expectMiniOnboardingStep(1);
+    await o.waitForElement(o.chonToiDa5Text, 15000);
+    await o.capture('onboarding_01_location_before_selection');
+    for (const locName of locations) {
+      await o.actions.click(o.getLocationBtn(locName));
+    }
+    await o.capture('onboarding_02_location_selected');
+    await o.actions.click(o.tiepTheoBtn);
+    await this.expectMiniOnboardingStep(2);
+  }
+
+  /** Bước 2/3 - Mức lương: nhập khoảng lương rồi bấm Tiếp theo, trang chuyển sang bước 3/3. */
+  async completeSalaryStep(minSalary = '10', maxSalary = '15') {
+    const o = this.owner;
+    await this.expectMiniOnboardingStep(2);
+    await o.waitForElement(o.salaryInputs.first(), 10000);
+    await o.actions.fill(o.salaryInputs.nth(0), minSalary);
+    await o.actions.fill(o.salaryInputs.nth(1), maxSalary);
+    await o.capture('onboarding_03_salary_range_entered');
+    await o.actions.click(o.tiepTheoBtn);
+    await this.expectMiniOnboardingStep(3);
+  }
+
+  /** Bước 3/3 - Vị trí công việc: nhập vị trí, chọn gợi ý (nếu có) rồi bấm Hoàn tất. */
+  async completeJobTitleStep(jobTitle = 'nhân viên bán hàng') {
+    const o = this.owner;
+    await this.expectMiniOnboardingStep(3);
     const input = o.dataTestId.first();
     await o.waitForElement(input, 15000);
-    await o.capture('onboarding_01_job_title_before_input');
     await o.actions.click(input);
     await o.actions.fill(input, jobTitle);
 
+    // Gợi ý autocomplete là optional: vị trí nhập tay vẫn hợp lệ khi API không trả gợi ý trùng khớp.
     const suggestionItem = o.page.locator('div, li, span, p').filter({ hasText: new RegExp(`^${jobTitle}`, 'i') }).last();
     await suggestionItem.waitFor({ state: 'visible', timeout: 6000 }).catch(() => null);
     if (await suggestionItem.isVisible().catch(() => false)) {
       await o.actions.click(suggestionItem);
     }
-    // Chụp sau khi input và chọn gợi ý (đồng thời là trước khi bấm nút Tiếp theo)
-    await o.capture('onboarding_02_job_title_entered');
-
-    if (await o.tiepTheoBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await o.actions.click(o.tiepTheoBtn);
-    }
-  }
-
-  /** Hoàn tất Bước 2: Khu vực làm việc mong muốn */
-  async completeStep2Locations(locations = ['TP.HCM']) {
-    const o = this.owner;
-    await o.waitForElement(o.chonToiDa5Text, 15000);
-    await o.capture('onboarding_03_step2_locations_before_selection');
-    for (const locName of locations) {
-      const locBtn = o.getLocationBtn(locName);
-      if (await locBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-        await o.actions.click(locBtn);
-      }
-    }
-    await o.capture('onboarding_04_step2_locations_selected');
-    await o.actions.click(o.tiepTheoBtn);
-  }
-
-  /** Hoàn tất Bước 3: Mức lương mong muốn */
-  async completeStep3Salary(minSalary = '10', maxSalary = '15') {
-    const o = this.owner;
-    await o.capture('onboarding_05_salary_before_input');
-    await o.waitForElement(o.salaryInputs.first(), 10000);
-    if (await o.salaryInputs.count() >= 2) {
-      await o.actions.fill(o.salaryInputs.nth(0), minSalary);
-      await o.actions.fill(o.salaryInputs.nth(1), maxSalary);
-    }
-    await o.capture('onboarding_05_step3_salary_range_entered');
+    await o.capture('onboarding_04_job_title_entered');
+    await expect(o.hoanTatBtn).toBeEnabled({ timeout: 10000 });
     await o.actions.click(o.hoanTatBtn);
   }
 
@@ -126,24 +149,16 @@ class PersonalizeOnboardingHelper {
     await o.capture('onboarding_05_criteria_card_and_recommendations');
   }
 
-  /** Mở trực tiếp Personalized Page và hoàn tất xác thực đến Bước 1 (Vị trí mong muốn) */
-  async reachOnboardingStep1JobTitle(phone = null, otp = '1111', fullName = 'Hà Đinh') {
+  /** Mở trực tiếp Personalized Page, đăng ký + xác thực, dừng ở Bước 1/3 - Khu vực của mini-onboarding. */
+  async reachMiniOnboardingFirstStep(phone = null, otp = '1111', fullName = 'Hà Đinh') {
     const o = this.owner;
     await o.navigateToPersonalizedPage();
     await o.closeBannerIfVisible();
     await o.registerPhoneAndOtp(phone || generateRandomVNPhone(), otp);
     await o.enterFullNameAndAcceptConsent(fullName);
-    await o.waitForElement(o.dataTestId.first(), 15000);
-    await o.capture('onboarding_step1_job_title_ready');
-  }
-
-  /** Mở trực tiếp Personalized Page và đi tới Bước 2 (Khu vực làm việc) của Onboarding mini */
-  async reachOnboardingStep2Locations(phone = null, otp = '1111', fullName = 'Hà Đinh') {
-    const o = this.owner;
-    await o.reachOnboardingStep1JobTitle(phone, otp, fullName);
-    await o.completeStep1JobTitle('nhân viên bán hàng');
+    await this.expectMiniOnboardingStep(1);
     await o.waitForElement(o.chonToiDa5Text, 15000);
-    await o.capture('onboarding_step2_locations_ready');
+    await o.capture('onboarding_step1_location_ready');
   }
 
   /** Bấm một nút khu vực (bỏ chọn nếu đang chọn, chọn nếu chưa) */

@@ -95,6 +95,9 @@ function definePersonalizeLocators(t) {
   t.loginOrRegisterHeading = page.getByRole('heading', { name: /Đăng nhập hoặc Đăng ký/i }).first();
   t.personalizedHeading = page.locator('h1, h2').filter({ hasText: /Việc làm.*dành riêng cho/i }).first();
   t.choChopBietNhuCauText = page.getByText(/Cho Chớp biết nhu cầu/i).first();
+  t.unlockListText = page.getByText('Nhập thông tin để mở khóa danh sách');
+  t.curatedJobListTitle = page.getByText('Việc làm được tuyển chọn theo tiêu chí của bạn');
+  t.missingDataSectionTitle = page.getByText('Chớp ơi, tìm thêm việc đúng nhu cầu!');
 
   // Locators cho SEO, Social và Direct Flow trên Personalized Page
   t.jobCards = page.locator('[data-test-id*="job-card"], [class*="job-card"], [class*="job_item"]');
