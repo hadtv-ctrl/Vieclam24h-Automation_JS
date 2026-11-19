@@ -100,9 +100,9 @@ function runtimeEnv(options) {
     PW_VIEWPORT_HEIGHT: String(vpHeight),
     SHOW_ENV_BANNER: runtime.showEnvBanner ? '1' : '0',
     DEBUG_OPTIONAL_POPUPS: runtime.debugOptionalPopups ? '1' : '0',
-    REGISTRATION_BEARER_TOKEN: api.registrationBearerToken || '',
-    REGISTRATION_BRANCH: api.branch,
-    REGISTRATION_LANG: api.lang,
+    ...(api.registrationBearerToken ? { REGISTRATION_BEARER_TOKEN: api.registrationBearerToken } : {}), // rỗng thì giữ token .env (dotenv không ghi đè biến đã set)
+    ...(api.branch ? { REGISTRATION_BRANCH: api.branch } : {}),
+    ...(api.lang ? { REGISTRATION_LANG: api.lang } : {}),
   };
 }
 

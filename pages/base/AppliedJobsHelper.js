@@ -122,6 +122,7 @@ class AppliedJobsHelper {
       }
       firstAttempt = false;
       await expect(this.owner.appliedJobsList).toBeVisible({ timeout: 15000 });
+      await this.goToPageContaining(jobBlocks);
       await expect(jobBlocks.last(), `Tin ${jobLabel} phải có trong danh sách Việc làm đã ứng tuyển`).toBeVisible({ timeout: 10000 });
       await expect(datedBlocks.last(), `Tin ${jobLabel} phải có ngày nộp ${today}`).toBeVisible({ timeout: 5000 });
       await expect(entry, `Trạng thái hồ sơ của tin ${jobLabel} phải khớp ${expectedStatus}`).toBeVisible({ timeout: 5000 });
@@ -132,6 +133,24 @@ class AppliedJobsHelper {
     }).toPass({ timeout, intervals: [3000, 5000, 10000] });
 
     return APPLIED_STATUS.delivered.test(entryText) ? 'delivered' : 'pending';
+  }
+
+  /**
+   * Desktop phân trang 10 đơn/trang, đơn cũ nhất bị đẩy sang trang sau (vd. 1 đơn chính + 10 đơn Bulk Apply).
+   * Phải bấm nút trang: mở thẳng/reload URL `?page=N` vẫn hiện trang 1 (QC 2026-11-19).
+   */
+  async goToPageContaining(jobBlocks, maxPages = 5) {
+    const list = this.owner.appliedJobsList;
+    const firstRow = list.locator('tbody tr').first();
+    for (let pageNo = 1; pageNo < maxPages; pageNo += 1) {
+      const found = await jobBlocks.first().waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
+      if (found) return;
+      const next = this.owner.page.locator('a[rel="next"][data-page]').first();
+      if (!(await next.isVisible().catch(() => false))) return;
+      const before = await firstRow.innerText().catch(() => '');
+      await next.click();
+      await expect(firstRow, 'Danh sách phải chuyển sang trang kế tiếp').not.toHaveText(before, { timeout: 10000 });
+    }
   }
 }
 
