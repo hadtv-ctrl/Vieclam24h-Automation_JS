@@ -48,6 +48,13 @@ tái hiện được và biết nguyên nhân gốc; không ghi credential hay d
   `test.setTimeout(900000)` trước `test.slow()`; với fixture đăng nhập dùng
   `test.describe.configure({ timeout })`.
 
+## Đăng ký
+
+- **Consent DLCN hiện chậm (2026-11-20):** sau khi bấm Đăng ký, QC có lúc > 15s mới hiện màn "Đồng ý
+  cho phép xử lý dữ liệu cá nhân". Chờ consent rồi mới fallback sang trang chủ sẽ kẹt (màn consent
+  cũng có logo) tới hết timeout test. `PopupConsent.waitForConsentOrHomepageReady()` chờ đồng thời
+  consent HOẶC text "Việc không cần CV" (tối đa 60s).
+
 ## Hồ sơ & dropdown kỹ năng
 
 - Dropdown kỹ năng không còn dùng `li[role="listitem"]`: kỹ năng mới hiện `Thêm mới: <tên>`, kỹ
