@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run Hub mockup</title>
+<style>
+  /* Token sao chép từ dashboard/public/styles/tokens.css — không thêm màu mới */
+  :root { --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; --font-mono: 'JetBrains Mono', Consolas, monospace;
+    --bg:#0A0514; --surface:#120A24; --surface-2:#1A1033; --input:#0F081C; --line:#2D1B4E; --text:#F3F4F6; --muted:#9CA3AF;
+    --accent:#A78BFA; --accent-deep:#2E1065; --accent-subtle:rgba(99,102,241,.22); --warning:#ffc857; --warning-subtle:rgba(245,158,11,.20);
+    --success:#34d399; --shadow:0 24px 70px rgba(0,0,0,.24); --ease:cubic-bezier(.4,0,.2,1); color-scheme:dark; }
+  [data-theme="light"] { --bg:#F5F3FA; --surface:#FFFFFF; --surface-2:#F9F8FC; --input:#F9F8FC; --line:#E2DDF0; --text:#111827; --muted:#6B7280;
+    --accent:#5B21B6; --accent-deep:#EDE9FE; --accent-subtle:rgba(99,102,241,.12); --warning:#a66500; --warning-subtle:rgba(245,158,11,.12);
+    --success:#047857; --shadow:0 22px 60px rgba(38,58,48,.1); color-scheme:light; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.55 var(--font-sans); }
+  button { font:inherit; color:inherit; cursor:pointer; }
+  .topbar { display:flex; align-items:center; gap:16px; padding:10px 24px; border-bottom:1px solid var(--line); background:var(--surface); position:sticky; top:0; z-index:30; }
+  .brand { font-weight:700; white-space:nowrap; } .brand small { display:block; font-weight:500; color:var(--muted); font-size:11px; }
+  .tabs { display:flex; gap:4px; overflow-x:auto; flex:1; scrollbar-width:none; }
+  .tabs a { padding:7px 12px; border-radius:8px; color:var(--muted); text-decoration:none; white-space:nowrap; font-size:13px; }
+  .tabs a[aria-current="page"] { background:var(--accent); color:var(--bg); font-weight:600; }
+  .theme { border:1px solid var(--line); background:var(--surface-2); border-radius:8px; padding:6px 10px; font-size:12px; }
+  main { max-width:1600px; margin:0 auto; padding:24px; }
+  .note { border:1px dashed var(--line); color:var(--muted); border-radius:10px; padding:10px 14px; font-size:12px; margin-bottom:18px; }
+  .hero { display:flex; justify-content:space-between; gap:24px; align-items:flex-end; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow { color:var(--accent); font-size:11px; letter-spacing:.12em; font-weight:700; }
+  h1 { margin:4px 0; font-size:34px; line-height:1.2; } .sub { color:var(--muted); margin:0; }
+  .stats { display:grid; grid-template-columns:repeat(4, minmax(110px,1fr)); gap:10px; }
+  .stat { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 14px; text-align:right; }
+  .stat b { display:block; font-size:22px; } .stat span { color:var(--muted); font-size:10px; letter-spacing:.06em; text-transform:uppercase; }
+  .platformbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:16px; flex-wrap:wrap; }
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:12px; background:var(--surface-2); border:1px solid var(--line); width:min(420px,100%); }
+  .seg button { position:relative; border:0; background:transparent; border-radius:9px; padding:8px 12px; min-height:48px; text-align:left; color:var(--muted); transition:background 150ms var(--ease), color 150ms var(--ease); }
+  .seg button strong { display:block; font-size:14px; } .seg button small { font-size:11px; }
+  .seg button[aria-selected="true"] { background:var(--accent-deep); color:var(--text); box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .seg button[aria-selected="true"] strong { color:var(--accent); }
+  .seg button:focus-visible, .mode button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .dot { position:absolute; top:10px; right:12px; width:8px; height:8px; border-radius:50%; background:var(--success); animation:pulse 1.4s infinite; display:none; }
+  .seg button.running .dot { display:block; }
+  @keyframes pulse { 50% { opacity:.35; } } @media (prefers-reduced-motion:reduce) { .dot { animation:none; } }
+  .mode { display:inline-grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; border-radius:8px; background:var(--surface-2); border:1px solid var(--line); }
+  .mode button { border:0; background:transparent; border-radius:6px; padding:6px 14px; color:var(--muted); min-height:32px; }
+  .mode button[aria-pressed="true"] { background:var(--surface); color:var(--text); }
+  .btn { border:1px solid var(--line); background:var(--surface); border-radius:10px; padding:9px 16px; font-weight:600; }
+  .btn.primary { background:var(--accent); color:var(--bg); border-color:var(--accent); width:100%; min-height:44px; }
+  .btn.primary:disabled { opacity:.5; cursor:not-allowed; }
+  .banner { display:none; background:var(--warning-subtle); color:var(--warning); border:1px solid var(--warning); border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:13px; }
+  .banner.show { display:block; }
+  .workspace { display:grid; gap:16px; animation:fade 120ms var(--ease); }
+  @keyframes fade { from { opacity:0; } }
+  .ws-app { grid-template-columns:290px minmax(360px,1fr) minmax(380px,1fr); }
+  .ws-web { grid-template-columns:minmax(360px,1fr) minmax(380px,1.3fr); }
+  .panel { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:18px; box-shadow:var(--shadow); min-width:0; }
+  .tag { color:var(--accent); font-size:10px; letter-spacing:.1em; font-weight:700; } .panel h2 { margin:2px 0 14px; font-size:17px; }
+  .field { background:var(--input); border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:10px; color:var(--muted); font-size:13px; }
+  .field label { display:block; font-size:10px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:2px; }
+  .field span { color:var(--text); }
+  .device { border:1px solid var(--accent); border-radius:12px; padding:10px 12px; background:var(--accent-subtle); }
+  .ok { color:var(--success); font-size:12px; }
+  pre { background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:12px; font:12px/1.6 var(--font-mono); white-space:pre-wrap; word-break:break-all; margin:0 0 12px; }
+  .empty { border:1px dashed var(--line); border-radius:12px; padding:16px; text-align:center; color:var(--muted); font-size:13px; }
+  [hidden] { display:none !important; }
+  @media (max-width:1100px) { .ws-app { grid-template-columns:1fr 1fr; } .ws-app .p3 { grid-column:1 / -1; } }
+  @media (max-width:768px) {
+    main { padding:16px; } h1 { font-size:26px; } .stats { grid-template-columns:1fr 1fr; width:100%; }
+    .ws-app, .ws-web { grid-template-columns:1fr; } .ws-app .p3 { grid-column:auto; }
+    .platformbar { position:sticky; top:52px; z-index:20; background:var(--bg); padding:8px 0; } .seg { width:100%; }
+    .topbar { padding:10px 16px; } .brand small { display:none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Vieclam24h Automation <small>Web &amp; App Automation</small></div>
+  <nav class="tabs" aria-label="Điều hướng chính">
+    <a href="#">AI Agent</a><a href="#" aria-current="page">Chạy test</a><a href="#">Kịch bản BDD</a><a href="#">Quản lý Page</a><a href="#">Báo cáo</a><a href="#">Hướng dẫn</a><a href="#">Tiện ích ▾</a>
+  </nav>
+  <button class="theme" id="theme" type="button">Light / Dark</button>
+</header>
+
+<main>
+  <p class="note">Mockup PLAN-08 (A2). Menu "Tiện ích" không còn mục "Mobile App". Bấm Web / App để đổi nửa; nút "Giả lập: Web đang chạy" để xem trạng thái khoá.</p>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">CHẠY TEST</div>
+      <h1>Chạy test rõ ràng.</h1>
+      <p class="sub" id="sub">Chạy kịch bản Playwright cho Web Desktop và Mobile Web.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <div class="platformbar">
+    <div class="seg" role="tablist" aria-label="Nền tảng chạy test">
+      <button role="tab" id="tab-web" aria-controls="ws-web" aria-selected="true" type="button"><span class="dot" aria-label="Đang chạy"></span><strong>Web</strong><small>Playwright · Desktop &amp; Mobile Web</small></button>
+      <button role="tab" id="tab-app" aria-controls="ws-app" aria-selected="false" type="button"><span class="dot" aria-label="Đang chạy"></span><strong>App</strong><small>WebdriverIO · Android &amp; iOS</small></button>
+    </div>
+    <div>
+      <button class="btn" id="sim" type="button">Giả lập: Web đang chạy</button>
+      <button class="btn" id="pw-ui" type="button">Mở Playwright UI</button>
+      <span class="mode" id="app-mode" hidden><button type="button" aria-pressed="true">Chạy test</button><button type="button" aria-pressed="false">Inspector</button></span>
+    </div>
+  </div>
+
+  <div class="banner" id="banner" role="status">Đang có lượt chạy Web. Đợi xong hoặc dừng để chạy App.</div>
+
+  <section class="workspace ws-web" id="ws-web" role="tabpanel" aria-labelledby="tab-web">
+    <div class="panel">
+      <div class="tag">CẤU HÌNH · 01</div><h2>Thiết lập test run</h2>
+      <div class="field"><label>Cách chạy</label><span>Theo Test Suite</span> · Tùy chỉnh</div>
+      <div class="field"><label>Nền tảng</label><span>Web Desktop</span> · Mobile Web</div>
+      <div class="field"><label>Phạm vi</label><span>Tất cả file (96)</span> · 1 file · Theo tag</div>
+      <div class="field"><label>Môi trường</label><span>qc</span></div>
+      <button class="btn primary" type="button">▶ Chạy test</button>
+    </div>
+    <div class="panel">
+      <div class="tag">TỔNG QUAN · 02</div><h2>Trạng thái thực thi</h2>
+      <pre>npx playwright test --project="Desktop Smoke Tests" --grep "@smoke"</pre>
+      <div class="empty">Giữ nguyên bố cục Runner hiện tại (kế hoạch thực thi, console, Smart Diagnostics).</div>
+    </div>
+  </section>
+
+  <section class="workspace ws-app" id="ws-app" role="tabpanel" aria-labelledby="tab-app" hidden>
+    <div class="panel">
+      <div class="tag">01 · THIẾT BỊ</div><h2>Thiết bị kết nối</h2>
+      <div class="field"><label>Hệ điều hành</label><span>App Android</span> · App iOS</div>
+      <div class="device"><strong>CPH2481</strong> <span class="ok">● Sẵn sàng</span><br><small>6XPNHY9DVCUCR4OB · Android 15</small></div>
+    </div>
+    <div class="panel">
+      <div class="tag">02 · CẤU HÌNH LƯỢT CHẠY</div><h2>App và script</h2>
+      <div class="field"><label>Hồ sơ app</label><span>Vieclam24h QA</span></div>
+      <div class="field"><label>Script App · tests/app/android</label><span>☑ job-alert-create.native.js</span></div>
+      <div class="field"><label>Lọc theo tag</label><span>@job-alert</span></div>
+    </div>
+    <div class="panel p3">
+      <div class="tag">03 · THỰC THI</div><h2>Chạy và kết quả</h2>
+      <pre>npx wdio run ./wdio.android.conf.js --spec tests/app/android/job-alert-create.native.js</pre>
+      <button class="btn primary" id="run-app" type="button">▶ Chạy test</button>
+      <p class="sub" style="margin-top:12px;font-size:12px">Xong lượt chạy: kết quả + evidence hiện tại chỗ · "Xem trong Báo cáo › App".</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  const STATS = {
+    web: [['96','Script Web'],['25','Test suite'],['2','Luồng song song'],['qc','Môi trường']],
+    app: [['1','Thiết bị sẵn sàng'],['1','Script App'],['3/3','Lượt gần nhất'],['OK','Công cụ']],
+  };
+  const SUB = { web:'Chạy kịch bản Playwright cho Web Desktop và Mobile Web.', app:'Chạy script WebdriverIO + Appium trên Android / iOS, xem log và evidence.' };
+  let current = 'web'; let webRunning = false;
+  const $ = (id) => document.getElementById(id);
+  function show(p) {
+    current = p;
+    ['web','app'].forEach((k) => { $('tab-' + k).setAttribute('aria-selected', String(k === p)); $('ws-' + k).hidden = k !== p; });
+    $('stats').innerHTML = STATS[p].map(([v,l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+    $('sub').textContent = SUB[p];
+    $('pw-ui').hidden = p !== 'web'; $('app-mode').hidden = p !== 'app';
+    $('banner').classList.toggle('show', p === 'app' && webRunning);
+    $('run-app').disabled = webRunning;
+  }
+  $('tab-web').onclick = () => show('web'); $('tab-app').onclick = () => show('app');
+  document.querySelector('.seg').addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = current === 'web' ? 'app' : 'web'; show(n); $('tab-' + n).focus(); }
+  });
+  $('sim').onclick = () => { webRunning = !webRunning; $('tab-web').classList.toggle('running', webRunning); $('sim').textContent = webRunning ? 'Giả lập: dừng Web' : 'Giả lập: Web đang chạy'; show(current); };
+  $('theme').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; };
+  show('web');
+</script>
+</body>
+</html>
