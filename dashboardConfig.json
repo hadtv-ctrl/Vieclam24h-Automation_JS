@@ -32,7 +32,7 @@
   },
   "runtime": {
     "defaultEnvironment": "qc",
-    "workers": 6,
+    "workers": 2,
     "testTimeout": 60000,
     "navigationTimeout": 60000,
     "actionTimeout": 15000,

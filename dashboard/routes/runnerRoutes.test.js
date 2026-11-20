@@ -29,3 +29,19 @@ test('suite tổng hợp smoke-all được mở rộng thành project + grep c�
   assert.match(out.grep, /@smoke/);
   assert.ok(out.workers >= 1 && out.workers <= 8);
 });
+
+const { scopeManualSmokeRun } = require('./runnerRoutes');
+
+test('thủ công chỉ lọc @smoke với project all thì chỉ chạy project của smoke-all', () => {
+  const out = scopeManualSmokeRun({ project: 'all', grep: '@smoke', spec: 'all', workers: 2 });
+  assert.ok(out.projects.length > 0);
+  assert.ok(out.projects.every((p) => /Smoke Tests$/.test(p)), 'không kéo theo project Regression');
+  assert.ok(!out.projects.some((p) => /Safari/.test(p)), 'không kéo theo Mobile Safari');
+});
+
+test('thủ công chọn project cụ thể hoặc tag khác thì giữ nguyên', () => {
+  const picked = { project: 'Mobile Safari Smoke Tests', grep: '@smoke', spec: 'all' };
+  assert.deepEqual(scopeManualSmokeRun(picked), picked);
+  const otherTag = { project: 'all', grep: '@regression', spec: 'all' };
+  assert.deepEqual(scopeManualSmokeRun(otherTag), otherTag);
+});
