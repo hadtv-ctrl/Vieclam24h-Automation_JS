@@ -87,6 +87,77 @@ class JobDetailPage extends BasePage {
     });
     await this.capture('time_advanced_to_next_day');
   }
+
+  // --- JS-8944: Lượt xem hợp lệ (>= 20 giây tab hiện + đã lướt tới khối "Địa điểm làm việc") ---
+  // Không dùng Playwright clock: một timer của trang tự lặp khi tua giờ giả làm treo tab (đã thử fastForward/runFor 19/11/2026).
+  // Thay vào đó chờ trạng thái thật: job xuất hiện trong danh sách lượt xem hợp lệ lưu trên thiết bị.
+
+  /**
+   * Mở Job detail theo đường dẫn tương đối (vd. lấy từ danh sách tìm kiếm).
+   * @param {string} jobPath
+   */
+  async openJob(jobPath) {
+    await this.navigate(jobPath);
+    await expect(this.jobTitleHeading).toBeVisible({ timeout: 20000 });
+  }
+
+  /**
+   * Mở Job detail ở một tab mới cùng trình duyệt (cùng localStorage), trả về Page Object của tab đó.
+   * @param {string} jobPath
+   * @returns {Promise<JobDetailPage>}
+   */
+  async openJobInNewTab(jobPath) {
+    const tab = await this.page.context().newPage();
+    const detail = new JobDetailPage(tab, this.featureName);
+    await detail.openJob(jobPath);
+    return detail;
+  }
+
+  get workplaceSectionTitle() {
+    return this.page.getByText('Địa điểm làm việc', { exact: true }).first();
+  }
+
+  async scrollToWorkplaceSection() {
+    await this.workplaceSectionTitle.scrollIntoViewIfNeeded({ timeout: 15000 });
+    await expect(this.workplaceSectionTitle).toBeInViewport();
+  }
+
+  /**
+   * Chờ tới khi job đạt lượt xem hợp lệ (trang tự đếm đủ 20 giây hiển thị sau khi đã lướt tới "Địa điểm làm việc").
+   * @param {string} jobId
+   */
+  async waitUntilCountedAsValidView(jobId) {
+    await expect.poll(() => this.getValidViewedJobIds(), {
+      message: `Job ${jobId} phải đạt lượt xem hợp lệ sau >= 20 giây`,
+      timeout: 45000,
+      intervals: [2000],
+    }).toContain(String(jobId));
+  }
+
+  /** Danh sách job id đã đạt lượt xem hợp lệ đang lưu trên thiết bị (localStorage của site). */
+  async getValidViewedJobIds() {
+    return this.page.evaluate(() => {
+      try {
+        const raw = window.localStorage.getItem('vl24h_valid_viewed_jobs');
+        return raw ? JSON.parse(raw).map((job) => String(job.id)) : [];
+      } catch (_) {
+        return [];
+      }
+    });
+  }
+
+  /** @param {string} jobId */
+  async expectJobNotCountedAsValidView(jobId) {
+    expect(await this.getValidViewedJobIds()).not.toContain(String(jobId));
+  }
+
+  /**
+   * Thông tin hiển thị của job đang mở, dùng để đối chiếu với card trang chủ.
+   * @returns {Promise<{ title: string }>}
+   */
+  async getDisplayedJobInfo() {
+    return { title: (await this.jobTitleHeading.innerText()).trim() };
+  }
 }
 
 module.exports = { JobDetailPage };

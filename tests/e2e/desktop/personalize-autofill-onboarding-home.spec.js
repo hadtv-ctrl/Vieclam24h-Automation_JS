@@ -29,9 +29,9 @@ test.describe('Feature: Đồng bộ dữ liệu tiêu chí giữa Onboarding mi
       // Thực hiện đăng ký và thiết lập 3 bước tiêu chí Onboarding mini trực tiếp trên trang Personalized
       await personalizePage.registerPhoneAndOtp(testPhone, otp || '1111');
       await personalizePage.enterFullNameAndAcceptConsent(fullName || 'Hà Đinh');
-      await personalizePage.completeStep1JobTitle('nhân viên bán hàng');
-      await personalizePage.completeStep2Locations(['TP.HCM']);
-      await personalizePage.completeStep3Salary('10', '15');
+      await personalizePage.completeLocationStep(['TP.HCM']);
+      await personalizePage.completeSalaryStep('10', '15');
+      await personalizePage.completeJobTitleStep('nhân viên bán hàng');
       await personalizePage.capture('02_onboarding_mini_criteria_saved');
     });
 

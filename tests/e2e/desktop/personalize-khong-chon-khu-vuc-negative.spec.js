@@ -9,12 +9,11 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá 
 
     testInfo.annotations.push({
       type: 'Precondition',
-      description: 'Người dùng truy cập trực tiếp Personalized Page, hoàn tất xác thực và đang ở Bước 2 chọn khu vực làm việc của Mini-onboarding nhưng để trống không chọn',
+      description: 'Người dùng truy cập trực tiếp Personalized Page, hoàn tất xác thực và đang ở Bước 1/3 chọn khu vực làm việc của Mini-onboarding nhưng để trống không chọn',
     });
 
     const testPhone = generateRandomVNPhone();
     const testFullName = 'Hà Đinh';
-    const testJobTitle = 'nhân viên bán hàng';
 
     await test.step('Given Tiền điều kiện: Khách vãng lai truy cập trực tiếp Personalized Page và mở form đăng ký / xác thực', async () => {
       await personalizePage.navigateToPersonalizedPage();
@@ -35,13 +34,8 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá 
       await personalizePage.enterFullNameAndAcceptConsent(testFullName);
     });
 
-    await test.step('When [Bước 1 Mini-onboarding] Nhập và chọn vị trí công việc mong muốn', async () => {
-      // Điền vị trí công việc mong muốn và chọn gợi ý
-      await personalizePage.completeStep1JobTitle(testJobTitle);
-    });
-
-    await test.step('When [Bước 2 Mini-onboarding] Để trống, không chọn bất kỳ khu vực làm việc nào', async () => {
-      // Màn hình Bước 2 chọn khu vực hiển thị
+    await test.step('When [Bước 1/3 Mini-onboarding - Khu vực] Để trống, không chọn bất kỳ khu vực làm việc nào', async () => {
+      // Màn hình Bước 1/3 chọn khu vực hiển thị
       await expect(personalizePage.chonToiDa5Text).toBeVisible({ timeout: 15000 });
       expect(page.url()).toContain(personalizePage.personalizedPath);
       // Chụp bằng chứng rõ ràng trạng thái chưa có khu vực nào được chọn
@@ -52,7 +46,7 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá 
       // Khẳng định nút Tiếp theo bị vô hiệu hóa (disabled) khi để trống khu vực
       await expect(personalizePage.tiepTheoBtn).toBeDisabled({ timeout: 10000 });
 
-      // Khẳng định hệ thống không chuyển bước, vẫn ở màn hình Bước 2 trên Personalized Page
+      // Khẳng định hệ thống không chuyển bước, vẫn ở màn hình Bước 1/3 Khu vực trên Personalized Page
       await expect(personalizePage.chonToiDa5Text).toBeVisible();
       await expect(personalizePage.minSalaryInput).toBeHidden();
       expect(page.url()).toContain(personalizePage.personalizedPath);

@@ -14,6 +14,49 @@ const {
   stopRun
 } = require('../services/runnerService');
 const { assertNotFrozen } = require('../../core/utils/circuitBreaker');
+const { getDashboardConfig } = require('../../core/config/dashboardConfig');
+const { isCompositeSuite, resolveCompositeRunOptions } = require('../../scripts/lib/suiteRunnerHelper');
+
+/** Suite tổng hợp không có project/grep riêng: mở rộng suite con ở server để không chạy nhầm toàn bộ repo. */
+function expandCompositeSuite(body) {
+  const config = getDashboardConfig();
+  const suites = config.suites || {};
+  const suite = typeof body?.suiteId === 'string' ? suites[body.suiteId]
+    // Runner view (app.js) gửi suiteLabel, không gửi suiteId: nhận diện suite theo label.
+    :(body?.suiteLabel ? Object.values(suites).find((s) => s.label === body.suiteLabel) : null);
+  if (!isCompositeSuite(suite)) return body;
+  const comp = resolveCompositeRunOptions(suite, config);
+  if (comp.projects.length === 0 && comp.specs.length === 0 && !comp.grep) {
+    throw new Error('Suite tổng hợp không có suite con hợp lệ để chạy.');
+  }
+  const { specs: _ignored, ...rest } = body;
+  return {
+    ...rest,
+    project: 'all',
+    projects: comp.projects,
+    grep: comp.grep,
+    workers: Math.min(comp.workers, 8),
+    ...(comp.specs.length > 0 ? { specs: comp.specs } : { spec: 'all' }),
+  };
+}
+
+/**
+ * Chạy thủ công chỉ lọc tag @smoke với project "all": project Regression cũng chứa spec @smoke và
+ * Mobile Safari không thuộc bộ smoke → 58 lượt song song làm QC quá tải. Giới hạn về project của smoke-all.
+ */
+function scopeManualSmokeRun(body) {
+  const manualAllProjects = !body?.suiteLabel && !body?.suiteId && (!body?.project || body.project === 'all')
+    && !(Array.isArray(body?.projects) && body.projects.length > 0);
+  if (!manualAllProjects || String(body.grep || '').trim() !== '@smoke') return body;
+  const config = getDashboardConfig();
+  const smokeAll = config.suites?.['smoke-all'];
+  const projects = isCompositeSuite(smokeAll) ? resolveCompositeRunOptions(smokeAll, config).projects : [];
+  return { ...body, projects: projects.length > 0 ? projects : ['Desktop Smoke Tests', 'Mobile Chrome Smoke Tests'] };
+}
+const { getActiveMobileRun } = require('../services/mobileRunnerService');
+const { inspector } = require('./mobileInspectorRoutes');
+
+const MOBILE_BUSY = 'Đang có một lượt chạy Mobile App. Đợi xong hoặc dừng nó trước.';
 
 async function handleRunnerRoutes(request, response, url, context = {}) {
   const root = context.root || process.env.QA_PROJECT_ROOT || process.cwd();
@@ -41,8 +84,10 @@ async function handleRunnerRoutes(request, response, url, context = {}) {
 
   if (request.method === 'POST' && url.pathname === '/api/run') {
     if (getActiveRun()) return sendJson(response, 409, { error: 'Đang có một test run khác.' });
+    if (getActiveMobileRun()) return sendJson(response, 409, { error: MOBILE_BUSY });
+    if (inspector.busyReason()) return sendJson(response, 409, { error: inspector.busyReason() });
     try {
-      const options = validateOptions(await parseBody(request), root);
+      const options = validateOptions(scopeManualSmokeRun(expandCompositeSuite(await parseBody(request))), root);
       assertNotFrozen({ suiteName: options.suite || options.file, projectRoot: root, exitOnError: false });
       return sendJson(response, 202, startRun(options, false, root));
     } catch (error) {
@@ -53,8 +98,10 @@ async function handleRunnerRoutes(request, response, url, context = {}) {
 
   if (request.method === 'POST' && url.pathname === '/api/ui') {
     if (getActiveRun()) return sendJson(response, 409, { error: 'Đang có một test run hoặc UI Mode khác.' });
+    if (getActiveMobileRun()) return sendJson(response, 409, { error: MOBILE_BUSY });
+    if (inspector.busyReason()) return sendJson(response, 409, { error: inspector.busyReason() });
     try {
-      const options = validateOptions(await parseBody(request), root);
+      const options = validateOptions(scopeManualSmokeRun(expandCompositeSuite(await parseBody(request))), root);
       assertNotFrozen({ suiteName: options.suite || options.file, projectRoot: root, exitOnError: false });
       return sendJson(response, 202, startRun(options, true, root));
     } catch (error) {
@@ -80,4 +127,4 @@ async function handleRunnerRoutes(request, response, url, context = {}) {
   return false;
 }
 
-module.exports = { handleRunnerRoutes };
+module.exports = { handleRunnerRoutes, expandCompositeSuite, scopeManualSmokeRun };

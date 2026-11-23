@@ -34,19 +34,19 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc 
       await personalizePage.enterFullNameAndAcceptConsent(testFullName);
     });
 
-    await test.step('When [Bước 1 Mini-onboarding] Nhập và chọn vị trí công việc mong muốn', async () => {
-      // Nhập vị trí công việc và chọn gợi ý
-      await personalizePage.completeStep1JobTitle(testJobTitle);
-    });
-
-    await test.step('When [Bước 2 Mini-onboarding] Chọn khu vực làm việc mong muốn', async () => {
+    await test.step('When [Bước 1/3 Mini-onboarding - Khu vực] Chọn khu vực làm việc mong muốn', async () => {
       // Chọn khu vực TP.HCM và chụp bằng chứng trước khi chuyển bước
-      await personalizePage.completeStep2Locations(['TP.HCM']);
+      await personalizePage.completeLocationStep(['TP.HCM']);
     });
 
-    await test.step('When [Bước 3 Mini-onboarding] Thiết lập khoảng mức lương mong muốn và Hoàn tất', async () => {
-      // Nhập khoảng lương 10 - 15 triệu và chụp bằng chứng trước khi hoàn tất
-      await personalizePage.completeStep3Salary(testMinSalary, testMaxSalary);
+    await test.step('When [Bước 2/3 Mini-onboarding - Mức lương] Thiết lập khoảng mức lương mong muốn và bấm Tiếp theo', async () => {
+      // Nhập khoảng lương 10 - 15 triệu và chụp bằng chứng trước khi bấm Tiếp theo
+      await personalizePage.completeSalaryStep(testMinSalary, testMaxSalary);
+    });
+
+    await test.step('When [Bước 3/3 Mini-onboarding - Vị trí công việc] Nhập, chọn vị trí công việc mong muốn và Hoàn tất', async () => {
+      // Nhập vị trí công việc và chọn gợi ý
+      await personalizePage.completeJobTitleStep(testJobTitle);
     });
 
     await test.step('Then Hệ thống hoàn tất Mini-onboarding và cập nhật tiêu chí tìm việc trên Personalized Page', async () => {

@@ -1,4 +1,7 @@
+const { expect } = require('@playwright/test');
 const { PersonalizePage } = require('../desktop/PersonalizePage');
+const { generateRandomVNPhone } = require('../../core/utils/commonUtils');
+const { MobilePersonalizeLocationHelper } = require('./personalize/MobilePersonalizeLocationHelper');
 
 class MobilePersonalizePage extends PersonalizePage {
   /**
@@ -7,18 +10,17 @@ class MobilePersonalizePage extends PersonalizePage {
    */
   constructor(page, featureName) {
     super(page, featureName);
+    this.locationHelper = new MobilePersonalizeLocationHelper(this);
 
     // Popup mời cài app đặc thù trên Mobile Web
     this.appInstallPopup = page.locator('.mbep-popup');
     this.appInstallPopupCloseBtn = this.appInstallPopup.locator('button:has(.svicon-close), button.close, [class*="close"]');
 
     // Input mức lương tối thiểu trên mobile
-    this.minSalaryInput = page.locator('input[placeholder*="VD" i], input[role="textbox"]').first().or(page.getByRole('textbox', { name: /VD/i }));
+    this.minSalaryInput = page.locator('input[placeholder*="VD" i], input[role="textbox"]').or(page.getByRole('textbox', { name: /VD/i })).first();
   }
 
-  /**
-   * Đóng popup cài app trên mobile nếu xuất hiện
-   */
+  /** Đóng popup cài app trên mobile nếu xuất hiện */
   async closeAppInstallPopupIfVisible() {
     try {
       const popup = this.appInstallPopup.first();
@@ -53,211 +55,99 @@ class MobilePersonalizePage extends PersonalizePage {
     await this.closeBannerIfVisible();
   }
 
-  async navigate() {
-    await this.navigateToPersonalizedPage();
+  /**
+   * Bước 1/3 - Khu vực trên Mobile Web (thứ tự mới JS-8838 US-5): chọn khu vực rồi bấm Tiếp theo.
+   */
+  async completeLocationStep(locations = ['TP.HCM']) {
+    await this.expectMiniOnboardingStep(1);
+    await this.waitForElement(this.chonToiDa5Text, 15000);
+    await this.capture('onboarding_01_location_before_selection');
+    for (const loc of locations) {
+      const btn = this.getLocationBtn(loc);
+      await this.waitForElement(btn, 10000);
+      await btn.click({ force: true });
+    }
+    await this.capture('onboarding_02_location_selected');
+    await this.page.getByRole('button', { name: /Tiếp theo|Tiếp tục/i }).first().click({ force: true });
+    await this.expectMiniOnboardingStep(2);
   }
 
   /**
-   * Hoàn tất Bước 1 Onboarding mini trên Mobile Web:
-   * Trên Mobile Web, nút "Nhập vị trí công việc" cần được click trước để mở input nhập liệu
+   * Bước 2/3 - Mức lương trên Mobile Web: nhập khoảng lương rồi bấm Tiếp theo.
    */
-  async completeStep1JobTitle(jobTitle = 'nhân viên bán hàng') {
+  async completeSalaryStep(minSalary = '10', maxSalary = '15') {
+    await this.expectMiniOnboardingStep(2);
+    const inputs = this.page.locator('input[placeholder*="VD" i], input[role="textbox"]');
+    await this.waitForElement(inputs.first(), 10000);
+    await inputs.nth(0).fill(minSalary);
+    await inputs.nth(1).fill(maxSalary);
+    await this.capture('onboarding_03_salary_range_entered');
+    await this.page.getByRole('button', { name: /Tiếp theo|Tiếp tục/i }).first().click({ force: true });
+    await this.expectMiniOnboardingStep(3);
+  }
+
+  /**
+   * Bước 3/3 - Vị trí công việc trên Mobile Web:
+   * nút "Nhập vị trí công việc" có thể cần bấm trước để mở input (drawer), sau đó bấm Hoàn tất.
+   */
+  async completeJobTitleStep(jobTitle = 'nhân viên bán hàng') {
+    await this.expectMiniOnboardingStep(3);
     const openJobTitleBtn = this.page.getByRole('button', { name: /Nhập vị trí công việc/i })
       .or(this.page.locator('button').filter({ hasText: /Nhập vị trí công việc/i }))
       .first();
-
     if (await openJobTitleBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
       await this.actions.click(openJobTitleBtn);
     }
 
     const input = this.page.locator('input[name="job_title"], input[placeholder*="vị trí công việc" i], [data-test-id="common__input"], input[placeholder*="Tìm" i]').first();
     await this.waitForElement(input, 15000);
-    await this.capture('onboarding_01_job_title_before_input');
     await this.actions.click(input);
     await this.actions.fill(input, jobTitle);
 
-    // Tìm item gợi ý và click với force: true để tránh overlay chặn pointer events
+    // Gợi ý autocomplete là optional: vị trí nhập tay vẫn hợp lệ khi API không trả gợi ý trùng khớp.
     const suggestionItem = this.page.locator('[role="listitem"], li, [data-test-id*="select-dropdown"] li, [data-test-id*="select-dropdown"] div')
       .filter({ hasText: new RegExp(`^${jobTitle}`, 'i') })
       .first();
     await suggestionItem.waitFor({ state: 'visible', timeout: 6000 }).catch(() => null);
-
     if (await suggestionItem.isVisible().catch(() => false)) {
       await suggestionItem.click({ force: true }).catch(() => null);
     }
+    await this.capture('onboarding_04_job_title_entered');
 
-    // Đóng drawer nếu còn che màn hình
-    const closeDrawerBtn = this.page.locator('.dialog_bodyTouchPanY__SL4Bq, [data-test-id="common__dialog"]')
-      .locator('button, [cursor="pointer"]')
-      .filter({ hasText: /|close/i })
-      .first();
-    if (await closeDrawerBtn.isVisible({ timeout: 1500 }).catch(() => false)) {
-      await closeDrawerBtn.click({ force: true }).catch(() => null);
-    }
-
-    await this.capture('onboarding_02_job_title_entered');
-
-    const nextBtn = this.page.getByRole('button', { name: /Tiếp theo|Tiếp tục/i }).first();
-    await nextBtn.click({ force: true });
-  }
-
-  /**
-   * Hoàn tất Bước 2 Onboarding mini trên Mobile Web:
-   * Chọn các khu vực mong muốn và click Tiếp theo
-   */
-  async completeStep2Locations(locations = ['TP.HCM']) {
-    const step2Indicator = this.chonToiDa5Text.or(this.page.getByText(/Chọn tối đa 5 khu vực/i)).first();
-    await this.waitForElement(step2Indicator, 15000);
-    await this.capture('onboarding_03_locations_before_select');
-
-    for (const loc of locations) {
-      const btn = this.page.getByRole('button', { name: new RegExp(`^${loc}`, 'i') })
-        .or(this.page.locator('button, [role="button"]').filter({ hasText: new RegExp(`^${loc}`, 'i') }))
-        .first();
-      await this.waitForElement(btn, 10000);
-      await btn.click({ force: true });
-    }
-    await this.capture('onboarding_04_locations_selected');
-
-    const nextBtn = this.page.getByRole('button', { name: /Tiếp theo|Tiếp tục/i }).first();
-    await nextBtn.click({ force: true });
-  }
-
-  /**
-   * Hoàn tất Bước 3 Onboarding mini trên Mobile Web:
-   * Điền khoảng mức lương mong muốn và click Hoàn tất
-   */
-  async completeStep3Salary(minSalary = '10', maxSalary = '15') {
-    await this.capture('onboarding_05_salary_before_input');
-    const salaryInput = this.page.locator('input[placeholder*="VD" i], input[role="textbox"]').first();
-    await this.waitForElement(salaryInput, 10000);
-
-    const inputs = this.page.locator('input[placeholder*="VD" i], input[role="textbox"]');
-    if (await inputs.count() >= 2) {
-      await inputs.nth(0).fill(minSalary);
-      await inputs.nth(1).fill(maxSalary);
-    }
-    await this.capture('onboarding_05_step3_salary_range_entered');
-
+    // WebKit: drawer gợi ý còn animate nên click force có thể rơi vào khoảng trống → lặp tới khi rời bước 3/3
     const submitBtn = this.page.getByRole('button', { name: /Hoàn tất/i }).first();
-    await submitBtn.click({ force: true });
+    const step3Label = this.page.getByText('3/3 - Vị trí công việc').first();
+    await expect(async () => {
+      await submitBtn.click({ timeout: 5000 });
+      await expect(step3Label).toBeHidden({ timeout: 5000 });
+    }).toPass({ timeout: 30000 });
   }
 
   /**
-   * Điều hướng trực tiếp đến Personalized Page và hoàn tất xác thực đến Bước 1 trên Mobile
+   * Điều hướng trực tiếp đến Personalized Page, đăng ký + xác thực, dừng ở Bước 1/3 - Khu vực trên Mobile.
    */
-  async reachOnboardingStep1JobTitle(phone = null, otp = '1111', fullName = 'Hà Đinh') {
+  async reachMiniOnboardingFirstStep(phone = null, otp = '1111', fullName = 'Hà Đinh') {
     await this.navigateToPersonalizedPage();
     await this.closeBannerIfVisible();
     await this.registerPhoneAndOtp(phone || generateRandomVNPhone(), otp);
     await this.enterFullNameAndAcceptConsent(fullName);
-
-    const step1Indicator = this.page.getByRole('button', { name: /Nhập vị trí công việc/i })
-      .or(this.page.locator('button').filter({ hasText: /Nhập vị trí công việc/i }))
-      .or(this.jobTitleInput)
-      .first();
-    await this.waitForElement(step1Indicator, 15000);
-    await this.capture('onboarding_step1_job_title_ready');
-  }
-
-  /**
-   * Điều hướng trực tiếp đến Personalized Page và hoàn tất xác thực để đến Bước 2 (Khu vực) trên Mobile
-   */
-  async reachOnboardingStep2Locations(phone = null, otp = '1111', fullName = 'Hà Đinh') {
-    await this.reachOnboardingStep1JobTitle(phone, otp, fullName);
-    await this.completeStep1JobTitle('nhân viên bán hàng');
+    await this.expectMiniOnboardingStep(1);
     await this.waitForElement(this.chonToiDa5Text, 15000);
-    await this.capture('onboarding_step2_locations_ready');
+    await this.capture('onboarding_step1_location_ready');
   }
 
-  /**
-   * Chọn lần lượt 5 khu vực hợp lệ ban đầu trên Mobile Web
-   */
-  async select5Locations(options = {}) {
-    await this.waitForElement(this.chonToiDa5Text, 15000);
-    const locationNames = ['TP.HCM', 'Hà Nội', 'Bình Dương', 'Đồng Nai', 'Cần Thơ'];
-    for (const name of locationNames) {
-      const btn = this.page.getByRole('button', { name: new RegExp(`^${name}`, 'i') })
-        .or(this.page.locator('button, [role="button"]').filter({ hasText: new RegExp(`^${name}`, 'i') }))
-        .first();
-      await this.waitForElement(btn, 10000);
-      await btn.click({ force: true });
-    }
-    if (options.capture !== false) {
-      await this.capture('step2_5_locations_selected');
-    }
+  /** Nút khu vực trên Mobile Web (không có step2Modal như desktop) */
+  getLocationBtn(name) {
+    const rx = new RegExp(`^${name}`, 'i');
+    return this.page.getByRole('button', { name: rx }).or(this.page.locator('button, [role="button"]').filter({ hasText: rx })).first();
   }
 
-  /**
-   * Bỏ chọn một khu vực làm việc trên Mobile Web
-   */
-  async deselectLocation(btnName = 'Cần Thơ', options = {}) {
-    const btn = this.page.getByRole('button', { name: new RegExp(`^${btnName}`, 'i') })
-      .or(this.page.locator('button, [role="button"]').filter({ hasText: new RegExp(`^${btnName}`, 'i') }))
-      .first();
-    await btn.click({ force: true });
-    if (options.capture) {
-      await this.capture('location_deselected');
-    }
-  }
-
-  /**
-   * Chọn lại một khu vực làm việc trên Mobile Web
-   */
-  async selectSingleLocation(btnName = 'Cần Thơ', options = {}) {
-    const btn = this.page.getByRole('button', { name: new RegExp(`^${btnName}`, 'i') })
-      .or(this.page.locator('button, [role="button"]').filter({ hasText: new RegExp(`^${btnName}`, 'i') }))
-      .first();
-    await btn.click({ force: true });
-    if (options.capture) {
-      await this.capture('location_selected');
-    }
-  }
-
-  /**
-   * Mở danh sách khu vực mở rộng trên mobile
-   */
-  async openExtendedLocationsDropdown() {
-    const khacBtn = this.page.getByRole('button', { name: /Khác/i }).first();
-    if (await khacBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await khacBtn.click({ force: true });
-      await this.sixthLocationBtn.waitFor({ state: 'attached', timeout: 3000 }).catch(() => null);
-    }
-  }
-
-  /**
-   * Thử chọn khu vực thứ 6 vượt biên tối đa 5 trên mobile và đóng drawer bằng nút 'Áp dụng'
-   */
-  async select6thLocationIfAvailable() {
-    try {
-      const khacBtn = this.page.getByRole('button', { name: /Khác/i }).first();
-      if (await khacBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await khacBtn.click({ force: true });
-        const sixthLocation = this.page.getByRole('button', { name: /An Giang/i }).first();
-        await sixthLocation.waitFor({ state: 'attached', timeout: 3000 }).catch(() => null);
-        if (await sixthLocation.isVisible().catch(() => false)) {
-          const isDisabled = await sixthLocation.isDisabled().catch(() => false);
-          if (!isDisabled) {
-            await sixthLocation.click({ force: true }).catch(() => null);
-          }
-        }
-      }
-    } catch (_) {
-    } finally {
-      await this.capture('step2_6th_location_boundary_checked');
-      // Đóng drawer Khác trên mobile bằng nút "Áp dụng" hoặc phím Escape
-      const applyBtn = this.page.getByRole('button', { name: /Áp dụng/i })
-        .or(this.page.locator('button:has-text("Áp dụng")'))
-        .first();
-      if (await applyBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await applyBtn.click({ force: true }).catch(() => null);
-      } else {
-        await this.page.keyboard.press('Escape').catch(() => null);
-      }
-      await applyBtn.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => null);
-      await this.tiepTheoBtn.waitFor({ state: 'visible', timeout: 5000 }).catch(() => null);
-    }
-  }
+  // --- MobilePersonalizeLocationHelper (personalize/MobilePersonalizeLocationHelper.js) ---
+  async select5Locations(options) { return this.locationHelper.select5Locations(options); }
+  async deselectLocation(btnName, options) { return this.locationHelper.deselectLocation(btnName, options); }
+  async selectSingleLocation(btnName, options) { return this.locationHelper.selectSingleLocation(btnName, options); }
+  async openExtendedLocationsDropdown() { return this.locationHelper.openExtendedLocationsDropdown(); }
+  async select6thLocationIfAvailable() { return this.locationHelper.select6thLocationIfAvailable(); }
 }
 
 module.exports = { MobilePersonalizePage, PersonalizePage: MobilePersonalizePage };

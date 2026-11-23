@@ -33,9 +33,9 @@ test.describe('Mobile Feature: Đồng bộ dữ liệu tiêu chí giữa Onboar
       await personalizePage.enterFullNameAndAcceptConsent(fullName || 'Hà Đinh');
 
       // Thiết lập 3 bước tiêu chí Onboarding mini trực tiếp trên trang Personalized
-      await personalizePage.completeStep1JobTitle('nhân viên bán hàng');
-      await personalizePage.completeStep2Locations(['TP.HCM']);
-      await personalizePage.completeStep3Salary('10', '15');
+      await personalizePage.completeLocationStep(['TP.HCM']);
+      await personalizePage.completeSalaryStep('10', '15');
+      await personalizePage.completeJobTitleStep('nhân viên bán hàng');
       await personalizePage.capture('02_mobile_onboarding_mini_criteria_saved');
     });
 

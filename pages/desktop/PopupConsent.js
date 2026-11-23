@@ -1,3 +1,4 @@
+const { expect } = require('@playwright/test');
 const { BasePage } = require('../BasePage');
 const { getDashboardConfig } = require('../../core/config/dashboardConfig');
 
@@ -16,10 +17,28 @@ class PopupConsent extends BasePage {
       .first();
   }
 
+  /** "Đồng ý" bị khoá tới khi cuộn hết văn bản consent: cuộn mọi vùng cuộn được trong dialog tới khi nút mở. */
+  async scrollContentToEndIfDisabled() {
+    await expect(async () => {
+      if (await this.agreeBtn.isEnabled()) return;
+      await this.popupTitle.evaluate((title) => {
+        const root = title.closest('[role="dialog"], .ReactModalPortal') || document.body;
+        root.querySelectorAll('*').forEach((el) => {
+          if (el.scrollHeight > el.clientHeight + 4) {
+            el.scrollTop = el.scrollHeight;
+            el.dispatchEvent(new Event('scroll', { bubbles: true }));
+          }
+        });
+      });
+      await expect(this.agreeBtn).toBeEnabled({ timeout: 2000 });
+    }).toPass({ timeout: 15000 }).catch(() => null);
+  }
+
   async agreeIfVisible() {
     try {
       await this.actions.waitForVisible(this.popupTitle, { timeout: 5000 });
       await this.capture('popup_consent_visible');
+      await this.scrollContentToEndIfDisabled();
       await this.actions.click(this.agreeBtn);
     } catch (error) {
       if (process.env.DEBUG_OPTIONAL_POPUPS === '1' || getDashboardConfig().runtime.debugOptionalPopups) {
@@ -37,25 +56,29 @@ class PopupConsent extends BasePage {
   async agree() {
     await this.actions.waitForVisible(this.popupTitle, { timeout: 15000 });
     await this.capture('popup_consent_visible');
+    await this.scrollContentToEndIfDisabled();
     await this.actions.click(this.agreeBtn);
     await this.popupTitle.waitFor({ state: 'hidden', timeout: 15000 });
   }
 
-  async waitForConsentOrHomepageReady(homePage) {
-    try {
-      await this.actions.waitForVisible(this.popupTitle, { timeout: 15000 });
+  /**
+   * Sau khi bấm Đăng ký: chờ đồng thời màn consent HOẶC trang chủ. QC có lúc > 15s mới hiện consent;
+   * chờ consent 15s rồi chuyển sang chờ trang chủ sẽ kẹt (consent cũng có logo) tới hết timeout test (2026-11-20).
+   */
+  async waitForConsentOrHomepageReady(homePage, timeout = 60000) {
+    const homepageMarker = this.page.getByText('Việc không cần CV').first();
+    await expect(this.popupTitle.or(homepageMarker).first(), 'Phải hiện màn consent hoặc trang chủ sau khi đăng ký').toBeVisible({ timeout });
+    if (await this.popupTitle.isVisible()) {
       if (this.screenshotHelper) {
         await this.screenshotHelper.waitForPageStable({ maxWaitMs: 10000, stableFrameCount: 5 });
       }
       return 'consent';
-    } catch (error) {
-      if (!homePage || typeof homePage.expectHomepageContentLoaded !== 'function') {
-        throw error;
-      }
-
-      await homePage.expectHomepageContentLoaded();
-      return 'homepage';
     }
+    if (!homePage || typeof homePage.expectHomepageContentLoaded !== 'function') {
+      throw new Error('waitForConsentOrHomepageReady: cần homePage để xác nhận trang chủ');
+    }
+    await homePage.expectHomepageContentLoaded();
+    return 'homepage';
   }
 }
 

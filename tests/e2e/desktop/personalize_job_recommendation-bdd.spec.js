@@ -3,7 +3,7 @@ const { PersonalizePage } = require('../../../pages/desktop/PersonalizePage');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 const testData = require('../../../data/personalizeJobData.json');
 
-test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @desktop @e2e @record @REQ-008', () => {
+test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @desktop @e2e @record @REQ-008 @regression', () => {
 
   test('TC-095 - AC-023 AC-024 AC-025 AC-026: Người dùng thiết lập tiêu chí tìm việc cá nhân hóa và khám phá danh sách việc làm gợi ý', async ({ page }, testInfo) => {
     test.setTimeout(240000);
@@ -39,16 +39,16 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc 
       await personalizePage.enterFullNameAndAcceptConsent(fullName || 'Hà Đinh');
     });
 
-    await test.step('When [Bước 1 Mini-onboarding] Nhập và chọn vị trí công việc mong muốn', async () => {
-      await personalizePage.completeStep1JobTitle(testJobTitle);
+    await test.step('When [Bước 1/3 Mini-onboarding - Khu vực] Chọn khu vực làm việc mong muốn', async () => {
+      await personalizePage.completeLocationStep(testLocations);
     });
 
-    await test.step('When [Bước 2 Mini-onboarding] Chọn khu vực làm việc mong muốn', async () => {
-      await personalizePage.completeStep2Locations(testLocations);
+    await test.step('When [Bước 2/3 Mini-onboarding - Mức lương] Thiết lập khoảng mức lương mong muốn và bấm Tiếp theo', async () => {
+      await personalizePage.completeSalaryStep(minSalary, maxSalary);
     });
 
-    await test.step('When [Bước 3 Mini-onboarding] Thiết lập khoảng mức lương mong muốn và Hoàn tất', async () => {
-      await personalizePage.completeStep3Salary(minSalary, maxSalary);
+    await test.step('When [Bước 3/3 Mini-onboarding - Vị trí công việc] Nhập, chọn vị trí công việc mong muốn và Hoàn tất', async () => {
+      await personalizePage.completeJobTitleStep(testJobTitle);
     });
 
     await test.step('Then Kiểm tra danh sách việc làm gợi ý và trạng thái hoàn tất thành công trên Personalized Page', async () => {

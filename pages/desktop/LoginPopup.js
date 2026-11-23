@@ -1,4 +1,6 @@
 const { BasePage } = require('../BasePage');
+const { LoginOtpRequest } = require('./login/LoginOtpRequest');
+const { LoginModalSession } = require('./login/LoginModalSession');
 
 class LoginPopup extends BasePage {
   /**
@@ -68,13 +70,20 @@ class LoginPopup extends BasePage {
     this.otpError = page.locator(
       '[class*="error"], [class*="helper"], [class*="feedback"], [class*="text-danger"], [role="alert"]'
     ).filter({
-      hasText: /mã xác thực|otp.*không đúng|không chính xác/i,
-    }).or(page.getByText(/mã xác thực.*không đúng|otp.*không đúng|không chính xác/i)).first();
+      hasText: /mã xác thực|otp.*(?:không|chưa) đúng|không chính xác/i,
+    }).or(page.getByText(/mã xác thực.*không đúng|otp.*(?:không|chưa) đúng|không chính xác/i)).first(); // QC: "Mã OTP chưa đúng, vui lòng thử lại."
 
     this.loginPasswordInput = page.getByPlaceholder(/nhập mật khẩu của bạn|nhập mật khẩu/i).first();
 
     this.resendOtpBtn = page.getByRole('button', { name: /Gửi lại mã|Gửi lại OTP|Gửi lại/i }).or(page.getByText(/Gửi lại mã/i)).first();
     this.otpCountdown = page.locator('[class*="countdown"], [class*="timer"], span:has-text("s")').first();
+
+    // Yêu cầu OTP (Zalo mặc định / SMS / "Tiếp tục") — REQ-012, xem pages/desktop/login/LoginOtpRequest.js
+    this.otpRequest = new LoginOtpRequest(this);
+    ({ zaloOtpBtn: this.zaloOtpBtn, smsOtpBtn: this.smsOtpBtn, otherMethodsBtn: this.otherMethodsBtn, otpExpiryText: this.otpExpiryText, requestOtpBtn: this.requestOtpBtn } = this.otpRequest);
+    // Giữ API public cũ của LoginPopup: ủy quyền sang LoginOtpRequest.DELEGATED_METHODS
+    for (const name of LoginOtpRequest.DELEGATED_METHODS) this[name] = (...args) => this.otpRequest[name](...args);
+    this.modalSession = new LoginModalSession(this);
   }
 
   async clickLoginHeader() {
@@ -161,52 +170,6 @@ class LoginPopup extends BasePage {
     }
   }
 
-  async clickContinueUntilOtpVisible(options = {}) {
-    const {
-      maxAttempts = 3,
-      otpTimeout = 10000,
-      loadingTimeout = 15000,
-    } = options;
-
-    let lastOtpError;
-
-    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-      await this.actions.waitForVisible(this.continueBtn, { timeout: 5000 });
-      await this.clickContinue({ timeout: 15000 });
-
-      try {
-        await this.waitForOtpVisible({ timeout: otpTimeout });
-        return;
-      } catch (error) {
-        lastOtpError = error;
-      }
-
-      if (await this.isRegisterFormVisible(1000)) {
-        throw new Error('Login precondition account was not found; register form appeared instead of OTP screen.');
-      }
-
-      await this.waitForGlobalLoadingHidden(loadingTimeout);
-
-      let canRetry = false;
-      try {
-        canRetry = await this.continueBtn.isVisible();
-      } catch (error) {
-        canRetry = false;
-      }
-
-      if (!canRetry || attempt === maxAttempts) {
-        break;
-      }
-
-      console.warn(`OTP screen did not appear after Continue attempt ${attempt}; retrying.`);
-    }
-
-    throw new Error(
-      `OTP screen did not appear after clicking Continue ${maxAttempts} time(s). ` +
-      `Last wait error: ${lastOtpError?.message || 'unknown'}`
-    );
-  }
-
   async waitForRegisterFormVisible() {
     return this.waitForElement(this.registerFormTitle);
   }
@@ -251,6 +214,10 @@ class LoginPopup extends BasePage {
   async clickResendOtp() {
     return this.actions.click(this.resendOtpBtn);
   }
+
+  /** Đăng nhập SĐT + OTP SMS / đóng popup đang mở: xem pages/desktop/login/LoginModalSession.js */
+  async loginWithPhoneOtpInOpenModal(user) { return this.modalSession.loginWithPhoneOtpInOpenModal(user); }
+  async closeLoginModal() { return this.modalSession.closeLoginModal(); }
 }
 
 module.exports = { LoginPopup };

@@ -4,8 +4,10 @@ const { expect, request: playwrightRequest } = require('@playwright/test');
 const { generateRandomVNPhone, generateRandomEmail } = require('../utils/commonUtils');
 const { RegistrationApiHelper } = require('../utils/registrationApiHelper');
 const { LoginPopup } = require('../../pages/desktop/LoginPopup');
+const { openLoginModal } = require('../../pages/base/LoginModalHelper');
 const { HomePage } = require('../../pages/desktop/HomePage');
 const { PopupConsent } = require('../../pages/desktop/PopupConsent');
+const { extendTimeoutForLoginPrecondition, trustRuntimeEmailVerification } = require('./loginPreconditionSupport');
 
 function getRuntimeUserDirectory() {
   return path.join(__dirname, '../../test-results/runtime-users');
@@ -91,33 +93,8 @@ async function createRegisteredUserForPrecondition() {
   }
 }
 
-async function trustRuntimeEmailVerification(page) {
-  const markEmailVerified = async (route) => {
-    const requestUrl = new URL(route.request().url());
-    if (requestUrl.pathname !== '/seeker/fe/me') {
-      await route.continue();
-      return;
-    }
-
-    const response = await route.fetch();
-    const body = await response.json().catch(() => null);
-    if (!body) {
-      await route.fulfill({ response });
-      return;
-    }
-
-    if (body?.data?.token_email === 'no_verified') {
-      body.data.token_email = 'verified';
-    }
-
-    await route.fulfill({ response, json: body });
-  };
-
-  await page.route('**/seeker/fe/me', markEmailVerified);
-  await page.route('**/seeker/fe/me?*', markEmailVerified);
-}
-
 async function loginUserFromDataForPrecondition(page, providedUser = null, pageClasses = {}) {
+  extendTimeoutForLoginPrecondition();
   const LoginPopupClass = pageClasses.LoginPopupClass || LoginPopup;
   const HomePageClass = pageClasses.HomePageClass || HomePage;
   const PopupConsentClass = pageClasses.PopupConsentClass || PopupConsent;
@@ -131,8 +108,7 @@ async function loginUserFromDataForPrecondition(page, providedUser = null, pageC
   await page.waitForLoadState('domcontentloaded');
   await homePage.closeAdsIfVisible();
 
-  await loginPopup.clickLoginHeader();
-  await expect(loginPopup.modalTitle).toBeVisible();
+  await openLoginModal(loginPopup); // WebKit: bấm lại tới khi modal hiện
 
   const userProfile = createdUser || {};
   const email = userProfile.email || '';
@@ -153,14 +129,15 @@ async function loginUserFromDataForPrecondition(page, providedUser = null, pageC
     await expect(loginPopup.emailInput).toHaveValue(email);
   }
 
-  // Verify continue button is enabled before clicking
-  await loginPopup.continueBtn.waitFor({ state: 'visible', timeout: 5000 });
-  await expect(loginPopup.continueBtn).toBeEnabled();
-  await loginPopup.clickContinueUntilOtpVisible({
-    maxAttempts: 3,
-    otpTimeout: 10000,
-    loadingTimeout: 15000,
-  });
+  const otpRequestOptions = { maxAttempts: 3, otpTimeout: 10000, loadingTimeout: 15000 };
+  if (phone) {
+    // Popup mặc định "Nhận OTP qua Zalo" (JS-8873): OTP cố định 1111 của QC chỉ áp dụng kênh SMS
+    await loginPopup.requestSmsOtp(otpRequestOptions);
+  } else {
+    await loginPopup.continueBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await expect(loginPopup.continueBtn).toBeEnabled();
+    await loginPopup.clickContinueUntilOtpVisible(otpRequestOptions);
+  }
 
   // Wait for OTP inputs to be visible
   await loginPopup.otpInputs.first().waitFor({ state: 'visible', timeout: 15000 });

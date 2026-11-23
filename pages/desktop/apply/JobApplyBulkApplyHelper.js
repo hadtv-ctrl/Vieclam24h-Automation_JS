@@ -39,8 +39,10 @@ class JobApplyBulkApplyHelper {
       await this.owner.btnConfirmPopup.click({ force: true });
     }
 
-    await this.owner.waitForGlobalLoadingHidden(15000);
-    await this.owner.actions.waitForVisible(this.owner.msgBulkApplySuccess, { timeout: 15000 });
+    // App có thể để lại `.overlay-loading full` rỗng trong DOM sau khi nộp xong (2026-11-19),
+    // nên thông báo "Ứng tuyển thành công" mới là tín hiệu hoàn tất; chờ overlay chỉ best-effort.
+    await this.owner.waitForGlobalLoadingHidden(15000).catch(() => null);
+    await this.owner.actions.waitForVisible(this.owner.msgBulkApplySuccess, { timeout: 30000 });
   }
 
   async bulkApply() {

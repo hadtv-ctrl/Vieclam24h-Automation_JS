@@ -1,4 +1,10 @@
 const { BasePage } = require('../BasePage');
+const { HomePopupHelper } = require('./home/HomePopupHelper');
+const { HomeSessionHelper } = require('./home/HomeSessionHelper');
+const { HomeViewedJobCardHelper } = require('./home/HomeViewedJobCardHelper');
+const { PageHealthMonitor } = require('../base/PageHealthMonitor');
+
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 class HomePage extends BasePage {
   /**
@@ -20,21 +26,25 @@ class HomePage extends BasePage {
     this.jobMenuBtn = page.getByRole('button', { name: /Việc làm/ });
     this.findJobSubMenuBtn = page.getByRole('button', { name: 'Tìm việc làm' });
     this.noCVJobLink = page.getByRole('link', { name: 'Việc không cần CV' });
+    this.homePopupHelper = new HomePopupHelper(this);
+    this.sessionHelper = new HomeSessionHelper(this);
+    this.viewedJobCardHelper = new HomeViewedJobCardHelper(this);
     this.lotteJobLink = page.getByRole('link', { name: 'Nhân Viên Bán Hàng - Lotte' });
-    this.banSiBanLeCategoryLink = page.getByRole('heading', { name: /Bán sỉ - Bán lẻ/i }).getByRole('link').first();
   }
 
+  /**
+   * Mở trang ngành nghề từ khối "ngành nghề" ở Home (UI 11/2026: thẻ <a href="/viec-lam-...-oN.html">, không còn nằm trong heading).
+   * Không fallback sang menu "Tìm việc làm": fallback cũ khiến test chạy trên trang tìm kiếm chung mà vẫn báo pass bước chọn ngành.
+   * @param {string} categoryName Tên ngành (khớp một phần, vd. 'Bán sỉ - Bán lẻ')
+   */
   async selectJobCategory(categoryName = 'Bán sỉ - Bán lẻ') {
     await this.closeAllPopupsIfVisible();
-    const catLink = this.page.getByRole('heading', { name: new RegExp(categoryName, 'i') }).getByRole('link').first();
-    if (await catLink.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await Promise.all([
-        this.page.waitForURL(/\/tim-kiem-viec-lam-nhanh|category|\/viec-lam/i, { timeout: 30000 }).catch(() => null),
-        this.actions.click(catLink),
-      ]);
-    } else {
-      await this.openJobSearch();
-    }
+    const catLink = this.page.getByRole('link', { name: new RegExp(escapeRegex(categoryName), 'i') }).first();
+    await catLink.waitFor({ state: 'visible', timeout: 15000 });
+    await Promise.all([
+      this.page.waitForURL(/\/viec-lam-[^/]+-o\d+\.html/i, { timeout: 30000 }),
+      this.actions.click(catLink),
+    ]);
     await this.page.waitForLoadState('domcontentloaded');
   }
 
@@ -62,90 +72,24 @@ class HomePage extends BasePage {
     ]);
   }
 
-  async closeBlockingModalIfVisible() {
-    await this.closeAllPopupsIfVisible();
-
-    if (await this.privacyConsentAgreeBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await this.actions.click(this.privacyConsentAgreeBtn, { force: true });
-      await this.privacyConsentAgreeBtn.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => null);
-    }
-
-    if (await this.genericModalCloseBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await this.actions.click(this.genericModalCloseBtn, { force: true });
-      await this.genericModalCloseBtn.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => null);
-    }
-
-    const dialog = this.page.getByRole('dialog');
-    if (await dialog.isVisible({ timeout: 2000 }).catch(() => false)) {
-      const closeEl = dialog.locator('i, svg, button, [class*="close" i]').last();
-      if (await closeEl.isVisible({ timeout: 1000 }).catch(() => false)) {
-        await closeEl.click({ force: true }).catch(() => null);
-      }
-      await this.page.keyboard.press('Escape').catch(() => null);
-      if (await dialog.isVisible({ timeout: 1000 }).catch(() => false)) {
-        await this.page.evaluate(() => {
-          document.querySelectorAll('.ReactModalPortal').forEach(el => el.remove());
-        }).catch(() => null);
-      }
-    }
-  }
+  // --- HomePopupHelper (pages/desktop/home/HomePopupHelper.js) ---
+  async closeBlockingModalIfVisible() { return this.homePopupHelper.closeBlockingModalIfVisible(); }
+  async closeAdsIfVisible() { return this.homePopupHelper.closeAdsIfVisible(); }
+  // --- HomeSessionHelper (pages/desktop/home/HomeSessionHelper.js) ---
+  async expectLoggedIn() { return this.sessionHelper.expectLoggedIn(); }
+  async expectGuestHeaderVisible() { return this.sessionHelper.expectGuestHeaderVisible(); }
+  async reloadPage() { return this.sessionHelper.reloadPage(); }
+  async openAccountManagement() { return this.sessionHelper.openAccountManagement(); }
+  async expectAccountManagementVisible() { return this.sessionHelper.expectAccountManagementVisible(); }
+  async openMyProfile() { return this.sessionHelper.openMyProfile(); }
+  async logoutFromMyProfile() { return this.sessionHelper.logoutFromMyProfile(); }
+  async expectLoggedOut() { return this.sessionHelper.expectLoggedOut(); }
+  async expectMyProfileRequiresLogin() { return this.sessionHelper.expectMyProfileRequiresLogin(); }
+  /** Gắn trước khi navigate() để ghi nhận mã HTTP, response 5xx và lỗi JS của lần tải trang. */
+  startHealthMonitor() { return new PageHealthMonitor(this.page); }
 
   async navigate() {
     await super.navigate('/');
-  }
-
-  async closeAdsIfVisible() {
-    try {
-      await this.closeBlockingModalIfVisible();
-
-      // Dismiss notification banner ("Tải app ngay", thông báo nâng cấp hệ thống...)
-      // Banner này thường ở sticky top, không có nút X nhưng có button dẫn đến app
-      const notificationBanner = this.page.locator(
-        'div:has(img[alt*="notification" i]):has(button), ' +
-        'div:has(img[alt*="mobile" i]):has(button), ' +
-        '[class*="notification-bar"], [class*="notify-bar"], [class*="app-banner"], ' +
-        '[class*="top-bar"]:has(button)'
-      ).first();
-      if (await notificationBanner.isVisible({ timeout: 2000 }).catch(() => false)) {
-        // Tìm nút X / close trong banner
-        const bannerClose = notificationBanner.locator(
-          'button:not(:has-text("Tải app")):not(:has-text("Download")), [class*="close" i], i.svicon-close'
-        ).first();
-        if (await bannerClose.isVisible({ timeout: 1000 }).catch(() => false)) {
-          await bannerClose.click({ force: true }).catch(() => null);
-        } else {
-          // Nếu không có nút close, ẩn bằng JS
-          await this.page.evaluate(() => {
-            document.querySelectorAll(
-              'div:has(img[alt*="notification"]), div:has(img[alt*="mobile"]), [class*="notification-bar"], [class*="app-banner"]'
-            ).forEach(el => { if (el.offsetHeight < 100) el.style.display = 'none'; });
-          }).catch(() => null);
-        }
-      }
-
-      if (await this.mobileEntryPopup.isVisible({ timeout: 2000 }).catch(() => false)) {
-        const mbepClose = this.mobileEntryPopup.locator('button:has(.svicon-close), [class*="close" i], button, i, svg').first();
-        if (await mbepClose.isVisible({ timeout: 1000 }).catch(() => false)) {
-          await mbepClose.click({ force: true }).catch(() => null);
-        }
-        await this.mobileEntryPopup.waitFor({ state: 'hidden', timeout: 3000 }).catch(() => null);
-        if (await this.mobileEntryPopup.isVisible().catch(() => false)) {
-          await this.page.evaluate(() => {
-            document.querySelectorAll('.mbep-popup').forEach(el => el.remove());
-          }).catch(() => null);
-        }
-      }
-
-      const count = await this.closeAdsBtns.count();
-      for (let i = 0; i < count; i++) {
-        const btn = this.closeAdsBtns.nth(i);
-        if (await btn.isVisible().catch(() => false)) {
-          await btn.click({ force: true }).catch(() => null);
-        }
-      }
-    } catch (error) {
-      // Bỏ qua nếu không có popup
-    }
   }
 
   async getAllLinksHrefs() {
@@ -231,35 +175,15 @@ class HomePage extends BasePage {
     return immediateJobsSection;
   }
 
-  async logout() {
-    if (await this.accountMenuButton.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await this.clickElement(this.accountMenuButton);
-      const logoutBtn = this.page.getByRole('button', { name: /đăng xuất/i })
-        .or(this.page.getByRole('link', { name: /đăng xuất/i }))
-        .or(this.page.locator('text=/đăng xuất/i'))
-        .first();
-      if (await logoutBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
-        await this.actions.click(logoutBtn);
-        const confirmLogoutBtn = this.page.getByRole('button', { name: /đồng ý|xác nhận|đăng xuất/i }).filter({ hasNot: logoutBtn }).first();
-        if (await confirmLogoutBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await this.actions.click(confirmLogoutBtn);
-        }
-      } else {
-        await this.page.context().clearCookies();
-        await this.page.evaluate(() => {
-          try { localStorage.clear(); sessionStorage.clear(); } catch (_) {}
-        });
-        await this.navigate('/');
-      }
-    } else {
-      await this.page.context().clearCookies();
-      await this.page.evaluate(() => {
-        try { localStorage.clear(); sessionStorage.clear(); } catch (_) {}
-      });
-      await this.navigate('/');
-    }
-    await this.page.waitForLoadState('domcontentloaded');
-  }
+  async logout() { return this.sessionHelper.logout(); }
+
+  // --- HomeViewedJobCardHelper (home/HomeViewedJobCardHelper.js) — JS-8944 login section ---
+  async expectViewedJobCardVisible(job) { return this.viewedJobCardHelper.expectViewedJobCardVisible(job); }
+  async expectDefaultLoginSectionVisible() { return this.viewedJobCardHelper.expectDefaultLoginSectionVisible(); }
+  async expectNoGuestLoginSection() { return this.viewedJobCardHelper.expectNoGuestLoginSection(); }
+  async openViewedJobFromCard() { return this.viewedJobCardHelper.openViewedJobFromCard(); }
+  async clickViewedJobCardLogin() { return this.viewedJobCardHelper.clickCardLogin(); }
+  async clickDefaultLoginSectionLogin() { return this.viewedJobCardHelper.clickDefaultLogin(); }
 }
 
 module.exports = { HomePage };

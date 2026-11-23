@@ -3,8 +3,9 @@ const applyData = require('../../../data/applyJobData.json');
 const userData = require('../../../data/users.json');
 const { OnboardingPopup } = require('../../../pages/desktop/OnboardingPopup');
 const { JobApplyNoCVPage } = require('../../../pages/desktop/JobApplyNoCVPage');
+const { LoginPopup } = require('../../../pages/desktop/LoginPopup');
 
-test.describe('Feature: Guest ứng tuyển việc không cần CV @guest @no-auth @applyjob @desktop @e2e @REQ-004', () => {
+test.describe('Feature: Guest ứng tuyển việc không cần CV @guest @no-auth @applyjob @desktop @e2e @REQ-004 @regression', () => {
   test('TC-038 - AC-013 Khách vãng lai ứng tuyển với số điện thoại đã có tài khoản', async ({
     page,
     pages,
@@ -57,12 +58,18 @@ test.describe('Feature: Guest ứng tuyển việc không cần CV @guest @no-au
 
     await test.step('And [1] Người dùng điền số điện thoại đã có tài khoản trong hệ thống', async () => {
       await jobApplyNoCVPage.fillGuestContact(guestDataWithExistingPhone);
+      // Form ứng tuyển khách (UI 11/2026) bắt buộc Địa điểm, Giới thiệu, Năm sinh, Học vấn trước khi Nộp hồ sơ
+      await jobApplyNoCVPage.fillMiniProfile(guestDataWithExistingPhone);
       await jobApplyNoCVPage.capture('guest_contact_filled_with_existing_phone');
     });
 
     await test.step('Then [1] Hệ thống nhận diện số điện thoại đã tồn tại và hiển thị thông báo hoặc yêu cầu đăng nhập', async () => {
-      await jobApplyNoCVPage.submitGuestProfile(guestDataWithExistingPhone.phone);
-      await expect(jobApplyNoCVPage.accountExistsNotice.or(jobApplyNoCVPage.applyModal)).toBeVisible();
+      // SĐT đã có tài khoản: không vào bước OTP tạo tài khoản mà yêu cầu đăng nhập (modal điền sẵn SĐT)
+      await jobApplyNoCVPage.dismissGuestLoginModalIfVisible();
+      await jobApplyNoCVPage.submitProfile();
+      // Modal "Đăng nhập hoặc Đăng ký" điền sẵn SĐT hoặc thẳng bước "Xác thực OTP" (UI Zalo OTP 11/2026)
+      const loginPopup = new LoginPopup(jobApplyNoCVPage.page);
+      await expect(loginPopup.modalTitle.or(loginPopup.otpModalTitle).first()).toBeVisible({ timeout: 20000 });
       await jobApplyNoCVPage.capture('existing_phone_account_handled');
     });
   });

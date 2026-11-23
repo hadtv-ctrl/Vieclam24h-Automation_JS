@@ -15,10 +15,16 @@ Sinh lại bằng máy:
 | REQ-002 | Onboarding tiêu chí tìm việc | 3 | 5 | 5 |
 | REQ-003 | Ứng tuyển bằng CV hoặc hồ sơ trực tuyến | 4 | 9 | 9 |
 | REQ-004 | Ứng tuyển việc không cần CV | 3 | 6 | 6 |
-| REQ-005 | Quản lý hồ sơ cá nhân | 5 | 8 | 8 |
+| REQ-005 | Quản lý hồ sơ cá nhân | 10 | 17 | 12 |
 | REQ-006 | Trợ lý AI hoàn thiện hồ sơ | 2 | 3 | 3 |
-| REQ-007 | Tìm kiếm việc làm qua trợ lý Chop AI chatbot | 1 | 5 | 5 |
+| REQ-007 | Tìm kiếm việc làm qua trợ lý Chop AI chatbot | 6 | 10 | 7 |
 | REQ-008 | Việc làm dành riêng & Gợi ý tiêu chí tìm việc cá nhân hóa | 4 | 11 | 11 |
+| REQ-009 | Job Near Me v1.1 – Tìm việc làm theo bán kính quanh vị trí | 3 | 3 | 2 |
+| REQ-012 | Xác thực OTP qua Zalo (mặc định) và SMS | 2 | 4 | 2 |
+| REQ-013 | Tracking tìm kiếm theo tỉnh thành (JS-8939) | 3 | 3 | 1 |
+| REQ-014 | Tìm kiếm việc làm với link dài – xử lý lỗi HTTP 431 (JS-8865) | 6 | 8 | 1 |
+| REQ-015 | Smart login nudge Round 1 – card trang chủ & section bật thông báo (JS-8944) | 9 | 13 | 3 |
+| REQ-016 | Enhance Personalized page v1.0 – nudge Job Goal, CTA Xem thêm (JS-8838) | 4 | 7 | 1 |
 
 Ghi chú: REQ-001 có 15 test case trên 14 file spec vì file spec API chứa hai test case.
 AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của REQ-004, vì danh sách việc làm đã
@@ -78,6 +84,10 @@ AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của RE
 | TC-048 | REQ-006 | AC-020 AC-021 | Desktop | P2 | Có | tests/e2e/desktop/kiem-thu-tuong-tac-tro-ly-ai-hoan-thien-ho-so.spec.js |
 | TC-049 | REQ-007 | AC-022 | Desktop | P2 | Có | tests/e2e/desktop/kiem-thu-hien-thi-va-dieu-huong-phan-trang-danh-sach-viec-la.spec.js |
 | TC-050 | REQ-007 | AC-022 | Desktop | P2 | Có | tests/e2e/desktop/kiem-thu-quan-ly-vong-doi-va-tinh-toan-ven-phien-hoi-thoai-c.spec.js |
+| TC-107 | REQ-007 | AC-027 | Desktop | P1 | Có | tests/e2e/desktop/chop-web-cau-mau-theo-config-bdd.spec.js |
+| TC-107 | REQ-007 | AC-027 | Mobile web | P1 | Có | tests/e2e/mobile-web/chop-web-cau-mau-theo-config-bdd.mobile.spec.js |
+| TC-108 | REQ-007 | AC-028 | Desktop | P1 | Có | tests/e2e/desktop/chop-web-cau-mau-theo-config-bdd.spec.js |
+| TC-109 | REQ-007 | AC-029 | Desktop | P1 | Có | tests/e2e/desktop/chop-web-cau-mau-theo-config-bdd.spec.js |
 | TC-093 | REQ-007 | AC-022 | Desktop | P2 | Có | tests/e2e/desktop/job_search_by_cities-bdd.spec.js |
 | TC-094 | REQ-007 | AC-022 | Desktop | P2 | Có | tests/e2e/desktop/job_search_filter_detail-bdd.spec.js |
 | TC-095 | REQ-008 | AC-023 AC-024 AC-025 AC-026 | Desktop | P1 | Có | tests/e2e/desktop/personalize_job_recommendation-bdd.spec.js |
@@ -91,6 +101,55 @@ AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của RE
 | TC-103 | REQ-008 | AC-024 | Desktop | P2 | Có | tests/e2e/desktop/personalize-bo-chon-va-chon-lai-khu-vuc.spec.js |
 | TC-104 | REQ-008 | AC-023 | Desktop | P0 | Có | tests/e2e/desktop/personalize-deeplink-bat-buoc-login.spec.js |
 | TC-106 | REQ-008 | AC-024 | Desktop | P1 | Có | tests/e2e/desktop/personalize-onboarding-truc-tiep-tren-trang.spec.js |
+| TC-170 | REQ-005 | AC-070 | Desktop | P1 | Có | tests/e2e/desktop/chuan-hoa-ky-nang-ho-so-js-8828.spec.js |
+| TC-171 | REQ-005 | AC-070 | Mobile web | P1 | Có | tests/e2e/mobile-web/chuan-hoa-ky-nang-ho-so-js-8828.mobile.spec.js |
+| TC-175 | REQ-005 | AC-074 | Desktop | P1 | Có | tests/e2e/desktop/goi-y-ky-nang-ai-js-8837.spec.js |
+| TC-176 | REQ-005 | AC-074 | Desktop | P1 | Có | tests/e2e/desktop/goi-y-ky-nang-ai-js-8837.spec.js |
+| TC-177 | REQ-005 | AC-075 | Desktop | P1 | Có | tests/e2e/desktop/goi-y-ky-nang-ai-js-8837.spec.js |
+| TC-178 | REQ-005 | AC-076 | Desktop | P1 | Có | tests/e2e/desktop/goi-y-ky-nang-ai-js-8837.spec.js |
+| TC-179 | REQ-005 | AC-077 | Desktop | P1 | Có | tests/e2e/desktop/goi-y-ky-nang-ai-js-8837.spec.js |
+| TC-180 | REQ-005 | AC-074 | Mobile web | P1 | Có | tests/e2e/mobile-web/goi-y-ky-nang-ai-js-8837.mobile.spec.js |
+| TC-181 | REQ-005 | AC-075 | Mobile web | P1 | Có | tests/e2e/mobile-web/goi-y-ky-nang-ai-js-8837.mobile.spec.js |
+| TC-150 | REQ-012 | AC-050 | Desktop | P0 | Có | tests/e2e/desktop/register_by_phone_zalo_otp-bdd.spec.js |
+| TC-151 | REQ-012 | AC-050 | Mobile web | P0 | Có | tests/e2e/mobile-web/register_by_phone_zalo_otp-bdd.mobile.spec.js |
+| TC-152 | REQ-012 | AC-051 | Desktop | P0 | Có | tests/e2e/desktop/register_by_phone_zalo_otp-bdd.spec.js |
+| TC-153 | REQ-012 | AC-051 | Mobile web | P0 | Có | tests/e2e/mobile-web/register_by_phone_zalo_otp-bdd.mobile.spec.js |
+| TC-172 | REQ-013 | AC-071 | Desktop | P1 | Có | tests/e2e/desktop/tracking-tim-kiem-tinh-thanh-js-8939.spec.js |
+| TC-173 | REQ-013 | AC-072 | Desktop | P1 | Có | tests/e2e/desktop/tracking-tim-kiem-tinh-thanh-js-8939.spec.js |
+| TC-174 | REQ-013 | AC-073 | Desktop | P1 | Có | tests/e2e/desktop/tracking-tim-kiem-tinh-thanh-js-8939.spec.js |
+| TC-182 | REQ-014 | AC-078 | Desktop | P1 | Có | tests/e2e/desktop/kiem-thu-chuyen-sau-http-431-restore-search-url-js-8865.spec.js |
+| TC-183 | REQ-014 | AC-078 | Desktop | P1 | Có | tests/e2e/desktop/kiem-thu-chuyen-sau-http-431-restore-search-url-js-8865.spec.js |
+| TC-184 | REQ-014 | AC-079 | Desktop | P0 | Có | tests/e2e/desktop/kiem-thu-chuyen-sau-http-431-restore-search-url-js-8865.spec.js |
+| TC-185 | REQ-014 | AC-080 | Desktop | P0 | Có | tests/e2e/desktop/kiem-thu-chuyen-sau-http-431-restore-search-url-js-8865.spec.js |
+| TC-186 | REQ-014 | AC-081 | Desktop | P2 | Có | tests/e2e/desktop/kiem-thu-chuyen-sau-http-431-restore-search-url-js-8865.spec.js |
+| TC-187 | REQ-014 | AC-082 | Desktop | P2 | Có | tests/e2e/desktop/kiem-thu-chuyen-sau-http-431-restore-search-url-js-8865.spec.js |
+| TC-188 | REQ-014 | AC-082 | Desktop | P2 | Có | tests/e2e/desktop/kiem-thu-chuyen-sau-http-431-restore-search-url-js-8865.spec.js |
+| TC-189 | REQ-014 | AC-083 | Desktop | P1 | Có | tests/e2e/desktop/kiem-thu-chuyen-sau-http-431-restore-search-url-js-8865.spec.js |
+| TC-190 | REQ-015 | AC-084 | Desktop | P0 | Có | tests/e2e/desktop/smart-login-nudge-card-trang-chu-js-8944.spec.js |
+| TC-191 | REQ-015 | AC-085 | Desktop | P1 | Có | tests/e2e/desktop/smart-login-nudge-card-trang-chu-js-8944.spec.js |
+| TC-192 | REQ-015 | AC-086 | Desktop | P1 | Có | tests/e2e/desktop/smart-login-nudge-card-trang-chu-js-8944.spec.js |
+| TC-193 | REQ-015 | AC-087 | Desktop | P0 | Có | tests/e2e/desktop/smart-login-nudge-card-trang-chu-js-8944.spec.js |
+| TC-194 | REQ-015 | AC-087 | Desktop | P1 | Có | tests/e2e/desktop/smart-login-nudge-card-trang-chu-js-8944.spec.js |
+| TC-195 | REQ-015 | AC-088 | Desktop | P1 | Có | tests/e2e/desktop/smart-login-nudge-card-trang-chu-js-8944.spec.js |
+| TC-196 | REQ-015 | AC-089 | Desktop | P1 | Có | tests/e2e/desktop/smart-login-nudge-nhan-thong-bao-js-8944.spec.js |
+| TC-197 | REQ-015 | AC-089 | Desktop | P2 | Không | - |
+| TC-198 | REQ-015 | AC-089 | Desktop | P2 | Có | tests/e2e/desktop/smart-login-nudge-nhan-thong-bao-js-8944.spec.js |
+| TC-199 | REQ-015 | AC-090 | Desktop | P0 | Có | tests/e2e/desktop/smart-login-nudge-nhan-thong-bao-js-8944.spec.js |
+| TC-200 | REQ-015 | AC-091 | Desktop | P0 | Có | tests/e2e/desktop/smart-login-nudge-nhan-thong-bao-js-8944.spec.js |
+| TC-201 | REQ-015 | AC-092 | Desktop | P1 | Có | tests/e2e/desktop/smart-login-nudge-nhan-thong-bao-js-8944.spec.js |
+| TC-202 | REQ-015 | AC-091 | Mobile web | P1 | Có | tests/e2e/mobile-web/smart-login-nudge-nhan-thong-bao-js-8944.mobile.spec.js |
+| TC-203 | REQ-016 | AC-093 | Desktop | P1 | Có | tests/e2e/desktop/enhance-personalized-nudge-job-goal-js-8838.spec.js |
+| TC-204 | REQ-016 | AC-093 | Desktop | P2 | Có | tests/e2e/desktop/enhance-personalized-nudge-job-goal-js-8838.spec.js |
+| TC-205 | REQ-016 | AC-094 | Desktop | P0 | Có | tests/e2e/desktop/enhance-personalized-nudge-job-goal-js-8838.spec.js |
+| TC-206 | REQ-016 | AC-094 | Desktop | P1 | Có | tests/e2e/desktop/enhance-personalized-nudge-job-goal-js-8838.spec.js |
+| TC-207 | REQ-016 | AC-095 | Desktop | P0 | Có | tests/e2e/desktop/enhance-personalized-nudge-job-goal-js-8838.spec.js |
+| TC-208 | REQ-016 | AC-096 | Desktop | P1 | Có | tests/e2e/desktop/enhance-personalized-nudge-job-goal-js-8838.spec.js |
+| TC-209 | REQ-016 | AC-096 | Desktop | P1 | Có | tests/e2e/desktop/enhance-personalized-nudge-job-goal-js-8838.spec.js |
+| TC-210 | REQ-007 | AC-097 | Desktop | P1 | Có | tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js |
+| TC-211 | REQ-007 | AC-098 | Desktop | P1 | Có | tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js |
+| TC-160 | REQ-009 | AC-060 | Desktop | P0 | Có | tests/e2e/desktop/job_near_me_radius_filter-bdd.spec.js |
+| TC-161 | REQ-009 | AC-061 | Desktop | P1 | Có | tests/e2e/desktop/job_near_me_radius_filter-bdd.spec.js |
+| TC-162 | REQ-009 | AC-062 | Mobile web | P1 | Có | tests/e2e/mobile-web/job_near_me_radius_filter-bdd.mobile.spec.js |
 
 ## Chất lượng bằng chứng của từng test case
 
@@ -99,7 +158,7 @@ cấp, đọc từ chính spec.
 
 | Mức | Nghĩa | Test case |
 |---|---|---|
-| Mạnh | Có assertion ngay trong spec chứng minh kết quả nghiệp vụ | TC-001 đến TC-050, TC-093 đến TC-104, TC-106 |
+| Mạnh | Có assertion ngay trong spec chứng minh kết quả nghiệp vụ | TC-001 đến TC-050, TC-093 đến TC-104, TC-106 đến TC-109 |
 
 ### Quan hệ với cảnh báo của công cụ
 

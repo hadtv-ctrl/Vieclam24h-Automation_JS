@@ -14,7 +14,6 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá 
 
     const testPhone = generateRandomVNPhone();
     const testFullName = 'Hà Đinh';
-    const testJobTitle = 'nhân viên bán hàng';
 
     await test.step('Given Tiền điều kiện: Khách vãng lai truy cập trực tiếp Personalized Page và mở form đăng ký / xác thực', async () => {
       await personalizePage.navigateToPersonalizedPage();
@@ -35,12 +34,7 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá 
       await personalizePage.enterFullNameAndAcceptConsent(testFullName);
     });
 
-    await test.step('When [Bước 1 Mini-onboarding] Nhập và chọn vị trí công việc mong muốn', async () => {
-      // Điền vị trí công việc mong muốn và chọn gợi ý
-      await personalizePage.completeStep1JobTitle(testJobTitle);
-    });
-
-    await test.step('When [Bước 2 Mini-onboarding] Chọn lần lượt đúng 5 khu vực làm việc (TP.HCM, Hà Nội, Bình Dương, Đồng Nai, Cần Thơ)', async () => {
+    await test.step('When [Bước 1/3 Mini-onboarding - Khu vực] Chọn lần lượt đúng 5 khu vực làm việc (TP.HCM, Hà Nội, Bình Dương, Đồng Nai, Cần Thơ)', async () => {
       // Kiểm tra màn hình chọn khu vực xuất hiện
       await expect(personalizePage.chonToiDa5Text).toBeVisible({ timeout: 15000 });
 
@@ -62,8 +56,8 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá 
       await personalizePage.actions.click(personalizePage.tiepTheoBtn);
     });
 
-    await test.step('Then [2] Hệ thống lưu thành công 5 khu vực và chuyển sang Bước 3 Mức lương trên Personalized Page', async () => {
-      // Hệ thống chuyển tiếp sang Bước 3 (Mức lương mong muốn) thành công
+    await test.step('Then [2] Hệ thống lưu thành công 5 khu vực và chuyển sang Bước 2/3 Mức lương trên Personalized Page', async () => {
+      // Hệ thống chuyển tiếp sang Bước 2/3 (Mức lương mong muốn) thành công
       await expect(personalizePage.step3Indicator.first()).toBeVisible({ timeout: 15000 });
       expect(page.url()).toContain(personalizePage.personalizedPath);
       await personalizePage.capture('04_step3_salary_displayed_successfully');

@@ -2,7 +2,7 @@ const path = require('path');
 const { test, expect } = require('../../../core/fixtures/baseTest');
 const { OnboardingPopup } = require('../../../pages/desktop/OnboardingPopup');
 
-test.describe('Feature: Tải lên và chuyển đổi CV tại Hồ sơ của tôi @auth @profile @desktop @e2e @REQ-005', () => {
+test.describe('Feature: Tải lên và chuyển đổi CV tại Hồ sơ của tôi @auth @profile @desktop @e2e @REQ-005 @smoke @smoke-desktop', () => {
   test('TC-021 - AC-019 Tải lên và chuyển đổi CV tại trang Hồ sơ của tôi', async ({ page, authenticatedUser, pages }) => {
     const userProfilePage = pages.userProfilePage;
     const homePage = pages.homePage;
@@ -32,7 +32,7 @@ test.describe('Feature: Tải lên và chuyển đổi CV tại Hồ sơ của t
     });
 
     await test.step('Then Hệ thống báo Chuyển đổi thành công và cập nhật vào Hồ sơ', async () => {
-      await expect(userProfilePage.toastSuccess).toBeVisible({ timeout: 60000 });
+      // Toast "Chuyển đổi thành công" chỉ có ở luồng cũ; verifyAndApplyCVData kiểm tra cả hai luồng
       await userProfilePage.verifyAndApplyCVData();
       await userProfilePage.capture('after_cv_data_applied', true);
     });
