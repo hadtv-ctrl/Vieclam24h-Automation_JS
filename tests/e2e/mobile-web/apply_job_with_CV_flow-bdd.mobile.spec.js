@@ -13,7 +13,7 @@ test.describe('Mobile Feature: Ứng tuyển việc làm bằng CV trên Mobile 
     if (newPage) await newPage.close();
   });
 
-  test('TC-010 - AC-008 Ứng tuyển việc làm bằng file CV tải lên trên mobile web', async ({
+  test('TC-010 - AC-008 AC-100 Ứng tuyển việc làm bằng file CV tải lên trên mobile web', async ({
     authenticatedUser,
     onboardingPopup,
     homePage,
@@ -66,6 +66,8 @@ test.describe('Mobile Feature: Ứng tuyển việc làm bằng CV trên Mobile 
       await jobApplyPage.openAppliedJobs();
       await jobApplyPage.expectAppliedJobsVisible();
       const applyStatus = await jobApplyPage.expectAppliedJobStatus(appliedJobUrl, { jobTitle: jobSearchPage.lastOpenedJobTitle });
+      // AC-100 (JS-9044): đơn có CV vẫn hiển thị tên file dạng link
+      await jobApplyPage.expectAppliedJobCvLink(appliedJobUrl, { jobTitle: jobSearchPage.lastOpenedJobTitle });
       test.info().annotations.push({
         type: 'Trạng thái hồ sơ',
         description: applyStatus === 'delivered' ? 'Hồ sơ đã đến nhà tuyển dụng' : 'Ứng tuyển thành công (đang chờ Admin duyệt)',

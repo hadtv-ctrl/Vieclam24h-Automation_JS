@@ -3,7 +3,7 @@ const applyData = require('../../../data/applyJobData.json');
 const usersData = require('../../../data/users.json');
 
 test.describe('Mobile Feature: Hoàn thành profile mini và ứng tuyển job không cần CV @auth @applyjob @mobile @e2e @REQ-004 @smoke @smoke-mobile', () => {
-  test('TC-014 - AC-012 Thành viên ứng tuyển việc không cần CV bằng hồ sơ rút gọn trên mobile web', async ({
+  test('TC-014 - AC-012 AC-099 Thành viên ứng tuyển việc không cần CV bằng hồ sơ rút gọn trên mobile web', async ({
     authenticatedUser,
     onboardingPopup,
     homePage,
@@ -59,6 +59,8 @@ test.describe('Mobile Feature: Hoàn thành profile mini và ứng tuyển job k
       await jobApplyNoCVPage.openAppliedJobs();
       await jobApplyNoCVPage.expectAppliedJobsVisible();
       const applyStatus = await jobApplyNoCVPage.expectAppliedJobStatus(appliedJobUrl, { jobTitle: jobSearchPage.lastOpenedJobTitle });
+      // AC-099 (JS-9044): đơn không CV hiện "Không có CV" dạng text, không còn link file PDF rỗng
+      await jobApplyNoCVPage.expectAppliedJobWithoutCv(appliedJobUrl, { jobTitle: jobSearchPage.lastOpenedJobTitle });
       test.info().annotations.push({
         type: 'Trạng thái hồ sơ',
         description: applyStatus === 'delivered' ? 'Hồ sơ đã đến nhà tuyển dụng' : 'Ứng tuyển thành công (đang chờ Admin duyệt)',

@@ -16,7 +16,7 @@ test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng
     }
   });
 
-  test('TC-016 - AC-013 Khách vãng lai ứng tuyển việc không cần CV và tạo tài khoản bằng OTP trên mobile web', async ({
+  test('TC-016 - AC-013 AC-099 Khách vãng lai ứng tuyển việc không cần CV và tạo tài khoản bằng OTP trên mobile web', async ({
     onboardingPopup,
     homePage,
     jobSearchPage,
@@ -33,6 +33,7 @@ test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng
 
     let jobApplyNoCVPage;
     let popupConsent;
+    let appliedJobUrl;
     const guestApplyData = {
       ...applyData.noCVApply.guestJob,
       phone: generateRandomVNPhone(),
@@ -63,6 +64,7 @@ test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng
       await jobSearchPage.capture('mobile_nocv_jobs_list_visible', true);
 
       newJobPage = await jobSearchPage.clickFirstJob();
+      appliedJobUrl = jobSearchPage.lastOpenedJobHref || newJobPage.url();
       jobApplyNoCVPage = createJobApplyNoCVPage(newJobPage);
       popupConsent = createPopupConsent(newJobPage);
       await jobApplyNoCVPage.capture('mobile_guest_job_detail_opened', true);
@@ -94,6 +96,8 @@ test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng
       await jobApplyNoCVPage.openAppliedJobs();
       await jobApplyNoCVPage.expectAppliedJobsVisible();
       await expect(jobApplyNoCVPage.appliedJobsList).toBeVisible({ timeout: 30000 });
+      // AC-099 (JS-9044): đơn không CV hiện "Không có CV" dạng text, không còn link file PDF rỗng
+      await jobApplyNoCVPage.expectAppliedJobWithoutCv(appliedJobUrl, { jobTitle: jobSearchPage.lastOpenedJobTitle });
       await jobApplyNoCVPage.capture('mobile_guest_applied_jobs_list_visible', true);
     });
   });

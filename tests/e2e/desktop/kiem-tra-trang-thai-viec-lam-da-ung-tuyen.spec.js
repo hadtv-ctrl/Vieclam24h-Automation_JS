@@ -5,7 +5,7 @@ const { JobDetailPage } = require('../../../pages/desktop/JobDetailPage');
 const applyData = require('../../../data/applyJobData.json');
 
 test.describe('Feature: Ứng tuyển việc làm @auth @applyjob @desktop @e2e @REQ-003 @regression', () => {
-  test('TC-037 - AC-011 Kiểm tra trạng thái việc làm đã nộp (Nộp lại hồ sơ hoặc Đã ứng tuyển)', async ({
+  test('TC-037 - AC-011 AC-100 Kiểm tra trạng thái việc làm đã nộp (Nộp lại hồ sơ hoặc Đã ứng tuyển)', async ({
     page,
     authenticatedUser,
     pages,
@@ -62,6 +62,8 @@ test.describe('Feature: Ứng tuyển việc làm @auth @applyjob @desktop @e2e 
     await test.step('Then [1] Việc vừa nộp có trong danh sách, ngày nộp hôm nay, trạng thái hồ sơ hợp lệ', async () => {
       await homePage.expectAppliedJobsVisible();
       const applyStatus = await homePage.expectAppliedJobStatus(appliedJobUrl);
+      // AC-100 (JS-9044): đơn nộp bằng CV vẫn hiển thị tên file dạng link
+      await homePage.expectAppliedJobCvLink(appliedJobUrl);
       testInfo.annotations.push({
         type: 'Trạng thái hồ sơ',
         description: applyStatus === 'delivered' ? 'Hồ sơ đã đến nhà tuyển dụng' : 'Ứng tuyển thành công (đang chờ Admin duyệt)',

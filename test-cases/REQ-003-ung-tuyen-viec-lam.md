@@ -4,12 +4,12 @@
 
 | Test case | AC | Mô tả | Ưu tiên | Automation | Spec |
 |---|---|---|---|---|---|
-| TC-009 | AC-008 AC-010 AC-011 | Ứng tuyển bằng file CV trên desktop | P0 | Có | tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js |
-| TC-010 | AC-008 AC-010 AC-011 | Ứng tuyển bằng file CV trên mobile web | P0 | Có | tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js |
+| TC-009 | AC-008 AC-010 AC-011 AC-100 | Ứng tuyển bằng file CV trên desktop | P0 | Có | tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js |
+| TC-010 | AC-008 AC-010 AC-011 AC-100 | Ứng tuyển bằng file CV trên mobile web | P0 | Có | tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js |
 | TC-011 | AC-009 AC-010 AC-011 | Ứng tuyển bằng hồ sơ trực tuyến trên desktop | P1 | Có | tests/e2e/desktop/apply_job_with_profile_flow-bdd.spec.js |
 | TC-012 | AC-009 AC-010 AC-011 | Ứng tuyển bằng hồ sơ trực tuyến trên mobile web | P1 | Có | tests/e2e/mobile-web/apply_job_with_profile_flow-bdd.mobile.spec.js |
 | TC-036 | AC-008 | Tải lên file CV sai định dạng hoặc quá dung lượng | P1 | Có | tests/e2e/desktop/tai-len-cv-sai-dinh-dang.spec.js |
-| TC-037 | AC-011 | Kiểm tra trạng thái việc làm đã nộp (Nộp lại hồ sơ hoặc Đã ứng tuyển) | P0 | Có | tests/e2e/desktop/kiem-tra-trang-thai-viec-lam-da-ung-tuyen.spec.js |
+| TC-037 | AC-011 AC-100 | Kiểm tra trạng thái việc làm đã nộp (Nộp lại hồ sơ hoặc Đã ứng tuyển) | P0 | Có | tests/e2e/desktop/kiem-tra-trang-thai-viec-lam-da-ung-tuyen.spec.js |
 | TC-042 | AC-008 AC-009 | Hồ sơ trực tuyến chưa hoàn thiện bị chặn nộp, nộp bằng CV thành công không cần đủ 7 mục hồ sơ | P2 | Có | tests/e2e/desktop/kiem-thu-chu-trinh-xac-thuc-otp-va-dieu-kien-hoan-thien-ho-so.spec.js |
 | TC-043 | AC-011 | Kiểm thử quy tắc kiểm soát tần suất nộp lại hồ sơ cho cùng một công việc (chặn nộp lại trong ngày, mở khóa khi sang ngày mới) | P2 | Có | tests/e2e/desktop/kiem-thu-quy-tac-kiem-soat-tan-suat-nop-lai-ho-so-cho-cung-mot-cong-viec.spec.js |
 | TC-044 | AC-010 | Nộp hồ sơ hàng loạt (Bulk Apply) kèm các điều kiện biên | P2 | Có | tests/e2e/desktop/nop-ho-so-hang-loat-bulk-apply.spec.js |
@@ -25,6 +25,7 @@
 - **Expected result thực tế đang kiểm**:
   - Trang chủ và logo hiển thị ở bước điều kiện đầu — Có assertion.
   - Danh sách việc làm đã ứng tuyển hiển thị ở bước cuối — Ẩn trong Page Object.
+  - [Bổ sung 2026-11-25 — AC-100, JS-9044] Đơn vừa nộp có cột/nhãn "CV ứng tuyển" là tên file dạng link tới file .pdf/.doc/.docx, không hiện "Không có CV" — Có assertion (`expectAppliedJobCvLink`).
   - Hồ sơ nộp thành công — **Không kiểm chứng** ở tầng spec.
   - Nộp hàng loạt có kết quả — **Không kiểm chứng**.
 - **Ghi chú kiến trúc**: việc làm mở ở tab mới, và tab đó được đóng lại sau mỗi test. Nếu bước mở tab hỏng, lỗi sẽ xuất hiện ở chỗ khác chứ không tại nguyên nhân.
@@ -81,6 +82,7 @@
 |---|---|---|
 | 1 | Mở "Việc làm đã ứng tuyển" từ menu tài khoản cá nhân | Trang danh sách việc làm đã ứng tuyển hiển thị |
 | 2 | Kiểm tra danh sách | Đúng việc làm vừa nộp (khớp id tin) có trong danh sách, cột "Ngày nộp" là hôm nay, cột "Trạng thái" là "Hồ sơ đã đến nhà tuyển dụng" (đã đến NTD) hoặc "Ứng tuyển thành công" (đang chờ Admin duyệt) |
+| 3 | [Bổ sung 2026-11-25 — AC-100, JS-9044] Kiểm tra cột "CV ứng tuyển" của đơn vừa nộp | Hiển thị tên file CV dạng link tới file .pdf/.doc/.docx, không hiển thị "Không có CV" |
 
 
 ### TC-042 — Hồ sơ trực tuyến chưa hoàn thiện bị chặn nộp, nộp bằng CV thành công không cần đủ 7 mục hồ sơ
