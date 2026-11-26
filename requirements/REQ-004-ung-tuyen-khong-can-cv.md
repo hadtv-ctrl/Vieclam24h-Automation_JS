@@ -2,7 +2,7 @@
 id: REQ-004
 title: Ứng tuyển việc làm không cần CV
 status: Inferred
-version: 1.0
+version: 1.1
 risk: high
 owner: QA
 test_cases: test-cases/REQ-004-ung-tuyen-khong-can-cv.md
@@ -13,7 +13,7 @@ test_cases: test-cases/REQ-004-ung-tuyen-khong-can-cv.md
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã | REQ-004 |
-| Phiên bản | 1.0 |
+| Phiên bản | 1.1 — 25/11/2026: thêm AC-099 (JS-9044, hiển thị "Không có CV" ở Việc làm đã ứng tuyển) |
 | Vai trò | Người tìm việc đã đăng nhập, và khách vãng lai chưa có tài khoản |
 | Nguồn dựng | Automation hiện có, dựng ngược theo AI_PROMPTS.md mục 3.4 |
 | Trạng thái tổng thể | Inferred |
@@ -65,6 +65,18 @@ vừa nhập. Đây là lý do luồng này tách khỏi REQ-003 thay vì là m�
 - Trạng thái: Needs confirmation — spec cho phép bước này **không xảy ra** mà test vẫn xanh. Nếu gợi ý bulk apply biến mất khỏi sản phẩm thì automation sẽ không báo gì cả.
 - Nguồn: tests/e2e/desktop/apply_job_noCV_flow.spec.js, tests/e2e/desktop/guest_apply_job_noCV_with_otp.spec.js và hai bản mobile tương ứng
 
+### AC-099 — Đơn ứng tuyển không CV hiển thị "Không có CV" trong Việc làm đã ứng tuyển (JS-9044)
+
+**Given** tôi đã ứng tuyển một việc không cần CV, không chọn CV và không đính kèm file
+**When** tôi mở trang Việc làm đã ứng tuyển trên Desktop hoặc Mobile Web
+**Then** cột/nhãn "CV ứng tuyển" của đơn đó hiển thị text "Không có CV"
+**And** "Không có CV" là text thường, không phải link, không mở file PDF rỗng (blank_…pdf)
+
+- Trạng thái: Confirmed — kiểm thủ công trên QC ngày 25/11/2026 (Desktop 1920/1440/1280, Mobile Web 414/390/360).
+- Ràng buộc quan sát được: API vẫn trả file blank_…pdf cho đơn không CV kèm cờ `is_attachment_cv = 2`; giao diện dựa vào cờ, không dựa vào tên file (CV thật tên `blank_…` vẫn hiện link).
+- Bật "Đính kèm CV của tôi" trong form không CV thì đơn được tính là có CV, hiển thị link file (xem AC-100 của REQ-003).
+- Nguồn: Jira JS-9044; tests/e2e/desktop/apply_job_noCV_flow.spec.js, tests/e2e/mobile-web/apply_job_noCV_flow.mobile.spec.js, tests/e2e/desktop/guest_apply_job_noCV_with_otp.spec.js, tests/e2e/mobile-web/guest_apply_job_noCV_with_otp.mobile.spec.js
+
 ## Nghiệp vụ và độ phủ Automation
 
 | Nhánh nghiệp vụ | Tình trạng | Test Case / Ghi chú |
@@ -82,3 +94,5 @@ vừa nhập. Đây là lý do luồng này tách khỏi REQ-003 thay vì là m�
 3. Tài khoản tạo ngầm qua luồng này khác gì tài khoản đăng ký bình thường ở REQ-001? — **Đã chốt (Hà Đinh, 2026-09-24):** không khác gì cả, nó sẽ thực hiện tạo tài khoản cho user với thông tin như tạo tài khoản bằng số điện thoại, sau khi tạo xong thì user phải chấp nhận consent form thì user mới tiếp tục apply được
 4. Vì sao thành viên đã đăng nhập vẫn có thể bị hỏi OTP khi ứng tuyển? — **Đã chốt (Hà Đinh, 2026-09-24):** vì thông tin số điện thoại chưa xác thực thì vẫn bị hỏi OTP
 5. Xử lý popup nhắc nhở đăng nhập nhanh cho khách vãng lai? — **Đã chốt (Khảo sát QC 2026-10-03):** Khi khách vãng lai mở form ứng tuyển không cần CV, hệ thống hiển thị popup "Khoan đã, Hình như bạn chưa đăng nhập?". Khách vãng lai bấm nút [X] để tiếp tục luồng nộp đơn mà không cần đăng nhập trước.
+6. Đơn không CV tạo trước khi release JS-9044 có hiển thị "Không có CV" không? — cần PO xác nhận (Q2 của JS-9044), chưa kiểm được vì thiếu dữ liệu cũ.
+7. Khi đổi ngôn ngữ sang English, "Không có CV" có phải dịch không? — cần PO xác nhận (Q4 của JS-9044). QC 25/11/2026: header đã dịch nhưng text này vẫn tiếng Việt.

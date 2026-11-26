@@ -40,4 +40,40 @@ async function trustRuntimeEmailVerification(page) {
   await page.route('**/seeker/fe/me?*', markEmailVerified);
 }
 
-module.exports = { extendTimeoutForLoginPrecondition, trustRuntimeEmailVerification };
+/**
+ * Register API trả HTTP 200 cả khi từ chối (vd. code 1009 "Mã bảo mật không hợp lệ" khi thiếu token guest),
+ * nên phải kiểm `code` trong body thay vì chỉ HTTP status.
+ */
+function assertRegisterApiSucceeded(response, body) {
+  if (response.status() === 200 && Number(body?.code) === 200 && body?.data?.id) return;
+  const hint = Number(body?.code) === 1009 ? ' Kiểm tra REGISTRATION_BEARER_TOKEN (token guest của FE) trong .env.' : '';
+  throw new Error(
+    `Register API không tạo được tài khoản test: HTTP ${response.status()}, code ${body?.code ?? 'n/a'} "${body?.msg ?? ''}".${hint}`
+  );
+}
+
+/**
+ * Sau khi nhập OTP: chờ đăng nhập xong (hiện avatar tài khoản) hoặc form "Tạo tài khoản mới".
+ * Form đăng ký nghĩa là SĐT chưa có tài khoản (precondition tạo user thất bại) → fail ngay, không chạy tiếp như khách.
+ * Hết thời gian mà chưa thấy tín hiệu nào thì trả 'timeout' để luồng chờ cũ xử lý tiếp.
+ */
+async function waitForLoginOutcome(loginPopup, homePage, phone, timeout = 60000) {
+  const outcome = await Promise.race([
+    homePage.accountMenuButton.waitFor({ state: 'visible', timeout }).then(() => 'logged-in', () => 'timeout'),
+    loginPopup.registerFormTitle.waitFor({ state: 'visible', timeout }).then(() => 'register-form', () => 'timeout'),
+  ]);
+  if (outcome === 'register-form') {
+    throw new Error(
+      `Đăng nhập tiền điều kiện thất bại: SĐT ${phone} chưa có tài khoản (popup hiện "Tạo tài khoản mới"). ` +
+      'Tài khoản test chưa được tạo — kiểm tra Register API và REGISTRATION_BEARER_TOKEN trong .env.'
+    );
+  }
+  return outcome;
+}
+
+module.exports = {
+  extendTimeoutForLoginPrecondition,
+  trustRuntimeEmailVerification,
+  assertRegisterApiSucceeded,
+  waitForLoginOutcome,
+};

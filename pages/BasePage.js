@@ -4,6 +4,7 @@ const { BaseInteractionHelper } = require('./base/BaseInteractionHelper');
 const { PhoneVerificationHelper } = require('./base/PhoneVerificationHelper');
 const { PhoneVerificationStepHelper } = require('./base/PhoneVerificationStepHelper');
 const { AppliedJobsHelper } = require('./base/AppliedJobsHelper');
+const { AppliedJobCvHelper } = require('./base/AppliedJobCvHelper');
 
 class BasePage {
   /**
@@ -28,6 +29,7 @@ class BasePage {
     this.phoneVerificationHelper = new PhoneVerificationHelper(this);
     this.phoneVerificationStepHelper = new PhoneVerificationStepHelper(this);
     this.appliedJobsHelper = new AppliedJobsHelper(this);
+    this.appliedJobCvHelper = new AppliedJobCvHelper(this);
   }
 
   async navigate(url, options = {}) {
@@ -153,6 +155,9 @@ class BasePage {
   async openAppliedJobs() { return this.appliedJobsHelper.openAppliedJobs(); }
   async expectAppliedJobsVisible() { return this.appliedJobsHelper.expectAppliedJobsVisible(); }
   async expectAppliedJobStatus(jobUrl, options = {}) { return this.appliedJobsHelper.expectAppliedJobStatus(jobUrl, options); }
+  // --- AppliedJobCvHelper (pages/base/AppliedJobCvHelper.js) — cột "CV ứng tuyển" (JS-9044) ---
+  async expectAppliedJobWithoutCv(jobUrl, options = {}) { return this.appliedJobCvHelper.expectAppliedJobWithoutCv(jobUrl, options); }
+  async expectAppliedJobCvLink(jobUrl, options = {}) { return this.appliedJobCvHelper.expectAppliedJobCvLink(jobUrl, options); }
 }
 
 module.exports = { BasePage };

@@ -13,7 +13,7 @@ test.describe('Feature: Ứng tuyển việc làm @auth @applyjob @desktop @e2e 
     if (newPage) await newPage.close();
   });
 
-  test('TC-009 - AC-008 Ứng tuyển việc làm bằng file CV tải lên', async ({
+  test('TC-009 - AC-008 AC-100 Ứng tuyển việc làm bằng file CV tải lên', async ({
     page,
     authenticatedUser,
     pages,
@@ -74,6 +74,8 @@ test.describe('Feature: Ứng tuyển việc làm @auth @applyjob @desktop @e2e 
       await jobApplyPage.openAppliedJobs();
       await jobApplyPage.expectAppliedJobsVisible();
       const applyStatus = await jobApplyPage.expectAppliedJobStatus(appliedJobUrl);
+      // AC-100 (JS-9044): đơn có CV vẫn hiển thị tên file dạng link
+      await jobApplyPage.expectAppliedJobCvLink(appliedJobUrl);
       test.info().annotations.push({
         type: 'Trạng thái hồ sơ',
         description: applyStatus === 'delivered' ? 'Hồ sơ đã đến nhà tuyển dụng' : 'Ứng tuyển thành công (đang chờ Admin duyệt)',

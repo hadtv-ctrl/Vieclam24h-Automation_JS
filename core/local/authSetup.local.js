@@ -7,7 +7,12 @@ const { LoginPopup } = require('../../pages/desktop/LoginPopup');
 const { openLoginModal } = require('../../pages/base/LoginModalHelper');
 const { HomePage } = require('../../pages/desktop/HomePage');
 const { PopupConsent } = require('../../pages/desktop/PopupConsent');
-const { extendTimeoutForLoginPrecondition, trustRuntimeEmailVerification } = require('./loginPreconditionSupport');
+const {
+  extendTimeoutForLoginPrecondition,
+  trustRuntimeEmailVerification,
+  assertRegisterApiSucceeded,
+  waitForLoginOutcome,
+} = require('./loginPreconditionSupport');
 
 function getRuntimeUserDirectory() {
   return path.join(__dirname, '../../test-results/runtime-users');
@@ -65,11 +70,7 @@ async function createRegisteredUserForPrecondition() {
   try {
     const headers = apiHelper.buildHeaders();
     const { response, body } = await apiHelper.register(payload, headers);
-
-    if (response.status() !== 200) {
-      console.warn(`Register API returned ${response.status()}: ${JSON.stringify(body)}`);
-      return null;
-    }
+    assertRegisterApiSucceeded(response, body);
 
     const savedUser = apiHelper.persistUserState(payload, body);
 
@@ -86,8 +87,8 @@ async function createRegisteredUserForPrecondition() {
 
     return savedUser;
   } catch (error) {
-    console.warn('Registration API failed; using a persisted registered user:', error.message);
-    return null;
+    // Fail sớm với nguyên nhân gốc thay vì trả null rồi đăng nhập bằng user không tồn tại (AI_PROMPTS mục 7)
+    throw new Error(`Không tạo được tài khoản test cho precondition: ${error.message}`);
   } finally {
     await requestContext.dispose();
   }
@@ -144,6 +145,7 @@ async function loginUserFromDataForPrecondition(page, providedUser = null, pageC
 
   const otpCode = userProfile.otp || '1111';
   await loginPopup.fillOtpCode(otpCode);
+  await waitForLoginOutcome(loginPopup, homePage, phone || email);
 
   try {
     await popupConsent.agreeIfVisible();

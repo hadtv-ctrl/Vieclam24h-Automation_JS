@@ -6,7 +6,7 @@ const { JobApplyNoCVPage } = require('../../../pages/desktop/JobApplyNoCVPage');
 
 test.describe('Feature: Hoàn thành profile mini và ứng tuyển job không cần CV @auth @applyjob @desktop @e2e @REQ-004 @smoke @smoke-desktop', () => {
 
-  test('TC-013 - AC-012 Thành viên ứng tuyển việc không cần CV bằng hồ sơ rút gọn', async ({
+  test('TC-013 - AC-012 AC-099 Thành viên ứng tuyển việc không cần CV bằng hồ sơ rút gọn', async ({
     page,
     authenticatedUser,
     pages,
@@ -68,6 +68,8 @@ test.describe('Feature: Hoàn thành profile mini và ứng tuyển job không c
       await jobApplyNoCVPage.openAppliedJobs();
       await jobApplyNoCVPage.expectAppliedJobsVisible();
       const applyStatus = await jobApplyNoCVPage.expectAppliedJobStatus(appliedJobUrl);
+      // AC-099 (JS-9044): đơn không CV hiện "Không có CV" dạng text, không còn link file PDF rỗng
+      await jobApplyNoCVPage.expectAppliedJobWithoutCv(appliedJobUrl);
       test.info().annotations.push({
         type: 'Trạng thái hồ sơ',
         description: applyStatus === 'delivered' ? 'Hồ sơ đã đến nhà tuyển dụng' : 'Ứng tuyển thành công (đang chờ Admin duyệt)',

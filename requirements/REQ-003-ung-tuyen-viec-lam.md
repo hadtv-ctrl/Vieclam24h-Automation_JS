@@ -2,7 +2,7 @@
 id: REQ-003
 title: Ứng tuyển việc làm bằng CV hoặc hồ sơ trực tuyến
 status: Inferred
-version: 1.0
+version: 1.1
 risk: high
 owner: QA
 test_cases: test-cases/REQ-003-ung-tuyen-viec-lam.md
@@ -13,7 +13,7 @@ test_cases: test-cases/REQ-003-ung-tuyen-viec-lam.md
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã | REQ-003 |
-| Phiên bản | 1.0 |
+| Phiên bản | 1.1 — 25/11/2026: thêm AC-100 (JS-9044, đơn có CV vẫn hiển thị link file) |
 | Vai trò | Người tìm việc đã đăng nhập |
 | Nguồn dựng | Automation hiện có, dựng ngược theo AI_PROMPTS.md mục 3.4 |
 | Trạng thái tổng thể | Inferred |
@@ -70,6 +70,17 @@ Luồng ứng tuyển không cần CV tách riêng tại REQ-004 vì nó có quy
 - Trạng thái: Inferred — có bước kiểm tra danh sách hiển thị, nhưng việc so khớp đúng việc làm vừa nộp nằm trong Page Object và không lộ ra ở spec.
 - Đây là điểm neo quan trọng nhất của cả REQ-003 và REQ-004: nó là bằng chứng duy nhất cho thấy hồ sơ thực sự tới nơi.
 - Nguồn: toàn bộ spec nhóm ứng tuyển
+
+### AC-100 — Đơn ứng tuyển có CV vẫn hiển thị tên file dạng link (JS-9044)
+
+**Given** tôi đã ứng tuyển bằng CV tải lên (.pdf, .doc, .docx) hoặc đính kèm CV ở form không CV
+**When** tôi mở trang Việc làm đã ứng tuyển trên Desktop hoặc Mobile Web
+**Then** cột/nhãn "CV ứng tuyển" hiển thị tên file dạng link tới đúng file CV đã nộp
+**And** không hiển thị "Không có CV"
+
+- Trạng thái: Confirmed — kiểm thủ công trên QC ngày 25/11/2026: link CDN trả 200 đúng file, tên dài được rút gọn "…".
+- Ghi nhận thêm: tải lên file có nội dung trùng file đã có (chỉ khác tên) thì đơn dùng lại file cũ và hiển thị tên file cũ — Needs confirmation, ngoài phạm vi JS-9044.
+- Nguồn: Jira JS-9044; tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js, tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js, tests/e2e/desktop/kiem-tra-trang-thai-viec-lam-da-ung-tuyen.spec.js
 
 ## Nghiệp vụ và độ phủ Automation
 

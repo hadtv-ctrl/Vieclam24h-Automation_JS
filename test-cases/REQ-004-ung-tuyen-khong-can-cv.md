@@ -4,10 +4,10 @@
 
 | Test case | AC | Mô tả | Ưu tiên | Automation | Spec |
 |---|---|---|---|---|---|
-| TC-013 | AC-012 AC-014 | Thành viên ứng tuyển việc không cần CV trên desktop | P1 | Có | tests/e2e/desktop/apply_job_noCV_flow.spec.js |
-| TC-014 | AC-012 AC-014 | Thành viên ứng tuyển việc không cần CV trên mobile web | P1 | Có | tests/e2e/mobile-web/apply_job_noCV_flow.mobile.spec.js |
-| TC-015 | AC-013 AC-014 | Khách vãng lai ứng tuyển và tạo tài khoản bằng OTP trên desktop | P0 | Có | tests/e2e/desktop/guest_apply_job_noCV_with_otp.spec.js |
-| TC-016 | AC-013 AC-014 | Khách vãng lai ứng tuyển và tạo tài khoản bằng OTP trên mobile web | P0 | Có | tests/e2e/mobile-web/guest_apply_job_noCV_with_otp.mobile.spec.js |
+| TC-013 | AC-012 AC-014 AC-099 | Thành viên ứng tuyển việc không cần CV trên desktop | P1 | Có | tests/e2e/desktop/apply_job_noCV_flow.spec.js |
+| TC-014 | AC-012 AC-014 AC-099 | Thành viên ứng tuyển việc không cần CV trên mobile web | P1 | Có | tests/e2e/mobile-web/apply_job_noCV_flow.mobile.spec.js |
+| TC-015 | AC-013 AC-014 AC-099 | Khách vãng lai ứng tuyển và tạo tài khoản bằng OTP trên desktop | P0 | Có | tests/e2e/desktop/guest_apply_job_noCV_with_otp.spec.js |
+| TC-016 | AC-013 AC-014 AC-099 | Khách vãng lai ứng tuyển và tạo tài khoản bằng OTP trên mobile web | P0 | Có | tests/e2e/mobile-web/guest_apply_job_noCV_with_otp.mobile.spec.js |
 | TC-038 | AC-013 | Khách vãng lai ứng tuyển với số điện thoại đã có tài khoản | P0 | Có | tests/e2e/desktop/khach-vang-lai-ung-tuyen-sdt-da-ton-tai.spec.js |
 | TC-045 | AC-012 AC-013 | Ứng tuyển nhanh không cần CV và xác thực OTP | P2 | Có | tests/e2e/desktop/ung-tuyen-nhanh-nocv-otp.spec.js |
 
@@ -23,6 +23,7 @@
   - Trang chủ hiển thị ở bước điều kiện đầu — Ẩn trong Page Object.
   - Danh sách việc làm hiện trước khi bấm — Có chờ tường minh.
   - Danh sách đã ứng tuyển hiển thị ở bước cuối — Ẩn trong Page Object.
+  - [Bổ sung 2026-11-25 — AC-099, JS-9044] Đơn vừa nộp có cột/nhãn "CV ứng tuyển" là text "Không có CV", không phải link, không có link blank_…pdf — Có assertion (`expectAppliedJobWithoutCv`).
   - Hồ sơ nộp thành công — **Không kiểm chứng**.
 - **Điểm yếu**: bước nộp hàng loạt bọc trong điều kiện "nếu có xảy ra thì chụp ảnh". Nếu gợi ý nộp hàng loạt biến mất, test vẫn xanh.
 
@@ -36,6 +37,7 @@
   - Danh sách việc không cần CV hiện — Có chờ tường minh.
   - Bước nhập OTP và bước đồng ý consent **bắt buộc xảy ra**, không có nhánh bỏ qua — đây là điểm chặt chẽ hơn hẳn TC-013.
   - Danh sách đã ứng tuyển hiển thị — Ẩn trong Page Object.
+  - [Bổ sung 2026-11-25 — AC-099, JS-9044] Đơn vừa nộp có cột/nhãn "CV ứng tuyển" là text "Không có CV", không phải link — Có assertion (`expectAppliedJobWithoutCv`).
   - Tài khoản mới thực sự được tạo — **Không kiểm chứng**. Không có bước nào xác nhận người dùng đã ở trạng thái đăng nhập bằng số điện thoại vừa nhập.
 - **Giá trị nghiệp vụ**: đây là luồng chuyển đổi khách vãng lai thành người dùng có tài khoản, nên xếp P0 dù kỹ thuật phức tạp.
 
