@@ -10,7 +10,7 @@ description: >-
 
 # SV Web — Bài học test đã xác nhận
 
-Skill riêng của project, không đồng bộ từ `D:/_QA_Test_Automation`. Đọc cùng
+Skill riêng của project, không đồng bộ từ `D:/Principle_QA`. Đọc cùng
 `ai/shared/TEST_AUTOMATION_LESSONS.md` (bài học dùng chung của framework). Mỗi mục chỉ ghi khi đã
 tái hiện được và biết nguyên nhân gốc; không ghi credential hay dữ liệu cá nhân.
 

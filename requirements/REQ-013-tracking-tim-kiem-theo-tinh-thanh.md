@@ -64,4 +64,4 @@ Data cần phân biệt: không chọn tỉnh, chọn Toàn quốc, chọn tỉn
 - [ ] Q-013-04 (PO): `filter_version` là chuỗi `"1.0"` hay số `1`?
 - [ ] Q-013-05 (Data): `province_number` mã hoá Toàn quốc bằng tổng số tỉnh; cân nhắc thêm `province_scope`.
 
-Chi tiết review thiết kế tracking: `D:/_QA_Test_Automation/_Plan_implement/plan-17-tracking-analytics/evidence/pilot-JS-8939.md`.
+Chi tiết review thiết kế tracking: `D:/Principle_QA/_Plan_implement/archive/2026-11/plan-17-tracking-analytics/evidence/pilot-JS-8939.md`.
