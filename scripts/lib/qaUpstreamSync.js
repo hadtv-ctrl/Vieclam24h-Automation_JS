@@ -1,10 +1,10 @@
 'use strict';
 
 /**
- * Upstream QA Skills Synchronizer (D:\_QA_Test_Automation -> Hub D:\_Automation-Project)
+ * Upstream QA Skills Synchronizer (D:\Principle_QA -> Hub D:\_Automation-Project)
  *
  * Tự động đồng bộ bộ Skills chuyên sâu (.agents/skills/*) từ QA Spec & Skills Hub
- * (D:\_QA_Test_Automation) vào Automation Framework Hub (D:\_Automation-Project),
+ * (D:\Principle_QA) vào Automation Framework Hub (D:\_Automation-Project),
  * để từ đó sync-satellites.js và update-framework.js phân phối tự động tới toàn bộ
  * các nhánh vệ tinh (_SV_Automation, Automation_Carthings, ...).
  */
@@ -13,7 +13,7 @@ const fs = require('fs');
 const path = require('path');
 
 /**
- * Tự động phân giải đường dẫn cục bộ của QA Skills Hub (_QA_Test_Automation).
+ * Tự động phân giải đường dẫn cục bộ của QA Skills Hub (Principle_QA; tên cũ _QA_Test_Automation).
  * @param {string} [hubRoot] Thư mục gốc của Automation Hub
  * @returns {string|null}
  */
@@ -27,9 +27,10 @@ function resolveQaSkillsHub(hubRoot) {
 
   const candidates = [];
   if (hubRoot) {
-    candidates.push(path.join(path.dirname(path.resolve(hubRoot)), '_QA_Test_Automation'));
+    const parent = path.dirname(path.resolve(hubRoot));
+    candidates.push(path.join(parent, 'Principle_QA'), path.join(parent, '_QA_Test_Automation'));
   }
-  candidates.push('D:\\_QA_Test_Automation');
+  candidates.push('D:\\Principle_QA', 'D:\\_QA_Test_Automation');
 
   for (const cand of candidates) {
     if (cand && fs.existsSync(path.join(cand, '.agents', 'skills'))) {
@@ -68,12 +69,12 @@ function copyTreeIfChanged(srcDir, destDir, logs = [], rootForLog = destDir) {
 }
 
 /**
- * Hút tự động các skill từ _QA_Test_Automation/.agents/skills sang Automation Hub.
+ * Hút tự động các skill từ Principle_QA/.agents/skills sang Automation Hub.
  * Không xoá các skill nội bộ của Automation Hub (như playwright_test, dashboard-maintainer).
  *
  * @param {Object} [options]
  * @param {string} [options.hubRoot] Thư mục Automation Hub đích
- * @param {string} [options.qaHubRoot] Ghi đè đường dẫn _QA_Test_Automation (dùng cho test)
+ * @param {string} [options.qaHubRoot] Ghi đè đường dẫn Principle_QA (dùng cho test)
  * @returns {{ available: boolean, qaHubPath: string|null, updatedCount: number, syncedSkills: string[], logs: string[] }}
  */
 function pullUpstreamQaSkills(options = {}) {
