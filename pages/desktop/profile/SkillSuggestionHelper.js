@@ -29,7 +29,7 @@ class SkillSuggestionHelper {
     this.selectedSkills = this.editor.locator('[data-test-id="common__chip"]');
     this.counter = this.editor.getByText(/^Đã chọn \d+\/20$/);
     this.emptySelectedState = this.editor.getByText('Bạn chưa cập nhật kỹ năng nào', { exact: true });
-    this.editorSearchInput = this.editor.getByPlaceholder('Nhập kỹ năng');
+    this.editorSearchInput = this.editor.getByPlaceholder(/^(Nhập|Tìm) kỹ năng$/i);
     this.editorTitle = this.editor.getByRole('heading', { name: 'Kỹ năng', exact: true });
     // Desktop: "Lưu thông tin"; Mobile Web (trang Kỹ năng): "Lưu thay đổi"
     this.btnSaveEditor = this.editor.getByRole('button', { name: /^Lưu (thông tin|thay đổi)$/ });

@@ -9,10 +9,10 @@ const { SkillSuggestionHelper } = require('../desktop/profile/SkillSuggestionHel
 class MobileProfileSkillPage extends ProfileSkillPage {
   constructor(page, featureName) {
     super(page, featureName);
-    this.skillsPageSearchInput = this.skillsEditor.getByPlaceholder('Nhập kỹ năng');
+    this.skillsPageSearchInput = this.skillsEditor.getByPlaceholder(/^(Nhập|Tìm) kỹ năng$/i);
     // Bottom sheet render ở body, không có data-test-id riêng: scope theo tiêu đề sheet
     this.skillsSheet = page.locator('div.fixed.inset-0').filter({ hasText: 'Thêm kỹ năng' });
-    this.searchInput = this.skillsSheet.getByPlaceholder('Nhập kỹ năng');
+    this.searchInput = this.skillsSheet.getByPlaceholder(/^(Nhập|Tìm) kỹ năng$/i);
     this.selectedCounter = this.skillsSheet.getByText(/^Đã chọn \d+\/20$/);
     this.suggestionPanel = this.skillsSheet;
     this.btnSave = this.skillsSheet.getByRole('button', { name: 'Lưu kỹ năng' });
