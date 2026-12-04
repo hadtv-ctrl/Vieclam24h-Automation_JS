@@ -25,6 +25,7 @@ Sinh lại bằng máy:
 | REQ-014 | Tìm kiếm việc làm với link dài – xử lý lỗi HTTP 431 (JS-8865) | 6 | 8 | 1 |
 | REQ-015 | Smart login nudge Round 1 – card trang chủ & section bật thông báo (JS-8944) | 9 | 13 | 3 |
 | REQ-016 | Enhance Personalized page v1.0 – nudge Job Goal, CTA Xem thêm (JS-8838) | 4 | 7 | 1 |
+| REQ-017 | Ẩn số điện thoại và email trên màn hình OTP (JS-9069) | 8 | 19 | 2 |
 
 Ghi chú: REQ-001 có 15 test case trên 14 file spec vì file spec API chứa hai test case.
 AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của REQ-004, vì danh sách việc làm đã
@@ -150,6 +151,25 @@ AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của RE
 | TC-160 | REQ-009 | AC-060 | Desktop | P0 | Có | tests/e2e/desktop/job_near_me_radius_filter-bdd.spec.js |
 | TC-161 | REQ-009 | AC-061 | Desktop | P1 | Có | tests/e2e/desktop/job_near_me_radius_filter-bdd.spec.js |
 | TC-162 | REQ-009 | AC-062 | Mobile web | P1 | Có | tests/e2e/mobile-web/job_near_me_radius_filter-bdd.mobile.spec.js |
+| TC-212 | REQ-017 | AC-101 AC-102 AC-103 | Desktop | P0 | Có | tests/e2e/desktop/an-sdt-man-otp-js-9069.spec.js |
+| TC-213 | REQ-017 | AC-101 AC-102 AC-103 | Mobile web | P0 | Có | tests/e2e/mobile-web/an-sdt-man-otp-js-9069.mobile.spec.js |
+| TC-214 | REQ-017 | AC-103 | Desktop | P1 | Ứng viên | - |
+| TC-215 | REQ-017 | AC-103 | Desktop | P1 | Ứng viên | - |
+| TC-216 | REQ-017 | AC-103 | Desktop | P1 | Ứng viên | - |
+| TC-217 | REQ-017 | AC-103 AC-105 | Desktop | P1 | Ứng viên | - |
+| TC-218 | REQ-017 | AC-101 | Desktop | P2 | Ứng viên | - |
+| TC-219 | REQ-017 | AC-102 AC-107 | Desktop | P2 | Ứng viên | - |
+| TC-220 | REQ-017 | AC-102 | Desktop | P2 | Ứng viên | - |
+| TC-221 | REQ-017 | AC-104 | Desktop | P1 | Ứng viên | - |
+| TC-222 | REQ-017 | AC-104 | Mobile web | P1 | Ứng viên | - |
+| TC-223 | REQ-017 | AC-104 | Desktop | P2 | Ứng viên | - |
+| TC-224 | REQ-017 | AC-105 | Desktop | P1 | Ứng viên | - |
+| TC-225 | REQ-017 | AC-106 | Desktop | P1 | Ứng viên | - |
+| TC-226 | REQ-017 | AC-106 | Desktop | P2 | Ứng viên | - |
+| TC-227 | REQ-017 | AC-107 | Desktop | P2 | Ứng viên | - |
+| TC-228 | REQ-017 | AC-107 | Desktop | P2 | Ứng viên | - |
+| TC-229 | REQ-017 | AC-103 | Desktop | P2 | manual | - |
+| TC-230 | REQ-017 | AC-108 | Desktop | P1 | Ứng viên | - |
 
 ## Chất lượng bằng chứng của từng test case
 

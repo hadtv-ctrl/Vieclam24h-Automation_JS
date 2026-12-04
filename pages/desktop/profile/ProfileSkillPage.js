@@ -18,7 +18,7 @@ class ProfileSkillPage extends BasePage {
       '[data-test-id="user-profile__edit-button"], [data-test-id="user-profile__add-button"]'
     );
     this.skillsEditor = page.locator('[data-test-id="user-profile__skills-v2-modal"]');
-    this.searchInput = this.skillsEditor.getByPlaceholder('Nhập kỹ năng');
+    this.searchInput = this.skillsEditor.getByPlaceholder(/^(Nhập|Tìm) kỹ năng$/i);
     this.selectedCounter = this.skillsEditor.getByText(/^Đã chọn \d+\/20$/);
     // Dropdown gợi ý được render qua portal ngoài modal
     this.suggestionPanel = page.locator('[data-test-id="common__select-dropdown"]');
