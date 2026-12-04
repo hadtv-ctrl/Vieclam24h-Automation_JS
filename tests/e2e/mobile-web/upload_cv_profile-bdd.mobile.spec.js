@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/mobileWebTest');
 
 test.describe('Mobile Feature: Tải lên và chuyển đổi CV tại Hồ sơ của tôi trên Mobile Web @auth @profile @mobile @e2e @REQ-005 @smoke @smoke-mobile', () => {
   test('TC-022 - AC-019 Tải lên và chuyển đổi CV tại trang Hồ sơ của tôi trên mobile web', async ({ authenticatedUser, userProfilePage }) => {
-    test.setTimeout(180000);
+    test.setTimeout(300000); // Chuyển đổi CV trên QC có lúc > 60s
 
     await test.step('Given Tiền điều kiện: Người dùng mobile đã đăng nhập và sẵn sàng tại trang Hồ sơ', async () => {
       await userProfilePage.navigateToMyProfile();
