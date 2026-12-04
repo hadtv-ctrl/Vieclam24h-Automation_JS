@@ -19,51 +19,41 @@ function mapProjectName(p, key) {
   return [p];
 }
 
-function isCompositeSuite(suite) {
-  return Boolean(suite) && (suite.type === 'composite' || (Array.isArray(suite.suites) && suite.suites.length > 0));
-}
-
-/** Gộp suite con (kể cả suite con lồng nhau) thành specs/projects/grep/workers. Dùng chung cho CLI và Dashboard. */
-function resolveCompositeRunOptions(suite, config, seen = new Set()) {
-  const specs = [];
-  const projects = [];
-  const greps = [];
-  let workers = suite.workers || 2;
-  for (const childKey of Array.isArray(suite.suites) ? suite.suites : []) {
-    const child = config.suites?.[childKey];
-    if (!child || seen.has(childKey)) continue;
-    seen.add(childKey);
-    if (isCompositeSuite(child)) {
-      const nested = resolveCompositeRunOptions(child, config, seen);
-      specs.push(...nested.specs);
-      projects.push(...nested.projects);
-      if (nested.grep) greps.push(...nested.grep.split('|'));
-      workers = Math.max(workers, nested.workers);
-      continue;
-    }
-    if (Array.isArray(child.specs) && child.specs.length > 0) specs.push(...child.specs);
-    else if (child.spec && child.spec !== 'all') specs.push(child.spec);
-    if (child.project && child.project !== 'all') projects.push(...mapProjectName(child.project, child.platform));
-    else if (child.platform === 'mobile') projects.push('Mobile Chrome Smoke Tests', 'Mobile Chrome Regression Tests');
-    else if (child.platform === 'desktop') projects.push('Desktop Smoke Tests', 'Desktop Regression Tests');
-    if (child.grep) greps.push(child.grep);
-    if (child.workers) workers = Math.max(workers, child.workers);
-  }
-  return { specs: [...new Set(specs)], projects: [...new Set(projects)], grep: [...new Set(greps)].join('|'), workers };
-}
-
 function resolveConfiguredSuiteArgs(suite, config, matchedEntry) {
   const args = [];
   console.log(`[Suite Runner] Đang chạy kịch bản: ${suite.label || matchedEntry[0]}`);
 
-  if (isCompositeSuite(suite)) {
+  if (suite.type === 'composite' || (Array.isArray(suite.suites) && suite.suites.length > 0)) {
     const childKeys = Array.isArray(suite.suites) ? suite.suites : [];
     console.log(`[Composite Suite] Kịch bản cha kích hoạt ${childKeys.length} kịch bản con: ${childKeys.join(', ')}`);
-    const comp = resolveCompositeRunOptions(suite, config);
-    args.push(...comp.specs);
-    for (const proj of comp.projects) args.push(`--project=${proj}`);
-    if (comp.grep) args.push('--grep', comp.grep);
-    if (comp.workers) args.push(`--workers=${comp.workers}`);
+    const compSpecs = [];
+    const compProjects = [];
+    let compWorkers = suite.workers || 2;
+    const compGreps = [];
+
+    for (const childKey of childKeys) {
+      const childSuite = config.suites?.[childKey];
+      if (!childSuite) continue;
+      if (Array.isArray(childSuite.specs) && childSuite.specs.length > 0 && childSuite.specs !== 'all') {
+        compSpecs.push(...childSuite.specs);
+      } else if (childSuite.spec && childSuite.spec !== 'all') {
+        compSpecs.push(childSuite.spec);
+      }
+      if (childSuite.project && childSuite.project !== 'all') {
+        compProjects.push(...mapProjectName(childSuite.project, childSuite.platform));
+      } else if (childSuite.platform === 'mobile') {
+        compProjects.push('Mobile Chrome Smoke Tests', 'Mobile Chrome Regression Tests');
+      } else if (childSuite.platform === 'desktop') {
+        compProjects.push('Desktop Smoke Tests', 'Desktop Regression Tests');
+      }
+      if (childSuite.grep) compGreps.push(childSuite.grep);
+      if (childSuite.workers) compWorkers = Math.max(compWorkers, childSuite.workers);
+    }
+
+    if (compSpecs.length > 0) args.push(...[...new Set(compSpecs)]);
+    for (const proj of [...new Set(compProjects)]) args.push(`--project=${proj}`);
+    if (compGreps.length > 0) args.push('--grep', compGreps.join('|'));
+    if (compWorkers) args.push(`--workers=${compWorkers}`);
   } else if (suite.platforms && typeof suite.platforms === 'object') {
     const activePlatforms = Object.entries(suite.platforms).filter(([, p]) => p.enabled !== false);
     const multiSpecs = [];
@@ -98,4 +88,4 @@ function resolveConfiguredSuiteArgs(suite, config, matchedEntry) {
   return args;
 }
 
-module.exports = { mapProjectName, isCompositeSuite, resolveCompositeRunOptions, resolveConfiguredSuiteArgs };
+module.exports = { mapProjectName, resolveConfiguredSuiteArgs };

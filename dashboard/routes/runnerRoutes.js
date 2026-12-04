@@ -3,8 +3,12 @@
  * Handles all /api/run, /api/stop, /api/events, /api/state endpoints for test execution.
  */
 const { sendJson, parseBody } = require('./routeUtils');
+const { handleRunHistoryRoutes } = require('./runHistoryRoutes');
 const {
   getActiveRun,
+  isRunStarting,
+  tryBeginStart,
+  endStart,
   getLastRun,
   getClients,
   getLogBuffer,
@@ -14,52 +18,53 @@ const {
   stopRun
 } = require('../services/runnerService');
 const { assertNotFrozen } = require('../../core/utils/circuitBreaker');
-const { getDashboardConfig } = require('../../core/config/dashboardConfig');
-const { isCompositeSuite, resolveCompositeRunOptions } = require('../../scripts/lib/suiteRunnerHelper');
-
-/** Suite tổng hợp không có project/grep riêng: mở rộng suite con ở server để không chạy nhầm toàn bộ repo. */
-function expandCompositeSuite(body) {
-  const config = getDashboardConfig();
-  const suites = config.suites || {};
-  const suite = typeof body?.suiteId === 'string' ? suites[body.suiteId]
-    // Runner view (app.js) gửi suiteLabel, không gửi suiteId: nhận diện suite theo label.
-    :(body?.suiteLabel ? Object.values(suites).find((s) => s.label === body.suiteLabel) : null);
-  if (!isCompositeSuite(suite)) return body;
-  const comp = resolveCompositeRunOptions(suite, config);
-  if (comp.projects.length === 0 && comp.specs.length === 0 && !comp.grep) {
-    throw new Error('Suite tổng hợp không có suite con hợp lệ để chạy.');
-  }
-  const { specs: _ignored, ...rest } = body;
-  return {
-    ...rest,
-    project: 'all',
-    projects: comp.projects,
-    grep: comp.grep,
-    workers: Math.min(comp.workers, 8),
-    ...(comp.specs.length > 0 ? { specs: comp.specs } : { spec: 'all' }),
-  };
-}
-
-/**
- * Chạy thủ công chỉ lọc tag @smoke với project "all": project Regression cũng chứa spec @smoke và
- * Mobile Safari không thuộc bộ smoke → 58 lượt song song làm QC quá tải. Giới hạn về project của smoke-all.
- */
-function scopeManualSmokeRun(body) {
-  const manualAllProjects = !body?.suiteLabel && !body?.suiteId && (!body?.project || body.project === 'all')
-    && !(Array.isArray(body?.projects) && body.projects.length > 0);
-  if (!manualAllProjects || String(body.grep || '').trim() !== '@smoke') return body;
-  const config = getDashboardConfig();
-  const smokeAll = config.suites?.['smoke-all'];
-  const projects = isCompositeSuite(smokeAll) ? resolveCompositeRunOptions(smokeAll, config).projects : [];
-  return { ...body, projects: projects.length > 0 ? projects : ['Desktop Smoke Tests', 'Mobile Chrome Smoke Tests'] };
-}
 const { getActiveMobileRun } = require('../services/mobileRunnerService');
 const { inspector } = require('./mobileInspectorRoutes');
 
 const MOBILE_BUSY = 'Đang có một lượt chạy Mobile App. Đợi xong hoặc dừng nó trước.';
 
+/**
+ * POST /api/run và /api/ui. Thứ tự: (1) await parseBody TRƯỚC (body chậm/nửa vời không giữ cờ, nên không làm các
+ * /api/run khác nhận 409 sai lý do); (2) kiểm bận + đặt cờ "đang khởi động" ĐỒNG BỘ (không await giữa hai bước);
+ * (3) await validate (cache lạnh có thể mất ~1 s). Nhờ vậy N POST đồng thời chỉ MỘT cái chạy, N-1 nhận 409.
+ * Kiểm lại bận ngay trước startRun vì trong lúc await mobile/inspector có thể đã chiếm máy.
+ */
+async function launchRun(request, response, root, uiMode) {
+  const fail = (error) => {
+    // P-1: parseBody ném lỗi có `status` (413 cho body > 2 MB); các lỗi khác dùng statusCode.
+    const code = error.statusCode ?? error.status;
+    const status = Number.isInteger(code) ? code : (String(error.message || '').includes('[CIRCUIT BREAKER]') ? 403 : 400);
+    return sendJson(response, status, { error: error.message });
+  };
+  const busy = () => {
+    if (getActiveRun() || isRunStarting()) return uiMode ? 'Đang có một test run hoặc UI Mode khác.' : 'Đang có một test run khác.';
+    if (getActiveMobileRun()) return MOBILE_BUSY;
+    return inspector.busyReason() || null;
+  };
+
+  let body;
+  try { body = await parseBody(request); } catch (error) { return fail(error); }
+
+  const reason = busy();
+  if (reason) return sendJson(response, 409, { error: reason });
+  if (!tryBeginStart()) return sendJson(response, 409, { error: 'Đang có một test run khác.' });
+  try {
+    const options = await validateOptions(body, root);
+    assertNotFrozen({ suiteName: options.suite || options.file, projectRoot: root, exitOnError: false });
+    const stillBusy = getActiveMobileRun() ? MOBILE_BUSY : inspector.busyReason();
+    if (stillBusy) return sendJson(response, 409, { error: stillBusy });
+    return sendJson(response, 202, startRun(options, uiMode, root));
+  } catch (error) {
+    return fail(error);
+  } finally {
+    endStart();
+  }
+}
+
 async function handleRunnerRoutes(request, response, url, context = {}) {
   const root = context.root || process.env.QA_PROJECT_ROOT || process.cwd();
+
+  if (await handleRunHistoryRoutes(request, response, url, context)) return true;
 
   if (request.method === 'GET' && url.pathname === '/api/state') {
     return sendJson(response, 200, {
@@ -82,32 +87,8 @@ async function handleRunnerRoutes(request, response, url, context = {}) {
     return true;
   }
 
-  if (request.method === 'POST' && url.pathname === '/api/run') {
-    if (getActiveRun()) return sendJson(response, 409, { error: 'Đang có một test run khác.' });
-    if (getActiveMobileRun()) return sendJson(response, 409, { error: MOBILE_BUSY });
-    if (inspector.busyReason()) return sendJson(response, 409, { error: inspector.busyReason() });
-    try {
-      const options = validateOptions(scopeManualSmokeRun(expandCompositeSuite(await parseBody(request))), root);
-      assertNotFrozen({ suiteName: options.suite || options.file, projectRoot: root, exitOnError: false });
-      return sendJson(response, 202, startRun(options, false, root));
-    } catch (error) {
-      const status = String(error.message || '').includes('[CIRCUIT BREAKER]') ? 403 : 400;
-      return sendJson(response, status, { error: error.message });
-    }
-  }
-
-  if (request.method === 'POST' && url.pathname === '/api/ui') {
-    if (getActiveRun()) return sendJson(response, 409, { error: 'Đang có một test run hoặc UI Mode khác.' });
-    if (getActiveMobileRun()) return sendJson(response, 409, { error: MOBILE_BUSY });
-    if (inspector.busyReason()) return sendJson(response, 409, { error: inspector.busyReason() });
-    try {
-      const options = validateOptions(scopeManualSmokeRun(expandCompositeSuite(await parseBody(request))), root);
-      assertNotFrozen({ suiteName: options.suite || options.file, projectRoot: root, exitOnError: false });
-      return sendJson(response, 202, startRun(options, true, root));
-    } catch (error) {
-      const status = String(error.message || '').includes('[CIRCUIT BREAKER]') ? 403 : 400;
-      return sendJson(response, status, { error: error.message });
-    }
+  if (request.method === 'POST' && (url.pathname === '/api/run' || url.pathname === '/api/ui')) {
+    return launchRun(request, response, root, url.pathname === '/api/ui');
   }
 
   if (request.method === 'POST' && url.pathname === '/api/stop') {
@@ -127,4 +108,4 @@ async function handleRunnerRoutes(request, response, url, context = {}) {
   return false;
 }
 
-module.exports = { handleRunnerRoutes, expandCompositeSuite, scopeManualSmokeRun };
+module.exports = { handleRunnerRoutes };

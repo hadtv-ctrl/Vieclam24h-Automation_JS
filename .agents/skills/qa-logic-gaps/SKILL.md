@@ -120,7 +120,7 @@ Before reporting any application defect (`BUG-xx`) discovered during deep testin
    - Inspect whether the failure was caused by the **test script itself**: wrong/fragile selector, missing `await`, interacting before hydration/animation settles, dirty/colliding test data from a prior run, or expired fixture credentials.
    - If caused by the test script or environment setup: **fix the test script immediately and re-run**. Never report a test-script mistake as an application bug.
 2. **Prove Deterministic Reproducibility**:
-   - Re-run the exact scenario in a clean state (`npx playwright test <spec> --repeat-each=3` or isolated executions) to verify reproducibility.
+   - Re-run the exact scenario in a clean state (`npx playwright test <spec> --repeat-each=2` for deterministic bugs; `--repeat-each=3` for intermittent/flaky bugs, or isolated executions) to verify reproducibility.
    - A finding is only classified as a **Confirmed Bug (`BUG-xx`)** if it reproduces consistently with the same symptom and root cause.
    - If a failure disappears on re-run, do **not** guess it is a bug: either fix the test's async waiting, or—if suspecting an application race condition—construct a concurrency probe (`Promise.all`, `expectIdempotentSubmit`, `expectMultiTabConcurrency`) that reliably reproduces the defect.
 3. **Require Dual Evidence & Clear Bug Presentation**:
@@ -157,7 +157,7 @@ If the user asks to fix the discovered Logic Gaps:
 1. Update `requirements/REQ-xxx-*.md` (add missing ACs, rules, or `Open questions`).
 2. Update `test-cases/REQ-xxx-*.md` (add missing `TC-xxx` rows and update the `Traceability` table).
 3. Implement or strengthen Playwright tests in `playwright/tests/` (ensure `@REQ-xxx` on `test.describe`, title `TC-xxx - AC-yyy <description>`, and priority tag `@p0`..`@p3`).
-   - **Respect Code Size Budgets Before Adding Tests/Helpers (Workspace Rule 15)**: The spec ceiling is 800 lines and its 80% warning zone starts at 640; keep each new or expanded spec below 640 lines. A Page Object / Fixture / Support / Data / `ApiClient` file inside `tests/` has a 250-line ceiling and a 200-line warning point; outside `tests/`, `service` has a 200-line ceiling / 160-line warning point and `utils` has a 150-line ceiling / 120-line warning point. If adding remediation tests or methods would reach the applicable threshold, proactively split into a companion spec (e.g., `<feature>.validation.spec.ts` or `<feature>.security.spec.ts` carrying `{ tag: '@REQ-xxx' }`) or sub-Page Object first, keep lines $\le 500$ chars and average line length $\le 100$ chars, and never use `*.ai-test.*` / `*.scratch.*` filenames.
+   - **Respect Code Size Budgets Before Adding Tests/Helpers (Workspace Rule 15)**: Follow the canonical ceilings, 80% warning thresholds, line-length limits, and filename rules in `.github/copilot-instructions.md` (Rule 15). If adding remediation tests or methods would reach the 80% warning threshold, proactively split into a companion spec (e.g., `<feature>.validation.spec.ts` or `<feature>.security.spec.ts` carrying `{ tag: '@REQ-xxx' }`) or sub-Page Object first.
 4. Validate strictly before finishing (and self-split any file flagged by `qa:limits` before handing off):
    - Run `npm run verify` inside `playwright/` (typecheck + ESLint `max-lines`/`max-len` + `limits` + `--list`)
    - Run `npm run qa:matrix` at repository root
@@ -221,3 +221,4 @@ After verifying bug fixes, strengthening weak assertions, or confirming technica
      - `PA-01` carries `coverage: partial` because: (a) a navigation-focused TC may legitimately only assert URL, and (b) adding a trivial `expect(locator).toBeVisible()` silences the static rule without proving business data correctness.
      - Therefore, **never retire `PA-01`** merely because the static rule exists.
    - Retiring or merging any project entry (`status: "retired"`) requires explicit review and a tombstone record in `graduations[]` (`entryId`, `retiredAt`, `retiredBy`, `reason`, `replacement`).
+   - For fragile-constant avoidance and red-before-green regression discipline, consult `references/relational-assertions-guide.md`.
