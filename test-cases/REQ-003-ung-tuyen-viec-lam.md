@@ -4,8 +4,8 @@
 
 | Test case | AC | Mô tả | Ưu tiên | Automation | Spec |
 |---|---|---|---|---|---|
-| TC-009 | AC-008 AC-010 AC-011 AC-100 | Ứng tuyển bằng file CV trên desktop | P0 | Có | tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js |
-| TC-010 | AC-008 AC-010 AC-011 AC-100 | Ứng tuyển bằng file CV trên mobile web | P0 | Có | tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js |
+| TC-009 | AC-008 AC-010 AC-011 AC-100 AC-120 | Ứng tuyển bằng file CV trên desktop | P0 | Có | tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js |
+| TC-010 | AC-008 AC-010 AC-011 AC-100 AC-120 | Ứng tuyển bằng file CV trên mobile web | P0 | Có | tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js |
 | TC-011 | AC-009 AC-010 AC-011 | Ứng tuyển bằng hồ sơ trực tuyến trên desktop | P1 | Có | tests/e2e/desktop/apply_job_with_profile_flow-bdd.spec.js |
 | TC-012 | AC-009 AC-010 AC-011 | Ứng tuyển bằng hồ sơ trực tuyến trên mobile web | P1 | Có | tests/e2e/mobile-web/apply_job_with_profile_flow-bdd.mobile.spec.js |
 | TC-036 | AC-008 | Tải lên file CV sai định dạng hoặc quá dung lượng | P1 | Có | tests/e2e/desktop/tai-len-cv-sai-dinh-dang.spec.js |
@@ -26,6 +26,7 @@
   - Trang chủ và logo hiển thị ở bước điều kiện đầu — Có assertion.
   - Danh sách việc làm đã ứng tuyển hiển thị ở bước cuối — Ẩn trong Page Object.
   - [Bổ sung 2026-11-25 — AC-100, JS-9044] Đơn vừa nộp có cột/nhãn "CV ứng tuyển" là tên file dạng link tới file .pdf/.doc/.docx, không hiện "Không có CV" — Có assertion (`expectAppliedJobCvLink`).
+  - [Bổ sung 2026-12-04 — AC-120, JS-9147] Popup ứng tuyển có toggle "Nhận thông báo việc làm tương tự" mặc định bật; request nộp hồ sơ gửi `alert_similar = 1` — Có assertion (`ApplySimilarJobAlertToggle`).
   - Hồ sơ nộp thành công — **Không kiểm chứng** ở tầng spec.
   - Nộp hàng loạt có kết quả — **Không kiểm chứng**.
 - **Ghi chú kiến trúc**: việc làm mở ở tab mới, và tab đó được đóng lại sau mỗi test. Nếu bước mở tab hỏng, lỗi sẽ xuất hiện ở chỗ khác chứ không tại nguyên nhân.

@@ -1,0 +1,26 @@
+{
+  "_comment": "REQ-019 / REQ-020. Mỗi worker dùng chung một tài khoản nên mỗi test dùng một bộ lọc riêng để không đụng alert của test khác.",
+  "doubleSubmitSearch": { "q": "kế toán", "experience_range": 4 },
+  "wardSearch": {
+    "params": { "q": "Phục vụ", "districts": "220003430,220003429" },
+    "keyword": "Phục vụ",
+    "districtIds": [220003430, 220003429],
+    "locationChip": "TP.HCM (2 xã/phường)"
+  },
+  "settingsNavigation": ["Thông báo việc làm đã lưu", "Thông báo từ hệ thống", "Nhà tuyển dụng đang theo dõi"],
+  "systemGroupsDefault": [
+    { "name": "Thông báo việc làm phù hợp", "label": "Ứng dụng, Email" },
+    { "name": "Thông báo nhắc nhở ứng tuyển", "label": "Ứng dụng, Email" },
+    { "name": "Cập nhật trạng thái hồ sơ sau ứng tuyển", "label": "Ứng dụng, Email" },
+    { "name": "Thông báo việc làm mới từ Nhà tuyển dụng đang theo dõi", "label": "Email" },
+    { "name": "Thông báo việc làm ít cạnh tranh", "label": "Email" },
+    { "name": "Thông báo việc làm được tăng lương", "label": "Email" },
+    { "name": "Giới thiệu tính năng, dịch vụ từ Vieclam24h", "label": "Email" },
+    { "name": "Lộ trình phát triển, cẩm nang nghề nghiệp", "label": "Email" },
+    { "name": "Giới thiệu chương trình, sự kiện từ Vieclam24h", "label": "Email" },
+    { "name": "Cập nhật thông tin hồ sơ", "label": "Ứng dụng" },
+    { "name": "Nhà tuyển dụng tìm bạn", "label": "Ứng dụng" }
+  ],
+  "toggleGroup": "Cập nhật trạng thái hồ sơ sau ứng tuyển",
+  "errorGroup": "Thông báo việc làm phù hợp"
+}

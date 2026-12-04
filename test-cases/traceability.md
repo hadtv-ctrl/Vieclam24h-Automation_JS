@@ -26,6 +26,9 @@ Sinh lại bằng máy:
 | REQ-015 | Smart login nudge Round 1 – card trang chủ & section bật thông báo (JS-8944) | 9 | 13 | 3 |
 | REQ-016 | Enhance Personalized page v1.0 – nudge Job Goal, CTA Xem thêm (JS-8838) | 4 | 7 | 1 |
 | REQ-017 | Ẩn số điện thoại và email trên màn hình OTP (JS-9069) | 8 | 19 | 2 |
+| REQ-018 | Label "Tích cực phản hồi hồ sơ" theo A/B test (JS-9013, JS-9014, JS-9015) | 4 | 3 | 2 |
+| REQ-019 | Tạo thông báo việc làm từ trang tìm kiếm (JS-8826, JS-9156, JS-9104) | 4 | 2 | 1 |
+| REQ-020 | Cài đặt thông báo hợp nhất (JS-8779) | 3 | 3 | 1 |
 
 Ghi chú: REQ-001 có 15 test case trên 14 file spec vì file spec API chứa hai test case.
 AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của REQ-004, vì danh sách việc làm đã
@@ -43,8 +46,8 @@ AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của RE
 | TC-006 | REQ-001 | AC-004 | API | P2 | Có | tests/api/register_api.spec.js |
 | TC-007 | REQ-002 | AC-005 AC-006 AC-007 | Desktop | P1 | Có | tests/e2e/desktop/onboarding-bdd.spec.js |
 | TC-008 | REQ-002 | AC-005 AC-006 AC-007 | Mobile web | P1 | Có | tests/e2e/mobile-web/onboarding-bdd.mobile.spec.js |
-| TC-009 | REQ-003 | AC-008 AC-010 AC-011 | Desktop | P0 | Có | tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js |
-| TC-010 | REQ-003 | AC-008 AC-010 AC-011 | Mobile web | P0 | Có | tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js |
+| TC-009 | REQ-003 | AC-008 AC-010 AC-011 AC-100 AC-120 | Desktop | P0 | Có | tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js |
+| TC-010 | REQ-003 | AC-008 AC-010 AC-011 AC-100 AC-120 | Mobile web | P0 | Có | tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js |
 | TC-011 | REQ-003 | AC-009 AC-010 AC-011 | Desktop | P1 | Có | tests/e2e/desktop/apply_job_with_profile_flow-bdd.spec.js |
 | TC-012 | REQ-003 | AC-009 AC-010 AC-011 | Mobile web | P1 | Có | tests/e2e/mobile-web/apply_job_with_profile_flow-bdd.mobile.spec.js |
 | TC-013 | REQ-004 | AC-012 AC-014 AC-011 | Desktop | P1 | Có | tests/e2e/desktop/apply_job_noCV_flow.spec.js |
@@ -170,6 +173,14 @@ AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của RE
 | TC-228 | REQ-017 | AC-107 | Desktop | P2 | Ứng viên | - |
 | TC-229 | REQ-017 | AC-103 | Desktop | P2 | manual | - |
 | TC-230 | REQ-017 | AC-108 | Desktop | P1 | Ứng viên | - |
+| TC-231 | REQ-018 | AC-109 AC-110 AC-112 | Desktop | P1 | Có | tests/e2e/desktop/nhan-tuyen-dung-tich-cuc-phan-hoi-js-9014.spec.js |
+| TC-232 | REQ-018 | AC-111 | Desktop | P1 | Có | tests/e2e/desktop/nhan-tuyen-dung-tich-cuc-phan-hoi-js-9014.spec.js |
+| TC-233 | REQ-018 | AC-109 AC-110 AC-111 AC-112 | Mobile web | P1 | Có | tests/e2e/mobile-web/nhan-tuyen-dung-tich-cuc-phan-hoi-js-9014.mobile.spec.js |
+| TC-234 | REQ-019 | AC-113 AC-114 AC-115 | Desktop | P1 | Có | tests/e2e/desktop/job-alert-tim-kiem-js-9156.spec.js |
+| TC-235 | REQ-019 | AC-113 AC-116 | Desktop | P1 | Có | tests/e2e/desktop/job-alert-tim-kiem-js-9156.spec.js |
+| TC-236 | REQ-020 | AC-117 | Desktop | P1 | Có | tests/e2e/desktop/cai-dat-thong-bao-js-8779.spec.js |
+| TC-237 | REQ-020 | AC-118 | Desktop | P1 | Có | tests/e2e/desktop/cai-dat-thong-bao-js-8779.spec.js |
+| TC-238 | REQ-020 | AC-119 | Desktop | P2 | Có | tests/e2e/desktop/cai-dat-thong-bao-js-8779.spec.js |
 
 ## Chất lượng bằng chứng của từng test case
 
