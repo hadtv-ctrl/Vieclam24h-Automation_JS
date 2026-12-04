@@ -19,6 +19,7 @@ export const DASHBOARD_VIEW_MAP = {
   fixtures: 'fixtures-view', 'fixtures-view': 'fixtures-view', fixture: 'fixtures-view',
   compare: 'compare-view', 'compare-view': 'compare-view', diff: 'compare-view',
   qa: 'qa-view', 'qa-view': 'qa-view', audit: 'qa-view',
+  mobile: 'mobile-view', 'mobile-view': 'mobile-view', native: 'mobile-view', apk: 'mobile-view',
   git: 'git-view', 'git-view': 'git-view', sync: 'git-view',
   settings: 'settings-view', 'settings-view': 'settings-view', config: 'settings-view',
 };
@@ -115,7 +116,7 @@ export class TabRouter {
       setTimeout(() => { if (typeof window.switchResourceCategory === 'function') window.switchResourceCategory(sTab, true); }, 150);
     } else if (targetViewId === 'qa-view' && sTab) {
       setTimeout(() => {
-        const btn = document.querySelector(`.qa-tab-btn[data-tab="${sTab}"]`);
+        const btn = document.querySelector(`[data-qa-tab="${sTab}"]`);
         if (btn && !btn.classList.contains('active')) btn.click();
       }, 150);
     }
@@ -151,8 +152,8 @@ export class TabRouter {
       if (resBtn?.dataset.category) try { localStorage.setItem('dashboard_resources_category', resBtn.dataset.category); } catch (_) {}
       const docsTab = e.target.closest('.docs-subtab');
       if (docsTab?.dataset.docsSubtab) try { localStorage.setItem('dashboard_docs_subtab', docsTab.dataset.docsSubtab); } catch (_) {}
-      const qaBtn = e.target.closest('.qa-tab-btn');
-      if (qaBtn?.dataset.tab) try { localStorage.setItem('dashboard_qa_subtab', qaBtn.dataset.tab); } catch (_) {}
+      const qaBtn = e.target.closest('[data-qa-tab]');
+      if (qaBtn?.dataset.qaTab) try { localStorage.setItem('dashboard_qa_subtab', qaBtn.dataset.qaTab); } catch (_) {}
       const runTab = e.target.closest('.runner-mode-tab');
       if (runTab?.dataset.mode) try { localStorage.setItem('dashboard_runner_mode', runTab.dataset.mode); } catch (_) {}
     });

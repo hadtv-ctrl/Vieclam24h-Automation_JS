@@ -1,0 +1,263 @@
+      <header class="hero">
+        <div>
+          <p class="eyebrow"><i class="ph-bold ph-device-mobile"></i> MOBILE APP • TEST NATIVE</p>
+          <h1>Test app Android &amp; iOS</h1>
+          <p class="subtitle">Chạy test native (WebdriverIO + Appium) trên điện thoại thật hoặc emulator, xem log và ảnh bằng chứng ngay tại đây.</p>
+        </div>
+        <div class="hero-stats-group">
+          <div class="hero-stat-card"><strong id="mobile-stat-devices">–</strong><small>Thiết bị sẵn sàng</small></div>
+          <div class="hero-stat-card"><strong id="mobile-stat-specs">–</strong><small>File test</small></div>
+          <div class="hero-stat-card"><strong id="mobile-stat-last">–</strong><small>Lần chạy gần nhất</small></div>
+          <div class="hero-stat-card"><strong id="mobile-stat-toolchain">–</strong><small>Công cụ</small></div>
+        </div>
+      </header>
+
+      <div class="mobile-modebar">
+        <div class="mobile-seg mobile-mode-seg" role="group" aria-label="Chế độ Mobile App">
+          <button type="button" data-mobile-mode="run" aria-pressed="true"><i class="ph-bold ph-play"></i> Chạy test</button>
+          <button type="button" data-mobile-mode="inspect" aria-pressed="false"><i class="ph-bold ph-crosshair"></i> Inspector</button>
+        </div>
+        <p id="mobile-mode-note" class="mobile-hint">Inspector dùng thiết bị và app đang chọn ở chế độ Chạy test.</p>
+      </div>
+
+      <main class="suites-workspace mobile-workspace" id="mobile-workspace">
+        <aside class="panel mobile-panel" aria-labelledby="mobile-devices-title">
+          <div class="script-panel-head">
+            <div class="mobile-head-text">
+              <span class="pm-section-tag">01 · THIẾT BỊ</span>
+              <h2 id="mobile-devices-title">Thiết bị kết nối</h2>
+            </div>
+            <button id="mobile-refresh-btn" type="button" class="btn-icon-subtle" title="Làm mới danh sách thiết bị" aria-label="Làm mới danh sách thiết bị"><i class="ph-bold ph-arrows-clockwise"></i></button>
+          </div>
+          <div class="mobile-panel-body">
+            <div class="mobile-seg" role="group" aria-label="Nền tảng">
+              <button type="button" data-platform="android" aria-pressed="true"><i class="ph-bold ph-android-logo"></i> Android</button>
+              <button type="button" data-platform="ios" aria-pressed="false"><i class="ph-bold ph-apple-logo"></i> iOS</button>
+            </div>
+            <div id="mobile-ios-note" class="mobile-host" hidden>
+              <div class="mobile-host-row">
+                <span class="mobile-label">Mac host (Appium)</span>
+                <a href="#/settings-view/mobile" id="mobile-ios-settings-link" class="mobile-link-btn">Cấu hình</a>
+              </div>
+              <strong id="mobile-ios-host" class="mobile-mono">Chưa cấu hình</strong>
+              <small class="mobile-hint">Test iOS chạy bằng Appium + XCUITest trên máy Mac. Dashboard chỉ gửi lệnh tới địa chỉ này.</small>
+            </div>
+            <div id="mobile-android-pane" class="mobile-stack">
+              <div id="mobile-device-list" class="mobile-stack" aria-live="polite"></div>
+              <div class="mobile-subhead">
+                <span>Kiểm tra môi trường</span>
+                <button id="mobile-doctor-btn" type="button" class="mobile-link-btn">Kiểm tra lại</button>
+              </div>
+              <ul id="mobile-doctor-list" class="mobile-doctor" aria-live="polite"></ul>
+            </div>
+          </div>
+        </aside>
+
+        <section class="panel mobile-panel" aria-labelledby="mobile-config-title">
+          <div class="script-panel-head">
+            <div class="mobile-head-text">
+              <span class="pm-section-tag">02 · CẤU HÌNH LƯỢT CHẠY</span>
+              <h2 id="mobile-config-title">App và test</h2>
+            </div>
+          </div>
+          <div class="mobile-panel-body">
+            <fieldset class="mobile-field">
+              <legend>App cần test</legend>
+              <div class="mobile-stack">
+                <label class="mobile-label" for="mobile-profile-select">Hồ sơ app</label>
+                <select id="mobile-profile-select" class="mobile-input"></select>
+              </div>
+              <div id="mobile-ios-app-group" class="mobile-stack" hidden>
+                <div class="mobile-radio-row" role="radiogroup" aria-label="Nguồn app iOS">
+                  <label><input type="radio" name="mobile-ios-app-mode" value="bundle" checked> Bundle id đã cài</label>
+                  <label><input type="radio" name="mobile-ios-app-mode" value="mac-path"> Đường dẫn trên Mac</label>
+                  <label><input type="radio" name="mobile-ios-app-mode" value="url"> URL tải về</label>
+                </div>
+                <input id="mobile-ios-app-input" class="mobile-input" type="text" maxlength="500" autocomplete="off" spellcheck="false" aria-label="App iOS">
+                <p id="mobile-ios-app-help" class="mobile-hint"></p>
+              </div>
+              <div id="mobile-android-mode-row" class="mobile-radio-row">
+                <label><input type="radio" name="mobile-app-mode" id="mobile-mode-apk" value="apk" checked> File APK</label>
+                <label><input type="radio" name="mobile-app-mode" id="mobile-mode-installed" value="installed"> App đã cài trên máy</label>
+              </div>
+              <div id="mobile-apk-group" class="mobile-stack">
+                <label class="mobile-label" for="mobile-apk-select" id="mobile-apk-label">File trong thư mục apps/</label>
+                <div class="mobile-apk-row">
+                  <select id="mobile-apk-select" class="mobile-input"></select>
+                  <button id="mobile-apk-delete" type="button" class="btn-icon-subtle" title="Xoá build đang chọn" aria-label="Xoá build đang chọn"><i class="ph-bold ph-trash"></i></button>
+                </div>
+                <p id="mobile-apk-meta" class="mobile-hint mobile-mono"></p>
+                <div id="mobile-upload-drop" class="mobile-upload" role="button" tabindex="0" aria-describedby="mobile-upload-help">
+                  <i class="ph-bold ph-upload-simple" aria-hidden="true"></i>
+                  <span><strong>Tải build lên</strong><small id="mobile-upload-help">Kéo thả file .apk vào đây hoặc bấm để chọn · tối đa 300 MB</small></span>
+                  <input id="mobile-upload-input" type="file" accept=".apk" hidden>
+                </div>
+                <div id="mobile-upload-progress" class="mobile-upload-progress" hidden>
+                  <div class="mobile-progress-track"><span id="mobile-upload-bar"></span></div>
+                  <div class="mobile-upload-status"><small id="mobile-upload-text" aria-live="polite"></small><button id="mobile-upload-cancel" type="button" class="mobile-link-btn">Huỷ tải lên</button></div>
+                </div>
+                <div id="mobile-build-confirm" class="mobile-confirm" role="alertdialog" aria-labelledby="mobile-build-confirm-text" hidden>
+                  <p id="mobile-build-confirm-text"></p>
+                  <div class="mobile-actions">
+                    <button id="mobile-build-confirm-yes" type="button" class="primary-button"></button>
+                    <button id="mobile-build-confirm-no" type="button" class="explorer-button">Huỷ</button>
+                  </div>
+                </div>
+              </div>
+              <div id="mobile-installed-group" class="mobile-grid2" hidden>
+                <div class="mobile-stack">
+                  <label class="mobile-label" for="mobile-package-input">Package</label>
+                  <input id="mobile-package-input" class="mobile-input" type="text" placeholder="com.example.app" maxlength="120" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="mobile-stack">
+                  <label class="mobile-label" for="mobile-activity-input">Activity (tùy chọn)</label>
+                  <input id="mobile-activity-input" class="mobile-input" type="text" placeholder=".MainActivity" maxlength="160" autocomplete="off" spellcheck="false">
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="mobile-field">
+              <div class="mobile-subhead">
+                <span id="mobile-spec-heading">File test</span>
+                <label class="mobile-check"><input type="checkbox" id="mobile-spec-all"> Chọn tất cả</label>
+              </div>
+              <div id="mobile-spec-list" class="mobile-spec-list"></div>
+            </div>
+
+            <div class="mobile-field">
+              <span class="mobile-label">Lọc theo tag (tùy chọn)</span>
+              <div id="mobile-tag-list" class="mobile-tags" role="group" aria-label="Lọc theo tag"></div>
+            </div>
+
+            <label class="mobile-check" id="mobile-noreset-label">
+              <input type="checkbox" id="mobile-noreset"> Giữ dữ liệu app giữa các lần chạy (noReset)
+            </label>
+          </div>
+        </section>
+
+        <section class="panel mobile-panel" aria-labelledby="mobile-run-title">
+          <div class="script-panel-head">
+            <div class="mobile-head-text">
+              <span class="pm-section-tag">03 · THỰC THI</span>
+              <h2 id="mobile-run-title">Chạy và kết quả</h2>
+            </div>
+            <span id="mobile-run-status" class="mobile-pill is-idle">Chưa chạy</span>
+          </div>
+          <div class="mobile-panel-body">
+            <div class="mobile-command">
+              <code id="mobile-command" tabindex="0">npx wdio run ./wdio.android.conf.js</code>
+              <button id="mobile-copy-btn" type="button" class="btn-icon-subtle" title="Sao chép lệnh" aria-label="Sao chép lệnh"><i class="ph-bold ph-copy"></i></button>
+            </div>
+            <p id="mobile-run-hint" class="mobile-hint"></p>
+            <div class="mobile-actions">
+              <button id="mobile-run-btn" type="button" class="primary-button"><i class="ph-bold ph-play"></i> Chạy test</button>
+              <button id="mobile-stop-btn" type="button" class="explorer-button" disabled><i class="ph-bold ph-stop"></i> Dừng</button>
+            </div>
+            <div id="mobile-results" class="mobile-results" aria-live="polite"></div>
+            <div id="mobile-evidence" class="mobile-evidence"></div>
+            <div class="mobile-subhead">
+              <span>Log trực tiếp</span>
+              <button id="mobile-clear-log" type="button" class="mobile-link-btn">Xóa log</button>
+            </div>
+            <pre id="mobile-log" class="mobile-log" aria-live="off"></pre>
+          </div>
+        </section>
+      </main>
+
+      <main class="suites-workspace mobile-workspace mobile-inspector" id="mobile-inspector" hidden>
+        <aside class="panel mobile-panel" aria-labelledby="insp-screen-title">
+          <div class="script-panel-head">
+            <div class="mobile-head-text">
+              <span class="pm-section-tag">01 · MÀN HÌNH</span>
+              <h2 id="insp-screen-title">Ảnh thiết bị</h2>
+            </div>
+            <span id="insp-status" class="mobile-pill is-idle">Chưa mở</span>
+          </div>
+          <div class="mobile-panel-body">
+            <div class="mobile-host">
+              <span class="mobile-label">Thiết bị · app</span>
+              <strong id="insp-target" class="mobile-mono">–</strong>
+              <small id="insp-expiry" class="mobile-hint"></small>
+            </div>
+            <div class="mobile-actions">
+              <button id="insp-start-btn" type="button" class="primary-button"><i class="ph-bold ph-power"></i> Bắt đầu</button>
+              <button id="insp-stop-btn" type="button" class="explorer-button" disabled><i class="ph-bold ph-stop"></i> Đóng phiên</button>
+            </div>
+            <p id="insp-hint" class="mobile-hint" aria-live="polite"></p>
+            <div id="insp-stage" class="insp-stage" aria-label="Ảnh màn hình, bấm để chọn phần tử">
+              <img id="insp-shot" alt="Ảnh màn hình thiết bị" hidden>
+              <span id="insp-box" class="insp-box" hidden></span>
+              <p id="insp-stage-empty" class="mobile-hint">Bấm Bắt đầu để lấy ảnh và cây phần tử của app.</p>
+            </div>
+            <div class="insp-tools" role="group" aria-label="Điều khiển app">
+              <button id="insp-tap-btn" type="button" class="explorer-button" disabled title="Chạm vào giữa phần tử đang chọn"><i class="ph-bold ph-hand-tap"></i> Chạm</button>
+              <button id="insp-back-btn" type="button" class="explorer-button" disabled title="Nút Back của Android"><i class="ph-bold ph-arrow-u-up-left"></i> Back</button>
+              <button id="insp-refresh-btn" type="button" class="explorer-button" disabled title="Chụp lại ảnh và cây phần tử"><i class="ph-bold ph-arrows-clockwise"></i> Làm mới</button>
+            </div>
+            <div class="mobile-apk-row">
+              <input id="insp-type-input" class="mobile-input" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="Chữ nhập vào ô đang chọn" aria-label="Chữ nhập vào phần tử đang chọn" disabled>
+              <button id="insp-type-btn" type="button" class="explorer-button" disabled>Nhập</button>
+            </div>
+          </div>
+        </aside>
+
+        <section class="panel mobile-panel" aria-labelledby="insp-tree-title">
+          <div class="script-panel-head">
+            <div class="mobile-head-text">
+              <span class="pm-section-tag">02 · CÂY PHẦN TỬ</span>
+              <h2 id="insp-tree-title">Phần tử và thuộc tính</h2>
+            </div>
+            <span id="insp-count" class="mobile-hint"></span>
+          </div>
+          <div class="mobile-panel-body">
+            <input id="insp-filter" class="mobile-input" type="search" placeholder="Lọc theo id, text, mô tả…" aria-label="Lọc cây phần tử" autocomplete="off" spellcheck="false">
+            <div id="insp-tree" class="insp-tree" role="tree" aria-label="Cây phần tử"></div>
+            <div class="mobile-subhead"><span>Thuộc tính phần tử</span></div>
+            <dl id="insp-props" class="insp-props"></dl>
+          </div>
+        </section>
+
+        <section class="panel mobile-panel" aria-labelledby="insp-po-title">
+          <div class="script-panel-head">
+            <div class="mobile-head-text">
+              <span class="pm-section-tag">03 · LOCATOR &amp; SCREEN</span>
+              <h2 id="insp-po-title">Gợi ý locator, sinh Screen</h2>
+            </div>
+          </div>
+          <div class="mobile-panel-body">
+            <div id="insp-suggest" class="insp-suggest" aria-live="polite"></div>
+            <div id="insp-add" class="insp-add" hidden>
+              <input id="insp-el-name" class="mobile-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Tên locator">
+              <select id="insp-el-action" class="mobile-input" aria-label="Hàm sinh cho phần tử">
+                <option value="tap">Hàm chạm</option>
+                <option value="type">Hàm nhập chữ</option>
+                <option value="read">Hàm đọc chữ</option>
+                <option value="visible">Hàm kiểm tra hiển thị</option>
+              </select>
+              <button id="insp-add-btn" type="button" class="explorer-button"><i class="ph-bold ph-plus"></i> Thêm vào Screen</button>
+            </div>
+            <div class="mobile-subhead"><span>Phần tử của Screen</span><button id="insp-clear-picked" type="button" class="mobile-link-btn">Xoá hết</button></div>
+            <ul id="insp-picked" class="insp-picked"></ul>
+            <fieldset class="mobile-field">
+              <legend>Ghi vào</legend>
+              <div class="mobile-radio-row" role="radiogroup" aria-label="Ghi vào Screen">
+                <label><input type="radio" name="insp-target-mode" value="new" checked> Screen mới</label>
+                <label><input type="radio" name="insp-target-mode" value="existing"> Screen có sẵn</label>
+              </div>
+              <input id="insp-screen-name" class="mobile-input" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="Ví dụ: JobList" aria-label="Tên Screen mới">
+              <select id="insp-screen-select" class="mobile-input" aria-label="Screen có sẵn" hidden></select>
+              <p id="insp-screen-hint" class="mobile-hint"></p>
+            </fieldset>
+            <div class="mobile-actions">
+              <button id="insp-preview-btn" type="button" class="explorer-button" disabled><i class="ph-bold ph-eye"></i> Xem trước</button>
+              <button id="insp-draft-btn" type="button" class="explorer-button" disabled><i class="ph-bold ph-floppy-disk"></i> Lưu nháp</button>
+              <button id="insp-create-btn" type="button" class="primary-button" disabled><i class="ph-bold ph-file-plus"></i> Tạo</button>
+            </div>
+            <div class="code-editor-stage editing insp-editor" id="insp-editor-stage" hidden>
+              <pre class="code-preview"><code id="insp-code"></code></pre>
+              <textarea id="insp-editor" class="code-editor" wrap="off" spellcheck="false" aria-label="Mã nguồn Screen"></textarea>
+            </div>
+            <p id="insp-editor-meta" class="mobile-hint mobile-mono"></p>
+          </div>
+        </section>
+      </main>

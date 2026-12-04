@@ -22,6 +22,7 @@ export class TemplateLoader {
       'settings-view': 'settings',
       'git-view': 'git',
       'qa-view': 'qa',
+      'mobile-view': 'mobile',
     };
   }
 
@@ -55,7 +56,7 @@ export class TemplateLoader {
 
     const loadPromise = (async () => {
       try {
-        const res = await fetch(`/templates/${templateName}.html?v=5.6`);
+        const res = await fetch(`/templates/${templateName}.html?v=5.7`);
         if (!res.ok) throw new Error(`HTTP ${res.status} loading template "${templateName}"`);
         const html = await res.text();
         this._cache.set(templateName, html);
@@ -76,7 +77,7 @@ export class TemplateLoader {
     const promises = Object.entries(this._viewMap).map(async ([viewId, templateName]) => {
       try {
         if (!this._cache.has(templateName)) {
-          const res = await fetch(`/templates/${templateName}.html?v=5.6`);
+          const res = await fetch(`/templates/${templateName}.html?v=5.7`);
           if (res.ok) {
             const html = await res.text();
             this._cache.set(templateName, html);

@@ -14,7 +14,6 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá 
 
     const testPhone = generateRandomVNPhone();
     const testFullName = 'Hà Đinh';
-    const testJobTitle = 'nhân viên bán hàng';
 
     await test.step('Given Tiền điều kiện: Khách vãng lai truy cập trực tiếp Personalized Page và mở form đăng ký / xác thực', async () => {
       await personalizePage.navigateToPersonalizedPage();
@@ -35,12 +34,7 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá 
       await personalizePage.enterFullNameAndAcceptConsent(testFullName);
     });
 
-    await test.step('When [Bước 1 Mini-onboarding] Nhập và chọn vị trí công việc mong muốn', async () => {
-      // Điền vị trí công việc mong muốn và chọn gợi ý
-      await personalizePage.completeStep1JobTitle(testJobTitle);
-    });
-
-    await test.step('When [Bước 2 Mini-onboarding] Chọn đủ 5 khu vực làm việc ban đầu (TP.HCM, Hà Nội, Bình Dương, Đồng Nai, Cần Thơ)', async () => {
+    await test.step('When [Bước 1/3 Mini-onboarding - Khu vực] Chọn đủ 5 khu vực làm việc ban đầu (TP.HCM, Hà Nội, Bình Dương, Đồng Nai, Cần Thơ)', async () => {
       // Chờ màn hình chọn khu vực hiển thị
       await expect(personalizePage.chonToiDa5Text).toBeVisible({ timeout: 15000 });
       // Chụp ảnh TRƯỚC KHI chọn option khu vực (màn hình hiển thị đầy đủ, chưa có khu vực nào được chọn)
@@ -84,11 +78,11 @@ test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá 
       await personalizePage.actions.click(personalizePage.tiepTheoBtn);
     });
 
-    await test.step('Then [3] Hệ thống lưu thành công danh sách 5 khu vực và chuyển sang Bước 3 Mức lương trên Personalized Page', async () => {
-      // Chuyển sang Bước 3 (Mức lương mong muốn) thành công
+    await test.step('Then [3] Hệ thống lưu thành công danh sách 5 khu vực và chuyển sang Bước 2/3 Mức lương trên Personalized Page', async () => {
+      // Chuyển sang Bước 2/3 (Mức lương mong muốn) thành công
       await expect(personalizePage.step3Indicator.first()).toBeVisible({ timeout: 15000 });
       expect(page.url()).toContain(personalizePage.personalizedPath);
-      // Chụp ảnh màn hình Bước 3 Mức lương (trước khi input lương)
+      // Chụp ảnh màn hình Bước 2/3 Mức lương (trước khi input lương)
       await personalizePage.capture('06_edge_case_5_locations_saved_successfully');
     });
   });

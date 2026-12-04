@@ -11,6 +11,7 @@ const { createAgentRoutes } = require('../core/ai/agentRoutes');
 
 const { handleSystemRoutes } = require('./routes/systemRoutes');
 const { handleAiRoutes } = require('./routes/aiRoutes');
+const { handleJiraRoutes } = require('./routes/jiraRoutes');
 const { handleRunnerRoutes } = require('./routes/runnerRoutes');
 const { handleRecorderRoutes, stopRecorderSession, getActiveRecorder } = require('./routes/recorderRoutes');
 const { handleGitRoutes } = require('./routes/gitRoutes');
@@ -23,9 +24,13 @@ const { handleQaRoutes } = require('./routes/qaRoutes');
 const { handleQaSpecRoutes } = require('./routes/qaSpecRoutes');
 const { handleQaBatchRoutes } = require('./routes/qaBatchRoutes');
 const { handleMasterProcessRoutes } = require('./routes/masterProcessRoutes');
+const { handleMobileRoutes } = require('./routes/mobileRoutes');
+const { stopMobileRun } = require('./services/mobileRunnerService');
+const { inspector: mobileInspector } = require('./routes/mobileInspectorRoutes');
 const { handleResourceRoutes, serveFile } = require('./routes/resourceRoutes');
 const { sendJson, parseBody, safeChildPath } = require('./routes/routeUtils');
 const { getActiveRun, stopRun } = require('./services/runnerService');
+const { guardRequest } = require('./services/requestGuard');
 
 const ENGINE_DIR = path.resolve(__dirname, '..');
 let detectedRoot = process.env.QA_PROJECT_ROOT ? path.resolve(process.env.QA_PROJECT_ROOT) : process.cwd();
@@ -69,11 +74,13 @@ const AGENT_SAFE_POST_ROUTES = new Set([
   '/api/recorder/convert', '/api/recorder/generate-draft', '/api/ai/generate-state',
   '/api/ai/config', '/api/ai/test-connection', '/api/ai/inline-suggest',
   '/api/ai/format-bdd', '/api/qa/boundary-matrix',
+  '/api/jira/config', '/api/jira/test-connection', '/api/jira/issue',
   '/api/diagnostics/analyze', '/api/builder/compile', '/api/system/apply-update',
 ]);
 
 const server = http.createServer(async (request, response) => {
-  const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
+  const url = guardRequest(request, response, currentPort, sendJson);
+  if (!url) return;
   if (url.pathname.startsWith('/api/agent/')) {
     await agentRoutes(request, response, url);
     return;
@@ -93,22 +100,28 @@ const server = http.createServer(async (request, response) => {
   }
 
   const context = { root: ROOT, engineDir: ENGINE_DIR, appName: APP_NAME, port: currentPort, agentService, shutdown };
-
-  if (await handleSystemRoutes(request, response, url, context)) return;
-  if (await handleAiRoutes(request, response, url, context)) return;
-  if (await handleRunnerRoutes(request, response, url, context)) return;
-  if (await handleRecorderRoutes(request, response, url, context)) return;
-  if (await handleGitRoutes(request, response, url, context)) return;
-  if (await handleDataGenerateRoutes(request, response, url, context)) return;
-  if (await handleDataRoutes(request, response, url, context)) return;
-  if (await handleBddRoutes(request, response, url, context)) return;
-  if (await handlePageRoutes(request, response, url, context)) return;
-  if (await handleFixtureRoutes(request, response, url, context)) return;
-  if (await handleQaSpecRoutes(request, response, url, context)) return;
-  if (await handleQaBatchRoutes(request, response, url, context)) return;
-  if (await handleQaRoutes(request, response, url, context)) return;
-  if (await handleMasterProcessRoutes(request, response, url, context)) return;
-  if (await handleResourceRoutes(request, response, url, context)) return;
+  try {
+    if (await handleSystemRoutes(request, response, url, context)) return;
+    if (await handleAiRoutes(request, response, url, context)) return;
+    if (await handleJiraRoutes(request, response, url, context)) return;
+    if (await handleRunnerRoutes(request, response, url, context)) return;
+    if (await handleRecorderRoutes(request, response, url, context)) return;
+    if (await handleGitRoutes(request, response, url, context)) return;
+    if (await handleDataGenerateRoutes(request, response, url, context)) return;
+    if (await handleDataRoutes(request, response, url, context)) return;
+    if (await handleBddRoutes(request, response, url, context)) return;
+    if (await handlePageRoutes(request, response, url, context)) return;
+    if (await handleFixtureRoutes(request, response, url, context)) return;
+    if (await handleQaSpecRoutes(request, response, url, context)) return;
+    if (await handleQaBatchRoutes(request, response, url, context)) return;
+    if (await handleQaRoutes(request, response, url, context)) return;
+    if (await handleMasterProcessRoutes(request, response, url, context)) return;
+    if (await handleMobileRoutes(request, response, url, context)) return;
+    if (await handleResourceRoutes(request, response, url, context)) return;
+  } catch (err) {
+    if (!response.headersSent) sendJson(response, Number.isInteger(err.status) ? err.status : 500, { error: err.message || 'Lỗi máy chủ nội bộ.' });
+    return;
+  }
 
   if (request.method === 'GET') {
     const requested = url.pathname === '/' ? '/index.html' : url.pathname;
@@ -119,15 +132,10 @@ const server = http.createServer(async (request, response) => {
 
 const maxPortAttempts = 20;
 let portAttempts = 0;
-const {
-  stateFilePath, ensureStateFileIgnored, isStateFileTracked, untrackCommand,
-} = require('./services/serverStateService');
-
+const { stateFilePath, ensureStateFileIgnored, isStateFileTracked, untrackCommand } = require('./services/serverStateService');
 const STATE_PATH = stateFilePath(ROOT);
 
-function tryListen(port) {
-  server.listen(port, '127.0.0.1');
-}
+function tryListen(port) { server.listen(port, '127.0.0.1'); }
 
 server.on('listening', () => {
   const actualPort = server.address().port;
@@ -174,15 +182,17 @@ tryListen(currentPort);
 function shutdown() {
   agentService.shutdown();
   stopRun();
+  stopMobileRun();
   stopRecorderSession();
   if (fs.existsSync(STATE_PATH)) {
     try { fs.rmSync(STATE_PATH, { force: true }); } catch (_) {}
   }
-  if (typeof server.closeAllConnections === 'function') {
-    server.closeAllConnections();
-  }
-  server.close(() => process.exit(0));
-  setTimeout(() => process.exit(0), 1000).unref();
+  // The Inspector deletes its Appium session and stops the Appium it started before the process exits.
+  mobileInspector.shutdown().catch(() => {}).finally(() => {
+    if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
+    server.close(() => process.exit(0));
+  });
+  setTimeout(() => process.exit(0), 3000).unref();
 }
 
 process.on('SIGINT', shutdown);

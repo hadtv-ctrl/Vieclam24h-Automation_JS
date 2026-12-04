@@ -26,7 +26,7 @@ Mọi yêu cầu phát triển phần mềm, thay đổi UI/UX hoặc cải ti�
 | Thực thi Plan | [Execute Plan prompt](.master_process/prompts/12_Execute_Implementation_Plan.prompt.md) |
 | Code / Dev | Prompt B ([05_B_Dev_Implementation](.master_process/prompts/05_B_Dev_Implementation.prompt.md)) & [Modular Guide](.master_process/02_MODULAR_ARCHITECTURE_AND_EXTENSIBILITY_GUIDE.md) |
 | Code Review | Prompt C ([06_C_Code_Review_Gate3](.master_process/prompts/06_C_Code_Review_Gate3.prompt.md)) |
-| QA Verification | Prompt D ([07_D_QA_Verification_Gate4](.master_process/prompts/07_D_QA_Verification_Gate4.prompt.md)) |
+| QA Verification | Prompt D ([07_D_QA_Verification_Gate4](.master_process/prompts/07_D_QA_Verification_Gate4.prompt.md)), skills [qa-logic-gaps](.agents/skills/qa-logic-gaps/SKILL.md), [qa-api-testing](.agents/skills/qa-api-testing/SKILL.md), [qa-system-testing](.agents/skills/qa-system-testing/SKILL.md), [qa-ui-review](.agents/skills/qa-ui-review/SKILL.md) |
 | **Đóng phase / nghiệm thu** | [Acceptance Gates](.master_process/03_ACCEPTANCE_GATES.md): contract AC/TC, ma trận scenarios, receipts JUnit và review độc lập |
 | Curate knowledge | Prompt [11_Knowledge_Curator_Gate0_5](.master_process/prompts/11_Knowledge_Curator_Gate0_5.prompt.md) & [Knowledge Guide](.master_process/01_TOKEN_OPTIMIZATION_AND_KNOWLEDGE_SCALING.md) |
 
@@ -60,17 +60,45 @@ Mọi tri thức tự học, quyết định kỹ thuật, quy tắc bất biế
 
 ## 3. Chỉ Dẫn Chuyên Sâu Từng Module (Subsystem Guidelines)
 
-### A. Playwright Automation
-Khi làm việc với các file Playwright test, Page Objects, fixtures:
+### Định tuyến yêu cầu "test" (áp dụng cho Claude, Codex, Gemini và mọi agent)
+User có 2 kiểu test. Xác định kiểu trước khi làm:
+
+| User nói | Nghĩa | Làm gì |
+|---|---|---|
+| "test / testing cho dashboard", "test dashboard" | Test **Dashboard Web Studio** (`dashboard/`, công cụ nội bộ của repo), **không** phải màn hình dashboard của sản phẩm | Theo mục B: `ai/dashboard/DASHBOARD_AI_PROMPT.md` (mục "Mandatory Senior QA protocol"), `ai/dashboard/AI_LESSONS.md`, skill `dashboard-maintainer`. Chạy những gì repo có: unit test `npm run test:dashboard:unit` (`node --test dashboard` hỏng trên Node >= 22: không nhận thư mục), `npm run test:dashboard:api` khi có `tests/dashboard-api/`, `npm run test:dashboard:regression` khi có `playwright.dashboard.config.js`, `node scripts/verify-dashboard-features.js` (đủ 5 mảnh của mỗi view). Rồi mở dashboard (`npm run dashboard:start`) và **chạy lại từng tính năng của repo qua giao diện** (Run Test, BDD Studio, Page Manager, Test Suites, các view QA/Master Process…): liệt kê view theo `dashboard/public/js/main.js`, mỗi view thao tác happy path + lỗi/rỗng, đối chiếu kết quả với lệnh CLI tương ứng (`npm run …` / `node tools/qa …`), xem console trình duyệt và log server. Báo cáo theo từng tính năng: PASS / FAIL (UI lỗi trong khi CLI chạy được) / BLOCKED, kèm bằng chứng. |
+| "test / testing cho ticket", "test ticket JS-xxxx / KAN-xxx", "test chuyên sâu task …" | Test **sản phẩm** theo một Jira issue / REQ | Skill `qa-test-execution` (lấy theo Live Skill Discovery bên dưới), thêm `qa-system-testing`, `qa-api-testing`, `qa-ui-review`, `qa-tracking-analytics` khi phạm vi cần |
+| Màn hình dashboard nằm trong sản phẩm (VD dashboard của provider) | Test sản phẩm | Xử lý như test ticket |
+| Không rõ là kiểu nào | | Hỏi lại đúng một câu trước khi làm |
+
+### A. Playwright Automation & QA Testing Skills
+Khi làm việc với các file Playwright test, Page Objects, fixtures, `requirements/`, `test-cases/`:
 - Đọc và tuân thủ tuyệt đối [ai/shared/AI_PROMPTS.md](file:///ai/shared/AI_PROMPTS.md) và [ai/shared/TEST_AUTOMATION_LESSONS.md](file:///ai/shared/TEST_AUTOMATION_LESSONS.md).
-- Không load tài liệu Dashboard trừ khi task có chỉnh sửa `dashboard/`.
-- Chạy kiểm tra quy chuẩn kiến trúc tự động: `npm run check:framework`.
+- **Nguồn skill & Live Skill Discovery (áp dụng cho Claude, Codex, Gemini và mọi agent đọc file này):** skill QA chuẩn nằm ở repo `hadinhkms/Support_doc_n_TestCase`, nhánh `main`, thư mục `.agents/skills/` (clone cục bộ: `D:/_QA_Test_Automation`). Chỉ dùng bản **đã commit và push**; không đọc working tree đang sửa dở. Lấy skill theo thứ tự, dừng ở mức đầu tiên làm được:
+  1. **Clone cục bộ, nhánh `origin/main`** (chạy được lệnh git): `git -C D:/_QA_Test_Automation fetch origin main` (lỗi mạng thì bỏ qua, dùng `origin/main` đang có); liệt kê skill `git -C D:/_QA_Test_Automation ls-tree -d --name-only origin/main .agents/skills/`; đọc `git -C D:/_QA_Test_Automation show "origin/main:./.agents/skills/<skill>/SKILL.md"` (giữ `./` và dấu nháy để chạy được cả PowerShell lẫn Git Bash); file phụ `git -C D:/_QA_Test_Automation ls-tree -r --name-only origin/main .agents/skills/<skill>/` rồi `git -C D:/_QA_Test_Automation show "origin/main:./<đường dẫn>"` từng file cần.
+  2. **GitHub** (không có clone, có mạng): `https://raw.githubusercontent.com/hadinhkms/Support_doc_n_TestCase/main/.agents/skills/<skill>/SKILL.md` (repo public, không cần token); danh sách skill xem tại `https://github.com/hadinhkms/Support_doc_n_TestCase/tree/main/.agents/skills`.
+  3. **Bản cục bộ** `.agents/skills/` của repo này và danh sách bên dưới (CI, offline, hoặc agent không chạy được lệnh/mạng).
+  - Chọn skill theo `name` + `description` trong front-matter của từng `SKILL.md`, kể cả skill mới chưa có trong danh sách bên dưới. Dòng "Live Source" trong `SKILL.md` được hiểu theo đúng thứ tự trên.
+  - Ghi rõ đã dùng mức nào (và commit hash `git -C D:/_QA_Test_Automation rev-parse --short origin/main` nếu mức 1) khi kết quả dùng cho release/sign-off.
+- Sử dụng bộ skills chuyên sâu trong `.agents/skills/` (đồng bộ từ `D:\_QA_Test_Automation`):
+  * Viết/sửa Playwright test script (POM/BDD): [.agents/skills/playwright_test/SKILL.md](file:///.agents/skills/playwright_test/SKILL.md)
+  * Rà soát Logic Gaps, độ phủ `REQ -> AC -> TC -> Spec` & Selective Learning: [.agents/skills/qa-logic-gaps/SKILL.md](file:///.agents/skills/qa-logic-gaps/SKILL.md)
+  * Thiết kế & viết Deep API Testing (OWASP API Top 10, BVA, Race Condition): [.agents/skills/qa-api-testing/SKILL.md](file:///.agents/skills/qa-api-testing/SKILL.md)
+  * Phân tích PRD/SRS, thiết kế Test Matrix đa tầng & E2E Multi-portal: [.agents/skills/qa-system-testing/SKILL.md](file:///.agents/skills/qa-system-testing/SKILL.md)
+  * Audit UI/UX, Responsive, Accessibility & Visual Evidence: [.agents/skills/qa-ui-review/SKILL.md](file:///.agents/skills/qa-ui-review/SKILL.md)
+  * Review tracking analytics Mixpanel (event cần bắn, checklist `TR-xx`, report khai thác được; helper `core/deep-testing/mixpanel-capture.js`): [.agents/skills/qa-tracking-analytics/SKILL.md](file:///.agents/skills/qa-tracking-analytics/SKILL.md)
+  * Contract testing producer/consumer (schema evolution, async delivery, idempotency, eventual consistency): [.agents/skills/qa-contract-testing/SKILL.md](file:///.agents/skills/qa-contract-testing/SKILL.md)
+  * Test chuyên sâu / test lại / regression theo checklist test case (mark PASS/FAIL/BLOCKED kèm bằng chứng, bổ sung TC còn thiếu rồi chạy luôn): [.agents/skills/qa-test-execution/SKILL.md](file:///.agents/skills/qa-test-execution/SKILL.md)
+- Không load tài liệu Dashboard trừ khi task chỉnh sửa hoặc test `dashboard/`.
+- **Kiểm tra bắt buộc trước khi bàn giao / commit:** Chạy `npm run check:framework` và `npm run check:limits:strict` (hoặc `npm run mp:audit:changed`) để đảm bảo 100% file mới/đã sửa không lố trần dòng code và không thêm logic vào vùng vàng `>= 80%` (Spec `< 640/800`, Page Object/Fixture/Module `< 200/250`, Service `< 160/200`, Utils `< 120/150`).
 
 ### B. Dashboard Web Studio
 Khi làm việc với Dashboard (`dashboard/`):
 - Đọc và tuân thủ [ai/dashboard/DASHBOARD_AI_PROMPT.md](file:///ai/dashboard/DASHBOARD_AI_PROMPT.md) và [ai/dashboard/AI_LESSONS.md](file:///ai/dashboard/AI_LESSONS.md).
 - Nếu hỗ trợ skill cục bộ, dùng `.agents/skills/dashboard-maintainer/SKILL.md`.
 - Giữ nguyên kiến trúc Vanilla HTML/CSS/JS, tái sử dụng các primitives, layout tokens, panels và code editor có sẵn.
+- **Bảo mật (Q4): mở Dashboard trên một repo = tin tưởng chạy test của repo đó.** `GET /api/config` chạy `playwright test --list`, và `--list` nạp + thực thi mã cấp cao nhất của MỌI file spec và của `playwright.config.*` (specProjects lấy từ đây; có cache theo mtime, TTL 10 phút, timeout 20 s: `DASHBOARD_SPEC_LIST_TIMEOUT_MS`, `DASHBOARD_SPEC_LIST_TTL_MS`). Vì vậy không mở dashboard trên repo/nhánh chưa tin cậy (vừa clone, PR từ bên ngoài) — mã spec chạy ngay khi trang tải, không cần bấm Run.
+- **Che bí mật trong log trực tiếp (Z-2):** log của run (`/api/state`, SSE, Mobile) được che theo dòng bằng `secretMask` (mẫu: URL userinfo, Bearer/Basic, key=value, token GitHub/Slack, JWT, header cookie/authorization, webhook Discord; giá trị: biến môi trường tên TOKEN|SECRET|KEY|PASSWORD|WEBHOOK ≥ 8 ký tự và registrationBearerToken). Giới hạn: bí mật bị ghi thành nhiều lần cách nhau > 200 ms mà không xuống dòng, hoặc vắt qua mốc 8 KB của một dòng chưa kết thúc, có thể không được che; chuỗi liền không khoảng trắng > 16 KB bị thay bằng `***(N ký tự)`. Văn bản dài hơn 16 KB được cắt tại khoảng trắng thành các đoạn rồi che từng đoạn: một bí mật nằm vắt qua mốc cắt 16 KB có thể bị tách đôi và không được che (N-3). Log Appium ghi ra file `test-results/appium/inspector.log` CHƯA được che (nợ kỹ thuật).
+- API ghi (`POST/PUT/PATCH/DELETE /api/*`) bắt buộc `Content-Type: application/json` (server trả 415) và Host/Origin phải là localhost đúng port (403). Shim `js/core/jsonFetchDefault.js` tự gắn header cho `fetch(url, {method, body: string|undefined})`; KHÔNG xử lý `fetch(new Request(...))` và body `URLSearchParams` — tự đặt header + `JSON.stringify` khi dùng hai kiểu đó.
 
 ---
 

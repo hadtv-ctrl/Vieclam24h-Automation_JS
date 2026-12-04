@@ -2,7 +2,7 @@
 id: REQ-008
 title: Việc làm dành riêng & Gợi ý tiêu chí tìm việc cá nhân hóa (Personalized Page)
 status: Confirmed
-version: 2.0
+version: 2.1
 risk: medium
 owner: BA / Product / QA
 test_cases: test-cases/REQ-008-viec-lam-danh-rieng-goi-y-ca-nhan-hoa.md
@@ -13,7 +13,7 @@ test_cases: test-cases/REQ-008-viec-lam-danh-rieng-goi-y-ca-nhan-hoa.md
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã | REQ-008 |
-| Phiên bản | 2.0 (Đồng bộ toàn diện theo BA SRS & Product Flow) |
+| Phiên bản | 2.1 — 19/11/2026: đổi thứ tự Mini-onboarding theo JS-8838 US-5 (AC-024); 2.0 đồng bộ theo BA SRS & Product Flow |
 | Vai trò | Người tìm việc (Chưa login, Đã login chưa đủ data, Đã login đủ 3 data) |
 | Nền tảng | Mobile web / Desktop |
 | Nguồn tài liệu | BA Product Requirement, Whimsical Flows & Figma Handoff JS Web 2026 |
@@ -148,7 +148,7 @@ Hệ thống phân tách hành vi hiển thị của 3 trang theo 3 trạng thá
 #### US-12: Mini-Onboarding — Logic quy trình chi tiết
 - **Mô tả:** Luồng thu thập dữ liệu bắt buộc, tinh gọn, dùng chung cho trường hợp Personalized page thiếu toàn bộ 3 dữ liệu (US-07).
 - **Tiêu chuẩn chi tiết:**
-  * **Tiêu chí 12.1 (3 câu hỏi cố định):** Mini-onboarding hỏi đúng 3 câu hỏi theo thứ tự cố định không thay đổi: `Job title (Vị trí công việc)` → `Province (Khu vực làm việc)` → `Salary (Mức lương)`.
+  * **Tiêu chí 12.1 (3 câu hỏi cố định):** Mini-onboarding hỏi đúng 3 câu hỏi theo thứ tự cố định: `Province (Khu vực làm việc)` → `Salary (Mức lương)` → `Job title (Vị trí công việc)` *(đổi từ JS-8838 US-5, 19/11/2026; thứ tự V1.0 cũ là Job title → Province → Salary)*.
   * **Tiêu chí 12.2:** Người dùng bắt buộc phải trả lời lần lượt từng câu, không thể bỏ qua (skip) hay đổi thứ tự — phải hoàn thành cả 3 câu mới được vào xem nội dung Personalized page.
   * **Tiêu chí 12.3:** Nếu người dùng đã hoàn thành Onboarding chính (luồng onboarding 5 câu hiện có, REQ-002) trước đó, Job Goal đã có ít nhất 1 dữ liệu nên hệ thống tuyệt đối không kích hoạt Mini-onboarding.
   * **Tiêu chí 12.4 (Đồng bộ Autofill hai chiều):** Ngược lại, nếu người dùng hoàn thành Mini-onboarding trước khi thực hiện Onboarding chính, khi vào Onboarding chính màn hình đầu tiên vẫn hiển thị bình thường; riêng những câu hỏi trong Onboarding chính trùng với dữ liệu đã có từ Mini-onboarding (Khu vực, Vị trí, Mức lương) sẽ tự động điền sẵn (autofill) các giá trị đã trả lời.
@@ -189,14 +189,15 @@ Hệ thống phân tách hành vi hiển thị của 3 trang theo 3 trạng thá
 ### AC-024 — Thiết lập Mini-Onboarding 3 bước, lưu nháp tức thì và đồng bộ hai chiều với Onboarding Home
 *(Ánh xạ trực tiếp: US-07, US-12)*
 - **Given** người dùng đã đăng nhập và chưa có thông tin nào trong 3 tiêu chí cốt lõi (0/3 data: Job title, Province, Salary)
-- **When** người dùng thực hiện lần lượt 3 câu hỏi tuần tự trong Mini-onboarding:
-  1. Chọn vị trí công việc mong muốn từ gợi ý
-  2. Chọn khu vực làm việc mong muốn (tối đa 5 khu vực)
-  3. Chọn/nhập khoảng lương mong muốn rồi bấm hoàn tất
+- **When** người dùng thực hiện lần lượt 3 câu hỏi tuần tự trong Mini-onboarding theo thứ tự mới từ JS-8838 (US-5, release 19/11/2026):
+  1. `1/3 - Khu vực`: chọn khu vực làm việc mong muốn (tối đa 5 khu vực) rồi bấm Tiếp theo
+  2. `2/3 - Mức lương`: nhập khoảng lương mong muốn rồi bấm Tiếp theo
+  3. `3/3 - Vị trí công việc`: nhập/chọn vị trí công việc mong muốn rồi bấm Hoàn tất
+  *(Thứ tự cũ V1.0: Vị trí công việc → Khu vực → Mức lương — đã thay thế, xem REQ-016.)*
 - **Then** hệ thống lưu nháp ngay giá trị vào Job Goal tại từng câu hỏi, không reload trang ở câu 1 và câu 2, và chỉ reload/fetch danh sách việc làm khi bấm hoàn tất câu 3
 - **And** nếu người dùng đã có sẵn ít nhất 1 tiêu chí (≥1/3), hệ thống tự động bypass Mini-onboarding để hiển thị ngay danh sách việc làm gợi ý (US-08)
 - **And** dữ liệu đã nhập tự động autofill vào các câu hỏi tương ứng trong luồng Onboarding 5 bước tại Trang chủ (REQ-002) mà không tạo khác biệt về kết quả lưu.
-- **Trạng thái:** Confirmed.
+- **Trạng thái:** Confirmed — thứ tự mới kiểm trên QC 19/11/2026 (helper assert nhãn `n/3` ở từng bước).
 - **Spec kiểm chứng:** `personalize_job_recommendation-bdd.spec.js`, `personalize-bypass-onboarding-mini.spec.js`, `personalize-autofill-onboarding-home.spec.js`, `personalize-kiem-tra-bien-toi-da.spec.js`, `personalize-chon-chinh-xac-5-khu-vuc.spec.js`, `personalize-khong-chon-khu-vuc-negative.spec.js`, `personalize-bo-chon-va-chon-lai-khu-vuc.spec.js`.
 
 ### AC-025 — Khám phá việc làm cá nhân hóa, phân trang 30 tin và các chế độ sắp xếp linh hoạt

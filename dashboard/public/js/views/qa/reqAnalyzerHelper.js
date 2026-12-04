@@ -4,37 +4,22 @@
  * dashboard/public/js/views/qa/reqAnalyzerHelper.js
  * Quản lý vòng đời và tương tác của Modal Phân Tích Yêu Cầu & Đánh Giá Tác Động QA (Requirement Analyzer).
  * Tuân thủ quy chuẩn OWN-01..05 & Modular Decomposition (PLAN-07).
+ * Modularity ceiling <= 250 lines (Target < 200).
  */
 
-import { apiClient } from '../../core/apiClient.js';
 import { toast } from '../../core/toast.js';
+import { escapeHtml, extractJiraKey, parseJiraMarkup, buildMarkdownReport } from './analyzer/markdownSpecParser.js';
+import { switchTab, renderResults, renderClarityResult, renderSpecResult } from './analyzer/reqAnalyzerRenderer.js';
+import { renderTestCases, renderSystemImpact, renderLogicClarifications, renderQaInquiries } from './analyzer/cardPanelsRenderer.js';
 import {
-  escapeHtml,
-  extractJiraKey,
-  parseJiraMarkup,
-  buildMarkdownReport,
-} from './analyzer/markdownSpecParser.js';
-import {
-  switchTab,
-  renderResults,
-  renderClarityResult,
-  renderSpecResult,
-} from './analyzer/reqAnalyzerRenderer.js';
-import {
-  renderTestCases,
-  renderSystemImpact,
-  renderLogicClarifications,
-  renderQaInquiries,
-} from './analyzer/cardPanelsRenderer.js';
-import {
-  runClarityCheck,
-  runGenerateTestCases,
-  runGenerateSpec,
-  runAnalysis,
-  scaffoldFiles,
-  copyMarkdownReport,
+  runClarityCheck, runGenerateTestCases, runGenerateSpec,
+  runAnalysis, scaffoldFiles, copyMarkdownReport,
 } from './analyzer/analyzerActions.js';
 import { mountSpecPanels } from './specStudio/specStudioPanels.js';
+import {
+  SAMPLE_REQUIREMENT_TEXT, setAnalyzerText,
+  setLoadingState, checkAiStatus, showInputView, fetchJiraTicket,
+} from './analyzer/reqAnalyzerModalState.js';
 
 export class ReqAnalyzerHelper {
   constructor(qaSlice) {
@@ -69,13 +54,16 @@ export class ReqAnalyzerHelper {
       }
       const original = textarea.value;
       const formatted = this.parseJiraMarkup(original);
-      textarea.value = formatted;
+      setAnalyzerText(textarea, formatted);
       if (jiraKeyInput && !jiraKeyInput.value.trim()) {
         const detectedKey = this.extractJiraKey(original) || this.extractJiraKey(formatted);
         if (detectedKey) jiraKeyInput.value = detectedKey;
       }
       toast.success('Đã chuyển đổi Jira markup sang Markdown.');
     });
+
+    const fetchJiraBtn = root.querySelector('#qa-req-btn-fetch-jira');
+    addEvt(fetchJiraBtn, 'click', () => fetchJiraTicket(root, jiraKeyInput, fetchJiraBtn));
 
     this.specPanels = mountSpecPanels(root, {
       switchTab: (tab) => this.switchTab(root, tab),
@@ -92,6 +80,9 @@ export class ReqAnalyzerHelper {
 
     const closeModal = async (event) => {
       if (this.specPanels) {
+        if (this.specPanels.isDirty() && event && typeof event.preventDefault === 'function') {
+          event.preventDefault();
+        }
         const canClose = await this.specPanels.confirmClose();
         if (!canClose) {
           if (event && typeof event.preventDefault === 'function') event.preventDefault();
@@ -107,19 +98,7 @@ export class ReqAnalyzerHelper {
     addEvt(root.querySelector('#qa-req-analyzer-sample-btn'), 'click', () => {
       const textarea = root.querySelector('#qa-req-analyzer-text');
       if (textarea) {
-        textarea.value = [
-          'Tính năng: Bổ sung trường "Trung tâm sát hạch" trên Hồ sơ Giáo viên',
-          '1. Bối cảnh:',
-          '- Hồ sơ giáo viên có thêm trường "Trung tâm sát hạch" đứng cạnh "Trung tâm đang công tác".',
-          '- Cho phép chọn từ danh sách hoặc "Thêm trung tâm mới".',
-          '- Có nút "Dùng lại trung tâm đang công tác".',
-          '',
-          '2. Quy tắc nghiệp vụ:',
-          '- MST KHÔNG bắt buộc khi tạo trung tâm sát hạch mới.',
-          '- Bắt buộc cả khi tạo mới và cập nhật.',
-          '- Nâng giới hạn chọn phường/xã từ 6 lên 10 mục.',
-          '- Nút dùng lại tự động ẩn sau khi bấm.'
-        ].join('\n');
+        setAnalyzerText(textarea, SAMPLE_REQUIREMENT_TEXT);
         textarea.focus();
         toast.info('Đã nạp văn bản requirement mẫu.');
       }
@@ -153,24 +132,7 @@ export class ReqAnalyzerHelper {
   async scaffoldFiles(root) { await scaffoldFiles(this, root); }
   async copyMarkdownReport() { await copyMarkdownReport(this); }
 
-  _setLoadingState(root, isLoading, isError = false) {
-    const inputSection = root.querySelector('#qa-req-analyzer-input-section');
-    const loadingSection = root.querySelector('#qa-req-analyzer-loading');
-    const resultsSection = root.querySelector('#qa-req-analyzer-results-section');
-    if (isLoading) {
-      if (inputSection) inputSection.style.display = 'none';
-      if (loadingSection) loadingSection.style.display = 'block';
-      if (resultsSection) resultsSection.style.display = 'none';
-    } else if (isError) {
-      if (loadingSection) loadingSection.style.display = 'none';
-      if (inputSection) inputSection.style.display = 'flex';
-      if (resultsSection) resultsSection.style.display = 'none';
-    } else {
-      if (loadingSection) loadingSection.style.display = 'none';
-      if (inputSection) inputSection.style.display = 'none';
-      if (resultsSection) resultsSection.style.display = 'flex';
-    }
-  }
+  _setLoadingState(root, isLoading, isError = false) { setLoadingState(root, isLoading, isError); }
 
   async openModal(root) {
     const modal = root.querySelector('#qa-req-analyzer-modal');
@@ -180,41 +142,9 @@ export class ReqAnalyzerHelper {
     try { modal.showModal(); } catch (_) { modal.setAttribute('open', ''); }
   }
 
-  async checkAiStatus(root) {
-    const badge = root.querySelector('#qa-req-analyzer-ai-badge');
-    if (!badge) return;
-    badge.textContent = 'Đang kiểm tra AI...';
-    try {
-      const config = await apiClient.get('/api/ai/config');
-      if (config && config.hasKey) {
-        badge.textContent = `🟢 Sẵn sàng (${config.provider} - ${config.model})`;
-        badge.style.color = 'var(--success)';
-      } else {
-        badge.textContent = '⚪ Chưa cấu hình Key';
-        badge.style.color = 'var(--danger)';
-      }
-    } catch (_) {
-      badge.textContent = '⚪ Không khả dụng';
-    }
-  }
-
-  showInputView(root) {
-    const inputSection = root.querySelector('#qa-req-analyzer-input-section');
-    const loadingSection = root.querySelector('#qa-req-analyzer-loading');
-    const resultsSection = root.querySelector('#qa-req-analyzer-results-section');
-    const copyBtn = root.querySelector('#qa-req-analyzer-btn-copy');
-    const scaffoldBtn = root.querySelector('#qa-req-analyzer-btn-scaffold');
-
-    if (inputSection) inputSection.style.display = 'flex';
-    if (loadingSection) loadingSection.style.display = 'none';
-    if (resultsSection) resultsSection.style.display = 'none';
-    if (copyBtn) copyBtn.style.display = 'none';
-    if (scaffoldBtn) scaffoldBtn.style.display = 'none';
-  }
-
-  renderResults(root, data) {
-    renderResults(this, root, data);
-  }
+  async checkAiStatus(root) { await checkAiStatus(root); }
+  showInputView(root) { showInputView(root); }
+  renderResults(root, data) { renderResults(this, root, data); }
 
   renderTestCases(root, testCases) {
     this.currentTestCases = testCases;

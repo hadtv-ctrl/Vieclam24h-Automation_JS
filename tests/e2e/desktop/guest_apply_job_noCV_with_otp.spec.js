@@ -6,8 +6,8 @@ const { OnboardingPopup } = require('../../../pages/desktop/OnboardingPopup');
 const { JobApplyNoCVPage } = require('../../../pages/desktop/JobApplyNoCVPage');
 const { PopupConsent } = require('../../../pages/desktop/PopupConsent');
 
-test.describe('Feature: Guest ứng tuyển việc không cần CV bằng OTP @guest @no-auth @applyjob @desktop @e2e @REQ-004', () => {
-  test('TC-015 - AC-013 Khách vãng lai ứng tuyển việc không cần CV và tạo tài khoản bằng OTP', async ({
+test.describe('Feature: Guest ứng tuyển việc không cần CV bằng OTP @guest @no-auth @applyjob @desktop @e2e @REQ-004 @regression', () => {
+  test('TC-015 - AC-013 AC-099 Khách vãng lai ứng tuyển việc không cần CV và tạo tài khoản bằng OTP', async ({
     page,
     pages,
   }, testInfo) => {
@@ -24,6 +24,7 @@ test.describe('Feature: Guest ứng tuyển việc không cần CV bằng OTP @g
 
     let jobApplyNoCVPage;
     let popupConsent;
+    let appliedJobUrl;
     const guestApplyData = {
       ...applyData.noCVApply.guestJob,
       phone: generateRandomVNPhone(),
@@ -52,6 +53,7 @@ test.describe('Feature: Guest ứng tuyển việc không cần CV bằng OTP @g
       await jobSearchPage.capture('nocv_jobs_list_visible', true);
 
       const jobPage = await jobSearchPage.clickFirstJob();
+      appliedJobUrl = jobPage.url();
       jobApplyNoCVPage = new JobApplyNoCVPage(jobPage);
       popupConsent = new PopupConsent(jobPage);
       await jobApplyNoCVPage.capture('job_detail_opened', true);
@@ -82,6 +84,8 @@ test.describe('Feature: Guest ứng tuyển việc không cần CV bằng OTP @g
       await jobApplyNoCVPage.openAppliedJobs();
       await jobApplyNoCVPage.expectAppliedJobsVisible();
       await expect(jobApplyNoCVPage.appliedJobsList).toBeVisible({ timeout: 30000 });
+      // AC-099 (JS-9044): đơn không CV hiện "Không có CV" dạng text, không còn link file PDF rỗng
+      await jobApplyNoCVPage.expectAppliedJobWithoutCv(appliedJobUrl);
       await jobApplyNoCVPage.capture('applied_jobs_list_visible', true);
     });
   });

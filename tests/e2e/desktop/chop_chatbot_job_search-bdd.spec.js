@@ -3,7 +3,7 @@ const chatbotData = require('../../../data/chopChatbotData.json');
 const { ChopChatbotPage } = require('../../../pages/desktop/ChopChatbotPage');
 const { OnboardingPopup } = require('../../../pages/desktop/OnboardingPopup');
 
-test.describe('Feature: Người dùng tìm việc qua Chop AI chatbot @auth @chatbot @desktop @e2e @REQ-007', () => {
+test.describe('Feature: Người dùng tìm việc qua Chop AI chatbot @auth @chatbot @desktop @e2e @REQ-007 @regression', () => {
   test.setTimeout(240000);
 
   test('TC-025 - AC-022 Người dùng tìm kiếm, lọc và xem việc làm qua Chop AI chatbot thành công', async ({
@@ -170,6 +170,65 @@ test.describe('Feature: Người dùng tìm việc qua Chop AI chatbot @auth @ch
       await homePage.expectHomepageVisible();
       await expect(homePage.logo).toBeVisible({ timeout: 15000 });
       await homePage.capture('returned_to_homepage');
+    });
+  });
+
+  // ── Regression JS-9033 / JS-9023: filter Occupation trong drawer kết quả ─────────
+  const occupationCase = chatbotData.occupationRegression;
+
+  async function givenDrawerFromUppercaseOccupation(page, user) {
+    const chopChatbot = new ChopChatbotPage(page, 'chop_chatbot_occupation_filter');
+    await test.step(`Given Người dùng đã đăng nhập mở Chớp và tìm việc với job title viết HOA "${occupationCase.typedTitle}"`, async () => {
+      await chopChatbot.setupRealChatbotPrecondition(user);
+      await chopChatbot.sendChatbotQuery(occupationCase.chatQuery);
+      await chopChatbot.openJobDrawer();
+      await chopChatbot.capture('drawer_opened_uppercase_occupation');
+    });
+    return chopChatbot;
+  }
+
+  test('TC-210 - AC-097 Job title viết HOA trùng title gợi ý thì filter Occupation chỉ có 1 title, không hiện "+1" (JS-9033)', async ({
+    page,
+    workerUserData,
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: 'Precondition',
+      description: `Tài khoản ứng viên tạo từ API (${workerUserData.user?.phone || 'Test User'}), đăng nhập trong Chớp`,
+    });
+    const chopChatbot = await givenDrawerFromUppercaseOccupation(page, workerUserData.user);
+
+    await test.step('Then Chip Occupation chỉ hiển thị title chuẩn của list gợi ý, không có "+1"', async () => {
+      await chopChatbot.expectOccupationChipShowsSingleTitle(occupationCase.suggestedTitle);
+    });
+
+    await test.step('When Người dùng mở filter Occupation', async () => {
+      await chopChatbot.openIndustryFilter();
+    });
+
+    await test.step('Then Danh sách chỉ có đúng 1 title được chọn, không có bản viết HOA do người dùng nhập', async () => {
+      await chopChatbot.expectSingleSelectedOccupation(occupationCase.suggestedTitle, occupationCase.typedTitle);
+      await chopChatbot.capture('occupation_single_selected');
+    });
+  });
+
+  test('TC-211 - AC-098 Xoá job title trong filter Occupation thì nút Áp dụng bị disabled, chỉ còn Xoá bộ lọc (JS-9023)', async ({
+    page,
+    workerUserData,
+  }, testInfo) => {
+    testInfo.annotations.push({
+      type: 'Precondition',
+      description: `Tài khoản ứng viên tạo từ API (${workerUserData.user?.phone || 'Test User'}), đăng nhập trong Chớp`,
+    });
+    const chopChatbot = await givenDrawerFromUppercaseOccupation(page, workerUserData.user);
+
+    await test.step('When Người dùng mở filter Occupation và xoá job title đang chọn', async () => {
+      await chopChatbot.openIndustryFilter();
+      await chopChatbot.clearOccupationJobTitle();
+      await chopChatbot.capture('occupation_job_title_cleared');
+    });
+
+    await test.step('Then Nút "Áp dụng" bị disabled, nút "Xoá bộ lọc" vẫn bấm được', async () => {
+      await chopChatbot.expectOccupationApplyDisabledAndClearEnabled();
     });
   });
 });

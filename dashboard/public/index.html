@@ -52,6 +52,10 @@
                 <i class="ph-bold ph-stack"></i>
                 <div class="nav-item-text"><strong>Kịch bản Test Suite</strong><small>Quản lý & thiết lập các bộ test nhóm</small></div>
               </button>
+              <button class="nav-dropdown-item view-tab" type="button" role="menuitem" data-view="mobile-view">
+                <i class="ph-bold ph-device-mobile"></i>
+                <div class="nav-item-text"><strong>Mobile App (Android / iOS)</strong><small>Test app native trên điện thoại hoặc emulator</small></div>
+              </button>
               <button class="nav-dropdown-item view-tab" type="button" role="menuitem" data-view="recorder-view">
                 <i class="ph-bold ph-video-camera"></i>
                 <div class="nav-item-text"><strong>Ghi kịch bản UI</strong><small>Thu thao tác trình duyệt tự động</small></div>
@@ -85,17 +89,17 @@
         <button type="button" class="agent-quota-pill is-healthy" id="agent-quota-pill" title="Ngân sách Token AI 5 giờ" aria-label="Ngân sách Token AI 5 giờ" data-view="agent-view">
           <i class="ph-bold ph-gauge" id="agent-quota-pill-icon"></i> <strong id="agent-quota-pill-percent">100%</strong> <span class="quota-pill-label">Token</span>
         </button>
-        <button id="system-update-btn" class="header-action-btn" type="button" data-tooltip="Kiểm tra cập nhật hệ thống" data-tooltip-pos="bottom" style="position: relative;">
+        <button id="system-update-btn" class="header-action-btn" type="button" title="Kiểm tra cập nhật hệ thống" data-tooltip="Kiểm tra cập nhật hệ thống" data-tooltip-pos="bottom" style="position: relative;">
           <i class="ph-bold ph-cloud-arrow-down" id="topbar-update-icon"></i>
           <span class="btn-label" id="topbar-version-label">v1.0.0</span>
           <span id="topbar-update-dot" style="display: none; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface);"></span>
         </button>
-        <button id="topbar-git-btn" class="header-action-btn view-tab" type="button" role="tab" aria-selected="false" data-view="git-view" data-tooltip="Đồng bộ Git & Mã nguồn" data-tooltip-pos="bottom" style="position: relative;">
+        <button id="topbar-git-btn" class="header-action-btn view-tab" type="button" role="tab" aria-selected="false" data-view="git-view" title="Đồng bộ Git và mã nguồn" data-tooltip="Đồng bộ Git & Mã nguồn" data-tooltip-pos="bottom" style="position: relative;">
           <i class="ph-bold ph-git-branch" id="topbar-git-icon"></i>
           <span class="btn-label" id="topbar-git-branch-label">main</span>
           <span id="topbar-git-sync-dot" style="display: inline-block; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; background: #22c55e; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface);"></span>
         </button>
-        <button class="header-action-btn view-tab" id="settings-tab" type="button" role="tab" aria-selected="false" data-view="settings-view" data-tooltip="Cấu hình hệ thống" data-tooltip-pos="bottom">
+        <button class="header-action-btn view-tab" id="settings-tab" type="button" role="tab" aria-selected="false" data-view="settings-view" aria-label="Cấu hình hệ thống" title="Cấu hình hệ thống" data-tooltip="Cấu hình hệ thống" data-tooltip-pos="bottom">
           <i class="ph-bold ph-gear"></i>
         </button>
         <div class="header-divider" aria-hidden="true"></div>
@@ -303,6 +307,7 @@
 
     <section id="resources-view" class="dashboard-view resources-view" role="tabpanel" hidden></section>
     <section id="compare-view" class="dashboard-view compare-view" role="tabpanel" hidden></section>
+    <section id="mobile-view" class="dashboard-view mobile-view" role="tabpanel" hidden></section>
 
     <!-- ==============================================================================
          DOCS VIEW (TRUNG TÂM TRI THỨC & AI PLAYBOOK CHUẨN 10/10)
@@ -659,10 +664,16 @@
 
     <div id="toast" role="alert"></div>
   </main>
+  <script src="/js/core/sseShare.js"></script>
   <script src="/js/components/ai/aiRequest.js"></script>
   <script src="/js/components/ai/aiStatus.js"></script>
   <script src="/js/components/ai/aiResultCard.js"></script>
+  <script src="/js/core/jsonFetchDefault.js"></script>
   <script src="/app.js?v=6.0"></script>
+  <script src="/js/views/suites/settingsRevisionGuard.js?v=1"></script>
+  <script src="/js/views/suites/suiteSaveGuard.js?v=2"></script>
+  <script src="/js/views/data/deleteButtonsGuard.js?v=1"></script>
+  <script src="/js/views/runner/runnerDashboardFilter.js?v=3"></script>
   <script src="/agent.js?v=1"></script>
   <script type="module" src="/js/main.js?v=6.8"></script>
 </body>

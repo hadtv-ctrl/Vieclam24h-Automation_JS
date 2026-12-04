@@ -9,14 +9,14 @@ test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tr
 
     testInfo.annotations.push({
       type: 'Precondition',
-      description: 'Người dùng truy cập trực tiếp Personalized Page trên Mobile Web, hoàn tất xác thực và đang ở màn hình chọn khu vực (Bước 2 Mini-onboarding)',
+      description: 'Người dùng truy cập trực tiếp Personalized Page trên Mobile Web, hoàn tất xác thực và đang ở màn hình chọn khu vực (Bước 1/3 Mini-onboarding)',
     });
 
     const testPhone = generateRandomVNPhone();
 
-    await test.step('Given Tiền điều kiện: Người dùng ở Bước 2 chọn khu vực trực tiếp trên Personalized Page mobile', async () => {
-      // Xác thực và điều hướng trực tiếp đến Bước 2 trên Personalized Page
-      await personalizePage.reachOnboardingStep2Locations(testPhone, '1111', 'Hà Đinh');
+    await test.step('Given Tiền điều kiện: Người dùng ở Bước 1/3 chọn khu vực trực tiếp trên Personalized Page mobile', async () => {
+      // Xác thực và điều hướng trực tiếp đến Bước 1/3 Khu vực trên Personalized Page
+      await personalizePage.reachMiniOnboardingFirstStep(testPhone, '1111', 'Hà Đinh');
       expect(page.url()).toContain(personalizePage.personalizedPath);
       await expect(personalizePage.chonToiDa5Text).toBeVisible({ timeout: 15000 });
       await personalizePage.capture('01_mobile_step2_screen_ready');

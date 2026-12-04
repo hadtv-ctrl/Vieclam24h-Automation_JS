@@ -1,3 +1,4 @@
+const { expect } = require('@playwright/test');
 const { JobApplyNoCVPage } = require('../desktop/JobApplyNoCVPage');
 
 class MobileJobApplyNoCVPage extends JobApplyNoCVPage {
@@ -52,6 +53,25 @@ class MobileJobApplyNoCVPage extends JobApplyNoCVPage {
         }
       } catch (err) {
         console.log('Mobile intro fill fallback notice:', err.message);
+      }
+    }
+
+    // Một số tin bắt buộc Giới tính ("Vui lòng chọn giới tính"); không có <input type=radio>:
+    // <label><i class="svicon-circle|svicon-circle-dot-s"/><span>Nam</span></label> — icon dot = đã chọn
+    if (data.gender) {
+      const label = this.page.locator('label').filter({ has: this.page.getByText(data.gender, { exact: true }) })
+        .filter({ visible: true }).first();
+      const selectedIcon = label.locator('i.svicon-circle-dot-s');
+      // Trường render trễ → chờ thật (isVisible không chờ); tin không yêu cầu giới tính thì bỏ qua
+      if (await label.waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false)) {
+        await label.scrollIntoViewIfNeeded().catch(() => null);
+        await expect(async () => {
+          // Dropdown (Học vấn/Năm sinh) còn mở có thể che label → bắn click thẳng vào nhãn (không click toạ độ, tránh chọn nhầm option)
+          if (!(await selectedIcon.isVisible())) {
+            await label.click({ timeout: 3000 }).catch(() => label.locator('span').first().dispatchEvent('click'));
+          }
+          await expect(selectedIcon).toBeVisible({ timeout: 2000 });
+        }).toPass({ timeout: 15000 });
       }
     }
   }

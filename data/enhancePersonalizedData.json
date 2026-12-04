@@ -1,0 +1,23 @@
+{
+  "keywordOnlySearch": {
+    "q": "nhân viên"
+  },
+  "salaryFilterSearch": {
+    "q": "nhân viên",
+    "salary_range": 5
+  },
+  "salaryLabel": "10 - 15 triệu",
+  "provinceAndSalarySearchPath": "/viec-lam-ho-chi-minh-p122.html?q=nh%C3%A2n%20vi%C3%AAn&salary_range=5",
+  "provinceLabel": "TP.HCM",
+  "personalizedPagePath": "/viec-lam-danh-rieng-cho-ban.html",
+  "manageJobPages": {
+    "savedJobs": {
+      "name": "Việc làm đã lưu",
+      "path": "/ntv-trang-quan-tri-viec-lam-da-luu.html"
+    },
+    "appliedJobs": {
+      "name": "Việc làm đã ứng tuyển",
+      "path": "/ntv-trang-quan-tri-viec-lam-da-ung-tuyen.html"
+    }
+  }
+}

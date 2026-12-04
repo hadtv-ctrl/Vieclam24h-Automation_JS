@@ -1,0 +1,15 @@
+{
+  "_comment": "Thông báo việc làm cần tạo trên app (tests/native/android/job-alert-create.native.js). Mỗi dòng 1 tỉnh/thành (tên đúng như trong 'Chọn tỉnh/thành'). Bỏ trống 'position' thì lấy ngẫu nhiên từ positionPool, để nút 'Bật thông báo' luôn hiện (vị trí chưa bật thông báo).",
+  "maxAttempts": 3,
+  "positionPool": [
+    "Kế Toán", "Kế Toán Tổng Hợp", "Nhân Viên Kinh Doanh", "Nhân Viên Bán Hàng", "Lập Trình Viên",
+    "Chăm Sóc Khách Hàng", "Nhân Viên Văn Phòng", "Hành Chính Nhân Sự", "Marketing", "Thiết Kế Đồ Hoạ",
+    "Tài Xế", "Kho Vận", "Lễ Tân", "Phiên Dịch", "Giáo Viên", "Điều Dưỡng", "Thu Ngân", "Bảo Vệ",
+    "Kỹ Sư Xây Dựng", "Nhân Viên IT", "Trợ Lý", "Kiểm Toán", "Pha Chế", "Đầu Bếp", "Telesales"
+  ],
+  "alerts": [
+    { "id": "TC-JA-01", "province": "Hải Phòng" },
+    { "id": "TC-JA-02", "province": "TP.HCM" },
+    { "id": "TC-JA-03", "province": "Hà Nội" }
+  ]
+}

@@ -7,6 +7,8 @@
 const fs = require('fs');
 const path = require('path');
 const { sendJson, parseBody } = require('./routeUtils');
+const { detectMasterRoot } = require('../services/masterProcessUtils');
+const { hubNotFoundError } = require('../services/masterProcessErrors');
 const { getCircuitBreakerStatus, updateFreezeState } = require('../../core/utils/circuitBreaker');
 const {
   validateProjectPath,
@@ -22,6 +24,15 @@ const {
   runMasterAction,
 } = require('../services/masterProcessService');
 
+// Các endpoint chạy master.py, theo ĐÚNG method: không có Hub thì 503 rõ ràng thay vì 500 nội bộ.
+// Method/action sai không nằm ở đây nên vẫn ra lỗi đúng của chúng (404/400), không bị 503 che.
+const HUB_REQUIRED = {
+  '/api/mp/run': ['POST'], '/api/mp/init': ['POST'], '/api/mp/sync': ['POST'], '/api/mp/install-hooks': ['POST'],
+  '/api/mp/audit': ['GET', 'POST'], '/api/mp/doctor': ['POST'], '/api/mp/probes': ['POST'],
+  '/api/mp/evidence/export': ['POST'], '/api/mp/evidence/review': ['POST'],
+};
+const RUN_ACTIONS = new Set(['doctor', 'audit', 'optimize', 'probes', 'export-evidence', 'review-evidence']);
+
 async function handleMasterProcessRoutes(request, response, url, context = {}) {
   const normPath = url.pathname.replace(/^\/api\/master-process\//, '/api/mp/');
   if (!normPath.startsWith('/api/mp/')) return false;
@@ -34,6 +45,10 @@ async function handleMasterProcessRoutes(request, response, url, context = {}) {
     }
     const target = body.targetPath || body.projectRoot || url.searchParams.get('target') || fallbackRoot;
     const projectRoot = validateProjectPath(target, fallbackRoot);
+    if (normPath === '/api/mp/run' && request.method === 'POST' && !RUN_ACTIONS.has(body.action)) {
+      return sendJson(response, 400, { ok: false, error: `Action không hợp lệ: ${body.action}.` });
+    }
+    if (HUB_REQUIRED[normPath]?.includes(request.method) && !detectMasterRoot(projectRoot)) throw hubNotFoundError();
 
     if (normPath === '/api/mp/projects' && request.method === 'GET') {
       const currentRoot = path.resolve(fallbackRoot).replace(/\\/g, '/');

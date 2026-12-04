@@ -4,7 +4,7 @@ const { generateRandomVNPhone, generateRandomEmail } = require('../../../core/ut
 const { LoginPopup } = require('../../../pages/desktop/LoginPopup');
 const { PopupConsent } = require('../../../pages/desktop/PopupConsent');
 
-test.describe('Feature: Đăng ký tài khoản người tìm việc bằng Số điện thoại @guest @no-auth @register @smoke @smoke-desktop @desktop @e2e @REQ-001', () => {
+test.describe('Feature: Đăng ký tài khoản người tìm việc bằng Số điện thoại @guest @no-auth @register   @desktop @e2e @REQ-001 @smoke @smoke-desktop', () => {
   test('TC-003 - AC-002 Đăng ký tài khoản bằng số điện thoại kèm xác minh OTP', async ({ page, pages }, testInfo) => {
     const homePage = pages.homePage;
     const loginPopup = new LoginPopup(page);
@@ -46,7 +46,7 @@ test.describe('Feature: Đăng ký tài khoản người tìm việc bằng Số
       randomPhone = generateRandomVNPhone();
       await loginPopup.fillPhone(randomPhone);
       await loginPopup.capture('after_fill_phone');
-      await loginPopup.clickContinueUntilOtpVisible({ maxAttempts: 3 });
+      await loginPopup.requestSmsOtp({ maxAttempts: 3 }); // Zalo OTP mặc định: OTP cố định 1111 của QC chỉ áp dụng kênh SMS
       // await loginPopup.capture('after_click_continue');
     });
 

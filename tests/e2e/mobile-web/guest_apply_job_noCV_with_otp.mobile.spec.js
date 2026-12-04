@@ -3,7 +3,7 @@ const applyData = require('../../../data/applyJobData.json');
 const usersData = require('../../../data/users.json');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
-test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng OTP trên Mobile Web @guest @no-auth @applyjob @mobile @e2e @REQ-004', () => {
+test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng OTP trên Mobile Web @guest @no-auth @applyjob @mobile @e2e @REQ-004 @regression', () => {
   let newJobPage;
 
   test.afterEach(async () => {
@@ -16,7 +16,7 @@ test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng
     }
   });
 
-  test('TC-016 - AC-013 Khách vãng lai ứng tuyển việc không cần CV và tạo tài khoản bằng OTP trên mobile web', async ({
+  test('TC-016 - AC-013 AC-099 Khách vãng lai ứng tuyển việc không cần CV và tạo tài khoản bằng OTP trên mobile web', async ({
     onboardingPopup,
     homePage,
     jobSearchPage,
@@ -33,12 +33,15 @@ test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng
 
     let jobApplyNoCVPage;
     let popupConsent;
+    let appliedJobUrl;
     const guestApplyData = {
       ...applyData.noCVApply.guestJob,
       phone: generateRandomVNPhone(),
     };
 
     await test.step('Given Tiền điều kiện: Người dùng mobile chưa đăng nhập và truy cập trang chủ', async () => {
+      // Popup guest "Khoan đã…" (img Banner) bật sau ~30s và chặn click link "Việc không cần CV"
+      await homePage.registerGuestPopupAutoHandlers();
       await homePage.navigate();
       await homePage.expectHomepageVisible();
       await homePage.capture('guest_mobile_homepage_opened');
@@ -61,6 +64,7 @@ test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng
       await jobSearchPage.capture('mobile_nocv_jobs_list_visible', true);
 
       newJobPage = await jobSearchPage.clickFirstJob();
+      appliedJobUrl = jobSearchPage.lastOpenedJobHref || newJobPage.url();
       jobApplyNoCVPage = createJobApplyNoCVPage(newJobPage);
       popupConsent = createPopupConsent(newJobPage);
       await jobApplyNoCVPage.capture('mobile_guest_job_detail_opened', true);
@@ -92,6 +96,8 @@ test.describe('Mobile Feature: Guest ứng tuyển việc không cần CV bằng
       await jobApplyNoCVPage.openAppliedJobs();
       await jobApplyNoCVPage.expectAppliedJobsVisible();
       await expect(jobApplyNoCVPage.appliedJobsList).toBeVisible({ timeout: 30000 });
+      // AC-099 (JS-9044): đơn không CV hiện "Không có CV" dạng text, không còn link file PDF rỗng
+      await jobApplyNoCVPage.expectAppliedJobWithoutCv(appliedJobUrl, { jobTitle: jobSearchPage.lastOpenedJobTitle });
       await jobApplyNoCVPage.capture('mobile_guest_applied_jobs_list_visible', true);
     });
   });
