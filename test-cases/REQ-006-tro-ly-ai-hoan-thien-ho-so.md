@@ -7,6 +7,8 @@
 | TC-023 | AC-020 AC-021 | Viết lại giới thiệu và tạo mô tả kinh nghiệm bằng AI trên desktop | P2 | Có | tests/e2e/desktop/profile_ai_writing-bdd.spec.js |
 | TC-024 | AC-020 AC-021 | Viết lại giới thiệu và tạo mô tả kinh nghiệm bằng AI trên mobile web | P2 | Có | tests/e2e/mobile-web/profile_ai_writing-bdd.mobile.spec.js |
 | TC-048 | AC-020 AC-021 | Kiểm thử tương tác trợ lý AI hoàn thiện hồ sơ (chuyển đổi giọng văn, áp dụng/từ chối nội dung, tạo mô tả từ trường trống và xử lý sự cố lỗi) | P2 | Có | tests/e2e/desktop/kiem-thu-tuong-tac-tro-ly-ai-hoan-thien-ho-so.spec.js |
+| TC-224 | AC-105 | Dịch vụ AI lỗi hoặc timeout khi viết lại Giới thiệu bản thân (desktop) | P1 | Chưa | — |
+| TC-225 | AC-020 | Hoàn tác bản AI viết lại về nội dung gốc (desktop) | P2 | Chưa | — |
 
 
 ## Chi tiết
@@ -53,3 +55,33 @@
 | 3 | Mở form Kinh nghiệm làm việc, nhập Chức danh và Công ty nhưng để trống phần mô tả, bấm 'Tạo mô tả bằng AI' | AI tự động sinh mô tả phù hợp, bấm 'Áp dụng' lưu ngay vào hồ sơ |
 | 4 | Mô phỏng tình huống API AI phản hồi mã lỗi 500 / Timeout | Hệ thống đóng trạng thái loading và hiển thị popup thông báo lỗi dịch vụ tới người dùng |
 
+## Test case bổ sung 2026-12-04 — chưa automation
+
+Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
+
+### TC-224 — Dịch vụ AI lỗi hoặc timeout khi viết lại Giới thiệu bản thân
+
+- **AC:** AC-105 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Fault injection
+- **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
+- **Tiền điều kiện:** Đã đăng nhập, mở form Giới thiệu bản thân, đã nhập đoạn gốc
+- **Dữ liệu kiểm thử:** Chặn API AI bằng route trả 500 / không phản hồi (mock trong test)
+> *Ghi chú:* Wording thông báo lỗi cần PO/Design xác nhận.
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Bấm viết lại bằng AI giọng Chuyên nghiệp khi API lỗi 500 | Hiển thị thông báo lỗi thân thiện, không lộ lỗi thô |
+| 2 | Quan sát nội dung ô giới thiệu | Nội dung gốc giữ nguyên, không bị xoá hoặc thay bằng rỗng |
+| 3 | Bỏ chặn API và thử lại | AI viết lại thành công như AC-020 |
+
+### TC-225 — Hoàn tác bản AI viết lại về nội dung gốc
+
+- **AC:** AC-020 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** State transition
+- **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
+- **Tiền điều kiện:** Đã đăng nhập, form Giới thiệu bản thân có đoạn gốc
+- **Dữ liệu kiểm thử:** Đoạn gốc cố định trong `data/`
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | AI viết lại giọng Chuyên nghiệp | Nội dung thay đổi so với đoạn gốc |
+| 2 | Bấm Hoàn tác/Undo (nếu có) | **Needs confirmation:** có chức năng hoàn tác không; nếu có, nội dung trở về đoạn gốc |
+| 3 | Đóng form không lưu rồi mở lại | Nội dung đã lưu trước đó không bị ghi đè |

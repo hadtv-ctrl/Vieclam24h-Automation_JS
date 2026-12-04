@@ -82,6 +82,24 @@ Luồng ứng tuyển không cần CV tách riêng tại REQ-004 vì nó có quy
 - Ghi nhận thêm: tải lên file có nội dung trùng file đã có (chỉ khác tên) thì đơn dùng lại file cũ và hiển thị tên file cũ — Needs confirmation, ngoài phạm vi JS-9044.
 - Nguồn: Jira JS-9044; tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js, tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js, tests/e2e/desktop/kiem-tra-trang-thai-viec-lam-da-ung-tuyen.spec.js
 
+### AC-101 — Không cho ứng tuyển việc làm đã hết hạn hoặc đã đóng
+
+**Given** tôi đã đăng nhập và mở chi tiết một tin tuyển dụng đã hết hạn nộp hoặc đã bị đóng
+**When** tôi tìm cách ứng tuyển
+**Then** hệ thống không cho mở form ứng tuyển và không tạo đơn mới
+
+- Trạng thái: Needs confirmation — cách hiển thị (ẩn nút hay vô hiệu hoá, thông báo gì) cần PO chốt.
+- Test case: TC-217 (bổ sung 2026-12-04, chưa automation).
+
+### AC-102 — Thu hồi đơn ứng tuyển đã nộp
+
+**Given** tôi có một đơn trong Việc làm đã ứng tuyển
+**When** tôi chọn huỷ/thu hồi đơn và xác nhận
+**Then** đơn chuyển sang trạng thái đã huỷ hoặc biến mất khỏi danh sách
+
+- Trạng thái: Needs confirmation — chưa xác định sản phẩm có tính năng này.
+- Test case: TC-218 (bổ sung 2026-12-04, chưa automation).
+
 ## Nghiệp vụ và độ phủ Automation
 
 | Nhánh nghiệp vụ | Tình trạng | Test Case / Ghi chú |
@@ -90,8 +108,8 @@ Luồng ứng tuyển không cần CV tách riêng tại REQ-004 vì nó có quy
 | Tải lên file CV sai định dạng (.exe/.txt) | **Đã phủ** | TC-044 (tests/e2e/desktop/tai-len-cv-sai-dinh-dang.spec.js) |
 | Nộp hồ sơ hàng loạt (Bulk Apply) | **Đã phủ** | TC-045 (tests/e2e/desktop/nop-ho-so-hang-loat-bulk-apply.spec.js) |
 | Kiểm tra trạng thái việc làm đã ứng tuyển | **Đã phủ** | TC-046 (tests/e2e/desktop/kiem-tra-trang-thai-viec-lam-da-ung-tuyen.spec.js) |
-| Ứng tuyển việc làm đã hết hạn / đã đóng | Chưa phủ | Cần bổ sung kịch bản kiểm tra trạng thái việc làm hết hạn |
-| Hủy ứng tuyển | Chưa phủ | Tính năng thu hồi hồ sơ ứng tuyển |
+| Ứng tuyển việc làm đã hết hạn / đã đóng | Có test case, chưa automation | TC-217 (AC-101) — Cần bổ sung kịch bản kiểm tra trạng thái việc làm hết hạn |
+| Hủy ứng tuyển | Có test case, chưa automation | TC-218 (AC-102) — Tính năng thu hồi hồ sơ ứng tuyển |
 
 ## Open questions
 

@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/mobileWebTest');
 const { MobilePersonalizePage } = require('../../../pages/mobile-web/MobilePersonalizePage');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
-test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @bva @mobile @e2e @REQ-008', () => {
+test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @bva @mobile @e2e @REQ-008 @deep', () => {
   test('TC-101 - AC-024 Chọn chính xác 5 khu vực làm việc (Giá trị biên tối đa) trên mobile web', async ({ page }, testInfo) => {
     test.setTimeout(240000);
     const personalizePage = new MobilePersonalizePage(page, 'mobile_personalize_5_locations_bva');
@@ -47,7 +47,7 @@ test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tr
     await test.step('When [3] Bấm Tiếp theo để lưu 5 khu vực đã chọn trên mobile', async () => {
       await expect(personalizePage.tiepTheoBtn).toBeEnabled({ timeout: 10000 });
       await personalizePage.capture('04_mobile_step2_before_submit_5_locations');
-      await personalizePage.tiepTheoBtn.click({ force: true });
+      await personalizePage.clickTiepTheo();
     });
 
     await test.step('Then [2] Hệ thống lưu thành công 5 khu vực và chuyển sang Bước 2/3 (Mức lương)', async () => {

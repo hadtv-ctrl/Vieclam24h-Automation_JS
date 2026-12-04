@@ -132,7 +132,7 @@
     },
     "regression-desktop": {
       "label": "🖥️ Regression Desktop Chrome (@e2e)",
-      "description": "Suite con chạy toàn bộ 9 kịch bản hồi quy chức năng nghiệp vụ trên Desktop Chrome.",
+      "description": "Suite con chạy toàn bộ kịch bản E2E (@e2e = smoke + regression + deep) trên Desktop Chrome.",
       "type": "single",
       "platform": "desktop",
       "project": "Desktop Regression Tests",
@@ -149,7 +149,7 @@
     },
     "regression-mobile": {
       "label": "📱 Regression Mobile Web (@e2e)",
-      "description": "Suite con chạy toàn bộ 9 kịch bản hồi quy chức năng nghiệp vụ trên Mobile Web (Pixel 7).",
+      "description": "Suite con chạy toàn bộ kịch bản E2E (@e2e = smoke + regression + deep) trên Mobile Web (Pixel 7).",
       "type": "single",
       "platform": "mobile",
       "project": "Mobile Chrome Regression Tests",
@@ -324,6 +324,358 @@
       "grep": "@onboarding",
       "workers": 2
     },
+    "feature-prerelease": {
+      "label": "🛡️ Hồi Quy Trước Release (Desktop + Mobile)",
+      "description": "Suite cha: Bộ chặn release: toàn bộ @smoke + @regression (happy path và luồng chính), không gồm kịch bản chuyên sâu @deep.",
+      "type": "composite",
+      "suites": [
+        "prerelease-desktop",
+        "prerelease-mobile"
+      ],
+      "workers": 2
+    },
+    "prerelease-desktop": {
+      "label": "🖥️ Trước Release Desktop (@smoke|@regression)",
+      "description": "Bộ chặn release: toàn bộ @smoke + @regression (happy path và luồng chính), không gồm kịch bản chuyên sâu @deep.",
+      "type": "single",
+      "platform": "desktop",
+      "project": "Desktop Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@smoke|@regression",
+      "workers": 2
+    },
+    "prerelease-mobile": {
+      "label": "📱 Trước Release Mobile Web (@smoke|@regression)",
+      "description": "Bộ chặn release: toàn bộ @smoke + @regression (happy path và luồng chính), không gồm kịch bản chuyên sâu @deep.",
+      "type": "single",
+      "platform": "mobile",
+      "project": "Mobile Chrome Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@smoke|@regression",
+      "workers": 2
+    },
+    "feature-deep": {
+      "label": "🔬 Kiểm Thử Chuyên Sâu (Desktop + Mobile)",
+      "description": "Suite cha: Kịch bản biên / negative / chuyên sâu theo ticket (@deep), chạy khi test sâu một phân hệ hoặc trước release lớn.",
+      "type": "composite",
+      "suites": [
+        "deep-desktop",
+        "deep-mobile"
+      ],
+      "workers": 2
+    },
+    "deep-desktop": {
+      "label": "🖥️ Chuyên Sâu Desktop (@deep)",
+      "description": "Kịch bản biên / negative / chuyên sâu theo ticket (@deep), chạy khi test sâu một phân hệ hoặc trước release lớn.",
+      "type": "single",
+      "platform": "desktop",
+      "project": "Desktop Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@deep",
+      "workers": 2
+    },
+    "deep-mobile": {
+      "label": "📱 Chuyên Sâu Mobile Web (@deep)",
+      "description": "Kịch bản biên / negative / chuyên sâu theo ticket (@deep), chạy khi test sâu một phân hệ hoặc trước release lớn.",
+      "type": "single",
+      "platform": "mobile",
+      "project": "Mobile Chrome Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@deep",
+      "workers": 2
+    },
+    "feature-register": {
+      "label": "📝 Đăng Ký Tài Khoản & OTP (Desktop + Mobile)",
+      "description": "Suite cha: Đăng ký bằng email/SĐT, OTP Zalo/SMS, gửi lại OTP, validation mật khẩu/email (REQ-001, REQ-012).",
+      "type": "composite",
+      "suites": [
+        "register-desktop",
+        "register-mobile"
+      ],
+      "workers": 2
+    },
+    "register-desktop": {
+      "label": "🖥️ Đăng Ký & OTP Desktop (@register)",
+      "description": "Đăng ký bằng email/SĐT, OTP Zalo/SMS, gửi lại OTP, validation mật khẩu/email (REQ-001, REQ-012).",
+      "type": "single",
+      "platform": "desktop",
+      "project": "Desktop Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@register",
+      "workers": 2
+    },
+    "register-mobile": {
+      "label": "📱 Đăng Ký & OTP Mobile Web (@register)",
+      "description": "Đăng ký bằng email/SĐT, OTP Zalo/SMS, gửi lại OTP, validation mật khẩu/email (REQ-001, REQ-012).",
+      "type": "single",
+      "platform": "mobile",
+      "project": "Mobile Chrome Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@register",
+      "workers": 2
+    },
+    "feature-login": {
+      "label": "🔑 Đăng Nhập & Giữ Phiên (Desktop + Mobile)",
+      "description": "Suite cha: Đăng nhập SĐT + OTP, giữ phiên sau reload, đăng xuất.",
+      "type": "composite",
+      "suites": [
+        "login-desktop",
+        "login-mobile"
+      ],
+      "workers": 2
+    },
+    "login-desktop": {
+      "label": "🖥️ Đăng Nhập Desktop (@login)",
+      "description": "Đăng nhập SĐT + OTP, giữ phiên sau reload, đăng xuất.",
+      "type": "single",
+      "platform": "desktop",
+      "project": "Desktop Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@login",
+      "workers": 2
+    },
+    "login-mobile": {
+      "label": "📱 Đăng Nhập Mobile Web (@login)",
+      "description": "Đăng nhập SĐT + OTP, giữ phiên sau reload, đăng xuất.",
+      "type": "single",
+      "platform": "mobile",
+      "project": "Mobile Chrome Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@login",
+      "workers": 2
+    },
+    "feature-search": {
+      "label": "🔎 Tìm Kiếm Việc Làm (Desktop + Mobile)",
+      "description": "Suite cha: Tìm việc, bộ lọc, tỉnh thành, Job Near Me, URL dài HTTP 431, section bật thông báo (REQ-007/009/013/014/015).",
+      "type": "composite",
+      "suites": [
+        "search-desktop",
+        "search-mobile"
+      ],
+      "workers": 2
+    },
+    "search-desktop": {
+      "label": "🖥️ Tìm Kiếm Việc Desktop (@search)",
+      "description": "Tìm việc, bộ lọc, tỉnh thành, Job Near Me, URL dài HTTP 431, section bật thông báo (REQ-007/009/013/014/015).",
+      "type": "single",
+      "platform": "desktop",
+      "project": "Desktop Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@search",
+      "workers": 2
+    },
+    "search-mobile": {
+      "label": "📱 Tìm Kiếm Việc Mobile Web (@search)",
+      "description": "Tìm việc, bộ lọc, tỉnh thành, Job Near Me, URL dài HTTP 431, section bật thông báo (REQ-007/009/013/014/015).",
+      "type": "single",
+      "platform": "mobile",
+      "project": "Mobile Chrome Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@search",
+      "workers": 2
+    },
+    "feature-chatbot": {
+      "label": "🤖 Chớp AI Chatbot (Desktop + Mobile)",
+      "description": "Suite cha: Tìm việc qua Chop AI chatbot, câu mẫu Chớp Web theo cấu hình admin (REQ-007).",
+      "type": "composite",
+      "suites": [
+        "chatbot-desktop",
+        "chatbot-mobile"
+      ],
+      "workers": 2
+    },
+    "chatbot-desktop": {
+      "label": "🖥️ Chớp Chatbot Desktop (@chatbot)",
+      "description": "Tìm việc qua Chop AI chatbot, câu mẫu Chớp Web theo cấu hình admin (REQ-007).",
+      "type": "single",
+      "platform": "desktop",
+      "project": "Desktop Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@chatbot",
+      "workers": 2
+    },
+    "chatbot-mobile": {
+      "label": "📱 Chớp Chatbot Mobile Web (@chatbot)",
+      "description": "Tìm việc qua Chop AI chatbot, câu mẫu Chớp Web theo cấu hình admin (REQ-007).",
+      "type": "single",
+      "platform": "mobile",
+      "project": "Mobile Chrome Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@chatbot",
+      "workers": 2
+    },
+    "feature-personalize": {
+      "label": "🎯 Việc Làm Dành Riêng (Personalized) (Desktop + M",
+      "description": "Suite cha: Personalized page, Mini-Onboarding, nudge Job Goal, deeplink bắt buộc đăng nhập (REQ-008, REQ-016).",
+      "type": "composite",
+      "suites": [
+        "personalize-desktop",
+        "personalize-mobile"
+      ],
+      "workers": 2
+    },
+    "personalize-desktop": {
+      "label": "🖥️ Personalized Desktop (@personalize)",
+      "description": "Personalized page, Mini-Onboarding, nudge Job Goal, deeplink bắt buộc đăng nhập (REQ-008, REQ-016).",
+      "type": "single",
+      "platform": "desktop",
+      "project": "Desktop Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@personalize",
+      "workers": 2
+    },
+    "personalize-mobile": {
+      "label": "📱 Personalized Mobile Web (@personalize)",
+      "description": "Personalized page, Mini-Onboarding, nudge Job Goal, deeplink bắt buộc đăng nhập (REQ-008, REQ-016).",
+      "type": "single",
+      "platform": "mobile",
+      "project": "Mobile Chrome Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@personalize",
+      "workers": 2
+    },
+    "feature-smartnudge": {
+      "label": "💡 Smart Login Nudge (Desktop + Mobile)",
+      "description": "Suite cha: Card việc vừa xem ở trang chủ và section \"Nhận thông báo\" cuối danh sách (REQ-015, JS-8944).",
+      "type": "composite",
+      "suites": [
+        "smartnudge-desktop",
+        "smartnudge-mobile"
+      ],
+      "workers": 2
+    },
+    "smartnudge-desktop": {
+      "label": "🖥️ Smart Nudge Desktop (@smart-login-nudge)",
+      "description": "Card việc vừa xem ở trang chủ và section \"Nhận thông báo\" cuối danh sách (REQ-015, JS-8944).",
+      "type": "single",
+      "platform": "desktop",
+      "project": "Desktop Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "1920x1080",
+        "width": 1920,
+        "height": 1080
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@smart-login-nudge",
+      "workers": 2
+    },
+    "smartnudge-mobile": {
+      "label": "📱 Smart Nudge Mobile Web (@smart-login-nudge)",
+      "description": "Card việc vừa xem ở trang chủ và section \"Nhận thông báo\" cuối danh sách (REQ-015, JS-8944).",
+      "type": "single",
+      "platform": "mobile",
+      "project": "Mobile Chrome Regression Tests",
+      "device": "",
+      "viewport": {
+        "preset": "390x844",
+        "width": 390,
+        "height": 844
+      },
+      "spec": "all",
+      "specs": "all",
+      "grep": "@smart-login-nudge",
+      "workers": 2
+    },
     "smoke": {
       "label": "⚡ Smoke Tests (Alias -> smoke-all)",
       "description": "Alias kịch bản khói toàn hệ thống.",
@@ -405,7 +757,7 @@
       "description": "Các kịch bản kiểm thử dành cho khách vãng lai và đăng ký tài khoản trên Desktop Chrome.",
       "type": "single",
       "platform": "desktop",
-      "project": "all",
+      "project": "Desktop Regression Tests",
       "device": "",
       "viewport": {
         "preset": "1920x1080",
@@ -422,7 +774,7 @@
       "description": "Các kịch bản kiểm thử dành cho khách vãng lai và đăng ký tài khoản trên Mobile Web (Pixel 7).",
       "type": "single",
       "platform": "mobile",
-      "project": "all",
+      "project": "Mobile Chrome Regression Tests",
       "device": "",
       "viewport": {
         "preset": "390x844",

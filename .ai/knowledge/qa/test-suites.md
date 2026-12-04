@@ -53,13 +53,21 @@ test.describe('Mobile Feature: Cập nhật hồ sơ bằng AI @profile @ai @mob
 test.describe('Feature: Đăng ký tài khoản bằng Số điện thoại @register @smoke @smoke-desktop @desktop @e2e', () => { ... });
 ```
 
-### Danh mục Tags tiêu chuẩn:
-- **Cấp độ**: `@smoke`, `@regression`, `@e2e`
-  - `@smoke` (+ `@smoke-desktop` / `@smoke-mobile`): bộ chặn release, chỉ happy path P0. Spec có `@smoke` chạy trong project `* Smoke Tests` và cả `* Regression Tests` (`playwright.config.js` gỡ `grepInvert @smoke`, vì smoke là tập con của regression); chạy đồng thời cả hai project thì spec smoke chạy hai lần.
-  - `@regression`: bộ hồi quy trước release cho các luồng chính (ứng tuyển, đăng ký/OTP, tìm việc, onboarding, hồ sơ, 1 happy path cho mỗi tính năng phụ). Chạy: `node scripts/run-suite.js ci qc`.
-  - Spec chỉ có `@e2e`: kiểm thử chuyên sâu/biên, không thuộc bộ trước release.
-- **Nền tảng**: `@desktop`, `@mobile`, `@smoke-desktop`, `@smoke-mobile`
-- **Nghiệp vụ**: `@applyjob`, `@profile`, `@register`, `@login`, `@home`, `@search`, `@onboarding`, `@ai`, `@api`
+### Danh mục Tags tiêu chuẩn (chuẩn hoá 2026-12-04):
+
+Mỗi test (qua `test.describe` hoặc title của `test()` khi file trộn nhiều loại) mang đủ **4 trục**, để mọi suite trên Dashboard lọc được bằng `grep`:
+
+| Trục | Tag | Quy tắc |
+|---|---|---|
+| Cấp độ (đúng 1) | `@smoke` / `@regression` / `@deep` | `@smoke` = chặn release, P0 happy path; `@regression` = luồng chính + 1 happy path mỗi tính năng phụ; `@deep` = biên/negative/chuyên sâu theo ticket. Ba tag phân hoạch toàn bộ `@e2e`. |
+| Nền tảng | `@desktop` / `@mobile` / `@api` | Theo thư mục spec. |
+| Trạng thái đăng nhập | `@auth` / `@guest @no-auth` | `@auth` = dùng fixture `authenticatedUser` hoặc đăng nhập sẵn trước khi vào luồng; `@guest` = bắt đầu là khách vãng lai (kể cả luồng đăng nhập/đăng ký trong test). |
+| Phân hệ | `@register` `@login` `@home` `@search` `@applyjob` `@profile` `@onboarding` `@personalize` `@chatbot` `@smart-login-nudge` `@admin` `@tracking` `@ai` | `@onboarding` chỉ dành cho khảo sát 5 bước (REQ-002); Mini-onboarding của Personalized page dùng `@mini-onboarding`. |
+| Truy vết | `@REQ-xxx` | Bắt buộc (trừ smoke sức khoẻ hệ thống chưa có REQ). |
+
+File trộn khách/đã đăng nhập hoặc trộn cấp độ (smart-login-nudge, enhance-personalized, chop-web-cau-mau, http-431) gắn trục cấp độ/đăng nhập ở **title của từng `test()`**.
+
+Suite Dashboard theo tag (mỗi suite có bản `-desktop`, `-mobile` và suite cha `feature-*`): `prerelease` (`@smoke|@regression`), `deep` (`@deep`), `register`, `login`, `search`, `chatbot`, `personalize`, `smartnudge`, cùng các suite có sẵn `smoke`, `regression`, `applyjob`, `profile`, `onboarding`, `auth`, `guest`. Lệnh: `npm run suite:<tên>[:desktop|:mobile]`.
 
 ---
 

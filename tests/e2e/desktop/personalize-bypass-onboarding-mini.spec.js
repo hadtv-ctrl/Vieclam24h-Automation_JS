@@ -1,7 +1,7 @@
 const { test, expect } = require('../../../core/fixtures/baseTest');
 const { PersonalizePage } = require('../../../pages/desktop/PersonalizePage');
 
-test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @personalize @auth @desktop @e2e @REQ-008', () => {
+test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @personalize @auth @desktop @e2e @REQ-008 @deep', () => {
   test('TC-098 - AC-024 Bỏ qua Onboarding mini khi tài khoản đã có sẵn tiêu chí tìm việc', async ({ page, authenticatedUser }, testInfo) => {
     const personalizePage = new PersonalizePage(page, 'personalize_bypass_onboarding');
     test.setTimeout(240000);

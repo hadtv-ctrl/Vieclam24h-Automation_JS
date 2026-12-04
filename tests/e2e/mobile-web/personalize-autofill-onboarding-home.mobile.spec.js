@@ -5,7 +5,7 @@ const { MobileHomePage } = require('../../../pages/mobile-web/MobileHomePage');
 const { MobileOnboardingPopup } = require('../../../pages/mobile-web/MobileOnboardingPopup');
 const testData = require('../../../data/personalizeJobData.json');
 
-test.describe('Mobile Feature: Đồng bộ dữ liệu tiêu chí giữa Onboarding mini và Onboarding Home @personalize @onboarding @mobile @e2e @REQ-008', () => {
+test.describe('Mobile Feature: Đồng bộ dữ liệu tiêu chí giữa Onboarding mini và Onboarding Home @personalize @mini-onboarding @mobile @e2e @REQ-008 @guest @no-auth @deep', () => {
   test('TC-099 - AC-024 Kiểm tra autofill đồng bộ dữ liệu từ Onboarding mini sang Onboarding màn hình Home trên mobile web', async ({ page }, testInfo) => {
     test.setTimeout(240000);
 

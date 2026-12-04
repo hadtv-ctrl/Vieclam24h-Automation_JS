@@ -2,7 +2,11 @@ const { test, expect } = require('../../../core/fixtures/baseTest');
 const { OnboardingPopup } = require('../../../pages/desktop/OnboardingPopup');
 const { JobDetailPage } = require('../../../pages/desktop/JobDetailPage');
 
-test.describe('Feature: Tìm kiếm việc làm theo từng tỉnh thành trọng điểm @guest @no-auth  @desktop @e2e @search @cities @REQ-007 @regression', () => {
+test.describe('Feature: Tìm kiếm việc làm theo từng tỉnh thành trọng điểm @guest @no-auth @desktop @e2e @search @cities @REQ-007 @regression', () => {
+  test.beforeEach(async ({}, testInfo) => {
+    testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai truy cập trang chủ Desktop (Chưa đăng nhập)' });
+  });
+
   let jobDetailPageTab = null;
 
   test.afterEach(async () => {

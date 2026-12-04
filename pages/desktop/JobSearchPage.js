@@ -93,6 +93,8 @@ class JobSearchPage extends BasePage {
 
   // --- JobSearchListHelper (pages/desktop/search/JobSearchListHelper.js) ---
   async clickFirstJob() { return this.listHelper.clickFirstJob(); }
+  /** Chờ danh sách kết quả việc làm hiển thị (thay cho hard sleep sau khi điều hướng). */
+  async waitForJobListVisible(timeout = 15000) { await this.firstJobLink.waitFor({ state: 'visible', timeout }); }
   async closeGuestPromptModalIfVisible() { return this.listHelper.closeGuestPromptModalIfVisible(); }
   async openChopChatbot() { return this.listHelper.openChopChatbot(); }
   async selectJobsForBulkApply(numberOfJobs) { return this.listHelper.selectJobsForBulkApply(numberOfJobs); }

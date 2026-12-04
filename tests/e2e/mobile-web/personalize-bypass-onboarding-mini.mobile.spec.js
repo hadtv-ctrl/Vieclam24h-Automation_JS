@@ -1,7 +1,7 @@
 const { test, expect } = require('../../../core/fixtures/mobileWebTest');
 const { MobilePersonalizePage } = require('../../../pages/mobile-web/MobilePersonalizePage');
 
-test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @personalize @auth @mobile @e2e @REQ-008', () => {
+test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @personalize @auth @mobile @e2e @REQ-008 @deep', () => {
   test('TC-098 - AC-024 Bỏ qua Onboarding mini khi tài khoản đã có sẵn tiêu chí tìm việc trên mobile web', async ({ page, authenticatedUser }, testInfo) => {
     const personalizePage = new MobilePersonalizePage(page, 'mobile_personalize_bypass_onboarding');
     test.setTimeout(240000);

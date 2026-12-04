@@ -1,7 +1,7 @@
 const { test, expect } = require('../../../core/fixtures/mobileWebTest');
 const { MobilePersonalizePage } = require('../../../pages/mobile-web/MobilePersonalizePage');
 
-test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @guest @no-auth @personalize @mobile @e2e @REQ-008', () => {
+test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @guest @no-auth @personalize @mobile @e2e @REQ-008 @deep', () => {
   test('TC-096 - AC-023 Số điện thoại đã tồn tại ở luồng việc làm riêng: sau khi nhập OTP không hiển thị popup thêm thông tin Họ tên / Email trên mobile web', async ({ page, workerUserData }, testInfo) => {
     const personalizePage = new MobilePersonalizePage(page, 'mobile_personalize_phone_exists_password');
     test.setTimeout(180000);

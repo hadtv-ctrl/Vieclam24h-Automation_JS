@@ -90,6 +90,24 @@ Hệ thống cung cấp trợ lý ảo thông minh Chop AI Chatbot cho phép ng�
 - Trạng thái: Confirmed (QC 19/11/2026; trước fix, bấm Áp dụng vẫn lọc theo job title cũ).
 - Nguồn: tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js (TC-211)
 
+### AC-106 — Chatbot không tìm thấy việc làm phù hợp
+
+**Given** tôi đang trò chuyện với Chop AI chatbot
+**When** tôi nhập tiêu chí không có việc làm nào khớp
+**Then** chatbot báo không có kết quả phù hợp thay vì hiển thị danh sách rỗng
+
+- Trạng thái: Needs confirmation — nội dung gợi ý tiếp theo.
+- Test case: TC-226 (bổ sung 2026-12-04, chưa automation).
+
+### AC-107 — Ứng tuyển trực tiếp từ Job Drawer của chatbot
+
+**Given** chatbot đã trả về danh sách việc làm và tôi đã đăng nhập
+**When** tôi mở chi tiết một việc trong Job Drawer và ứng tuyển
+**Then** đơn được nộp và xuất hiện trong Việc làm đã ứng tuyển
+
+- Trạng thái: Needs confirmation.
+- Test case: TC-227 (bổ sung 2026-12-04, chưa automation).
+
 ## Nghiệp vụ và độ phủ Automation
 
 | Nhánh nghiệp vụ | Tình trạng | Test Case / Ghi chú |
@@ -99,10 +117,10 @@ Hệ thống cung cấp trợ lý ảo thông minh Chop AI Chatbot cho phép ng�
 | Quản lý vòng đời & tính toàn vẹn phiên hội thoại Chatbot | **Đã phủ** | TC-050 (tests/e2e/desktop/kiem-thu-quan-ly-vong-doi-va-tinh-toan-ven-phien-hoi-thoai-c.spec.js) |
 | Tìm kiếm việc làm theo tỉnh thành | **Đã phủ** | tests/e2e/desktop/job_search_by_cities-bdd.spec.js |
 | Lọc nâng cao chi tiết việc làm (Lương, kinh nghiệm, cấp bậc) | **Đã phủ** | tests/e2e/desktop/job_search_filter_detail-bdd.spec.js |
-| Chatbot không tìm thấy việc làm phù hợp | Chưa phủ | Kiểm tra hiển thị empty state khi từ khóa không có kết quả |
+| Chatbot không tìm thấy việc làm phù hợp | Có test case, chưa automation | TC-226 (AC-106) — Kiểm tra hiển thị empty state khi từ khóa không có kết quả |
 | Câu mẫu Chớp Web theo cấu hình admin (floating panel, Hỏi Chớp, dropdown tìm kiếm) | **Đã phủ** | AC-027, AC-028, AC-029 (TC-107..TC-109) |
 | Filter Occupation: job title khác hoa/thường, xoá job title rồi Áp dụng | **Đã phủ** | AC-097, AC-098 (TC-210, TC-211) — regression JS-9033, JS-9023 |
-| Ứng tuyển trực tiếp từ trong danh sách bot | Chưa phủ | Luồng bấm nút apply ngay trong Job Drawer của bot |
+| Ứng tuyển trực tiếp từ trong danh sách bot | Có test case, chưa automation | TC-227 (AC-107) — Luồng bấm nút apply ngay trong Job Drawer của bot |
 
 ## Open questions
 

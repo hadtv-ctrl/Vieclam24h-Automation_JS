@@ -9,22 +9,24 @@ Sinh lại bằng máy:
 
 ## Tổng quan
 
+Cập nhật 2026-12-04: thêm TC-212…TC-241 (30 test case chưa automation) và AC-101…AC-108 cho các nhánh "Chưa phủ".
+
 | Requirement | Chủ đề | Số AC | Số TC | Số spec |
 |---|---|---|---|---|
-| REQ-001 | Đăng ký tài khoản người tìm việc | 4 | 16 | 15 |
-| REQ-002 | Onboarding tiêu chí tìm việc | 3 | 5 | 5 |
-| REQ-003 | Ứng tuyển bằng CV hoặc hồ sơ trực tuyến | 4 | 9 | 9 |
-| REQ-004 | Ứng tuyển việc không cần CV | 3 | 6 | 6 |
-| REQ-005 | Quản lý hồ sơ cá nhân | 10 | 17 | 12 |
-| REQ-006 | Trợ lý AI hoàn thiện hồ sơ | 2 | 3 | 3 |
-| REQ-007 | Tìm kiếm việc làm qua trợ lý Chop AI chatbot | 6 | 10 | 7 |
-| REQ-008 | Việc làm dành riêng & Gợi ý tiêu chí tìm việc cá nhân hóa | 4 | 11 | 11 |
-| REQ-009 | Job Near Me v1.1 – Tìm việc làm theo bán kính quanh vị trí | 3 | 3 | 2 |
+| REQ-001 | Đăng ký tài khoản người tìm việc | 4 | 17 | 15 |
+| REQ-002 | Onboarding tiêu chí tìm việc | 3 | 9 | 5 |
+| REQ-003 | Ứng tuyển bằng CV hoặc hồ sơ trực tuyến | 7 | 13 | 9 |
+| REQ-004 | Ứng tuyển việc không cần CV | 6 | 6 | 6 |
+| REQ-005 | Quản lý hồ sơ cá nhân | 12 | 20 | 12 |
+| REQ-006 | Trợ lý AI hoàn thiện hồ sơ | 3 | 5 | 3 |
+| REQ-007 | Tìm kiếm việc làm qua trợ lý Chop AI chatbot | 8 | 12 | 7 |
+| REQ-008 | Việc làm dành riêng & Gợi ý tiêu chí tìm việc cá nhân hóa | 4 | 23 | 22 |
+| REQ-009 | Job Near Me v1.1 – Tìm việc làm theo bán kính quanh vị trí | 3 | 6 | 2 |
 | REQ-012 | Xác thực OTP qua Zalo (mặc định) và SMS | 2 | 4 | 2 |
 | REQ-013 | Tracking tìm kiếm theo tỉnh thành (JS-8939) | 3 | 3 | 1 |
 | REQ-014 | Tìm kiếm việc làm với link dài – xử lý lỗi HTTP 431 (JS-8865) | 6 | 8 | 1 |
 | REQ-015 | Smart login nudge Round 1 – card trang chủ & section bật thông báo (JS-8944) | 9 | 13 | 3 |
-| REQ-016 | Enhance Personalized page v1.0 – nudge Job Goal, CTA Xem thêm (JS-8838) | 4 | 7 | 1 |
+| REQ-016 | Enhance Personalized page v1.0 – nudge Job Goal, CTA Xem thêm (JS-8838) | 5 | 7 | 1 |
 
 Ghi chú: REQ-001 có 15 test case trên 14 file spec vì file spec API chứa hai test case.
 AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của REQ-004, vì danh sách việc làm đã
@@ -150,6 +152,36 @@ AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của RE
 | TC-160 | REQ-009 | AC-060 | Desktop | P0 | Có | tests/e2e/desktop/job_near_me_radius_filter-bdd.spec.js |
 | TC-161 | REQ-009 | AC-061 | Desktop | P1 | Có | tests/e2e/desktop/job_near_me_radius_filter-bdd.spec.js |
 | TC-162 | REQ-009 | AC-062 | Mobile web | P1 | Có | tests/e2e/mobile-web/job_near_me_radius_filter-bdd.mobile.spec.js |
+| TC-212 | REQ-001 | AC-002 | Desktop | P1 | Chưa | — |
+| TC-213 | REQ-002 | AC-007 | Desktop | P0 | Chưa | — |
+| TC-214 | REQ-002 | AC-006 | Desktop | P2 | Chưa | — |
+| TC-215 | REQ-002 | AC-006 | Desktop | P2 | Chưa | — |
+| TC-216 | REQ-002 | AC-006 | Desktop | P1 | Chưa | — |
+| TC-217 | REQ-003 | AC-101 | Desktop | P1 | Chưa | — |
+| TC-218 | REQ-003 | AC-102 | Desktop | P2 | Chưa | — |
+| TC-219 | REQ-004 | AC-108 | Desktop | P1 | Chưa | — |
+| TC-220 | REQ-004 | AC-012 | Desktop | P2 | Chưa | — |
+| TC-221 | REQ-005 | AC-103 | Desktop | P1 | Chưa | — |
+| TC-222 | REQ-005 | AC-103 | Desktop | P1 | Chưa | — |
+| TC-223 | REQ-005 | AC-104 | Desktop | P2 | Chưa | — |
+| TC-224 | REQ-006 | AC-105 | Desktop | P1 | Chưa | — |
+| TC-225 | REQ-006 | AC-020 | Desktop | P2 | Chưa | — |
+| TC-226 | REQ-007 | AC-106 | Desktop | P1 | Chưa | — |
+| TC-227 | REQ-007 | AC-107 | Desktop | P1 | Chưa | — |
+| TC-228 | REQ-008 | AC-023 | Desktop | P1 | Chưa | — |
+| TC-229 | REQ-008 | AC-023 | Desktop | P1 | Chưa | — |
+| TC-230 | REQ-008 | AC-023 | Mobile web | P2 | Chưa | — |
+| TC-231 | REQ-008 | AC-023 | Desktop | P2 | Chưa | — |
+| TC-232 | REQ-008 | AC-023 | Desktop | P2 | Chưa | — |
+| TC-233 | REQ-008 | AC-023 | Desktop | P2 | Chưa | — |
+| TC-234 | REQ-008 | AC-024 | Desktop | P1 | Chưa | — |
+| TC-235 | REQ-008 | AC-024 | Desktop | P3 | Chưa | — |
+| TC-236 | REQ-008 | AC-025 | Desktop | P1 | Chưa | — |
+| TC-237 | REQ-008 | AC-025 | Desktop | P1 | Chưa | — |
+| TC-238 | REQ-008 | AC-026 | Desktop | P2 | Chưa | — |
+| TC-239 | REQ-009 | AC-061 | Desktop | P2 | Chưa | — |
+| TC-240 | REQ-009 | AC-061 | Desktop | P2 | Chưa | — |
+| TC-241 | REQ-009 | AC-062 | Mobile web | P1 | Chưa | — |
 
 ## Chất lượng bằng chứng của từng test case
 

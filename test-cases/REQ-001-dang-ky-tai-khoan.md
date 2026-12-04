@@ -20,6 +20,7 @@
 | TC-034 | AC-001 | Kiểm tra báo lỗi khi nhập email sai định dạng | P1 | Có | tests/e2e/desktop/kiem-tra-bao-loi-khi-nhap-email-sai-dinh-dang.spec.js |
 | TC-039 | AC-002 | Bấm gửi lại mã OTP khi đăng ký bằng số điện thoại | P2 | Có | tests/e2e/desktop/gui-lai-ma-otp-dang-ky.spec.js |
 | TC-040 | AC-001 AC-002 | Kiểm thử chuỗi giá trị biên, tính hợp lệ dữ liệu và xác thực đăng ký tài khoản (SĐT sai định dạng/đã tồn tại/mới, Email tùy chọn, OTP môi trường test) | P2 | Có | tests/e2e/desktop/kiem-thu-chuoi-gia-tri-bien-tinh-hop-le-du-lieu-va-xac-thuc.spec.js |
+| TC-212 | AC-002 | Từ chối popup Consent (bấm "Để sau") khi đăng ký bằng SĐT (desktop) | P1 | Chưa | — |
 
 
 ## Chi tiết
@@ -231,3 +232,20 @@ Các test case dưới đây **chưa được viết thành tài liệu chính t
 | 3 | Bấm "Sửa số điện thoại" để quay lại, nhập số điện thoại mới hợp lệ và yêu cầu OTP | Không báo lỗi và chuyển sang màn hình nhập OTP |
 | 4 | Nhập mã OTP '1111' trên môi trường test, điền Họ tên, để trống Email (tùy chọn) và bấm Hoàn tất | Hoàn tất tạo tài khoản thành công, người dùng được cấp phiên đăng nhập |
 
+## Test case bổ sung 2026-12-04 — chưa automation
+
+Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
+
+### TC-212 — Từ chối popup Consent (bấm "Để sau") khi đăng ký bằng SĐT
+
+- **AC:** AC-002 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** State transition / Negative
+- **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
+- **Tiền điều kiện:** Khách vãng lai, SĐT chưa tồn tại, đã qua OTP và bấm Hoàn tất ở form "Tạo tài khoản mới"
+- **Dữ liệu kiểm thử:** SĐT ngẫu nhiên định dạng di động VN, OTP SMS cố định của QC
+> *Ghi chú:* Nhánh "Để sau" của Consent bắt buộc ở AC-002 chưa có expected result chốt — không tự bịa.
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Popup Consent hiển thị, bấm "Để sau" | Popup Consent đóng |
+| 2 | Quan sát trạng thái phiên và trang hiện tại | **Needs confirmation (PO):** tài khoản đã tạo nhưng chưa consent thì có được đăng nhập/giữ phiên không, và Consent có hiện lại ở lần đăng nhập sau không |
+| 3 | Đăng nhập lại bằng SĐT vừa đăng ký | Theo quyết định PO; tối thiểu: không lỗi hệ thống, không mất tài khoản |

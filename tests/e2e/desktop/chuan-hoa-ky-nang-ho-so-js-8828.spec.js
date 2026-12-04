@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/baseTest');
 const skillData = require('../../../data/skillNormalizationData.json');
 const { OnboardingPopup } = require('../../../pages/desktop/OnboardingPopup');
 
-test.describe('Feature: Chuẩn hóa kỹ năng khi thêm vào hồ sơ (Skill Normalization v1.1 – JS-8828) @auth @profile @desktop @e2e @REQ-005', () => {
+test.describe('Feature: Chuẩn hóa kỹ năng khi thêm vào hồ sơ (Skill Normalization v1.1 – JS-8828) @auth @profile @desktop @e2e @REQ-005 @deep', () => {
   // Timeout cấp describe áp dụng cả bước setup fixture authenticatedUser
   test.describe.configure({ timeout: 600000 });
 

@@ -237,9 +237,9 @@ Hệ thống phân tách hành vi hiển thị của 3 trang theo 3 trạng thá
 | Khách vãng lai truy cập deep link Personalized Page bắt buộc đăng nhập (US-06, US-10) | **Đã phủ** | TC-104 (`tests/e2e/desktop/personalize-deeplink-bat-buoc-login.spec.js`, `tests/e2e/mobile-web/personalize-deeplink-bat-buoc-login.mobile.spec.js`) |
 | Kiểm tra SEO Metadata và Open Graph tags trên Personalized Page (US-13) | Không áp dụng E2E | TC-105 (Kiểm thử thủ công / Audit chuyên dụng) |
 | Thiết lập Mini-Onboarding 3 bước trực tiếp từ URL Personalized Page (US-07, US-12) | **Đã phủ** | TC-106 (`tests/e2e/desktop/personalize-onboarding-truc-tiep-tren-trang.spec.js`, `tests/e2e/mobile-web/personalize-onboarding-truc-tiep-tren-trang.mobile.spec.js`) |
-| Toast Home gợi ý khám phá (US-03) & CTA trang Search (US-04) | Đã quy hoạch | Kiểm tra điều kiện cuộn trang khuất header và tự ẩn khi card chạm viewport |
-| Phân trang 30 tin & sắp xếp 3 tiêu chí trên Personalized Page (US-08, US-09) | Đã quy hoạch | Kiểm tra số lượng card mỗi trang và logic sort |
-| Tiêu đề Dynamic Loop text & Chuyển bước không reload trang (US-12) | Đã quy hoạch | Kiểm tra hiệu ứng đổi 3 cụm text trong 5 giây và trạng thái chuyển bước |
+| Toast Home gợi ý khám phá (US-03) & CTA trang Search (US-04) | Có test case, chưa automation | TC-231, TC-232 — Kiểm tra điều kiện cuộn trang khuất header và tự ẩn khi card chạm viewport |
+| Phân trang 30 tin & sắp xếp 3 tiêu chí trên Personalized Page (US-08, US-09) | Có test case, chưa automation | TC-236, TC-237 — Kiểm tra số lượng card mỗi trang và logic sort |
+| Tiêu đề Dynamic Loop text & Chuyển bước không reload trang (US-12) | Có test case, chưa automation | TC-235 — Kiểm tra hiệu ứng đổi 3 cụm text trong 5 giây và trạng thái chuyển bước |
 
 ---
 

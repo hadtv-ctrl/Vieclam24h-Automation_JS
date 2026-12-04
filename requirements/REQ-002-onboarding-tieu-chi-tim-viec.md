@@ -61,8 +61,8 @@ Khối khảo sát này hiển thị đầu trang chủ, người dùng có th�
 | Đóng onboarding giữa chừng rồi kiểm tra trang chủ | **Đã phủ** | TC-035 (tests/e2e/desktop/dong-modal-onboarding-giua-chung.spec.js) |
 | Bỏ qua Onboarding (Skip flow) và duy trì phiên | **Đã phủ** | TC-041 (tests/e2e/desktop/kiem-thu-luong-bo-qua-onboarding-skip-flow-va-duy-tri-trang.spec.js) |
 | Bỏ trống trường tùy chọn | **Đã phủ** | TC-031 (tests/e2e/desktop/xac-nhan-thanh-cong-khi-bo-trong-truong-tuy-chon-truong-tuy-.spec.js) |
-| Chọn nhiều ngành nghề / nhiều khu vực | Chưa phủ | Thử nghiệm chọn đa giá trị ở các bước khảo sát |
-| Quay lại bước trước | Chưa phủ | Khảo sát nút Back/Quay lại trên luồng onboarding |
+| Chọn nhiều ngành nghề / nhiều khu vực | Có test case, chưa automation | TC-215 — Thử nghiệm chọn đa giá trị ở các bước khảo sát |
+| Quay lại bước trước | Có test case, chưa automation | TC-214 — Khảo sát nút Back/Quay lại trên luồng onboarding |
 
 ## Open questions
 
