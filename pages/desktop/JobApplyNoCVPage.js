@@ -2,6 +2,7 @@
 const { BasePage } = require('../BasePage');
 const { ScreenshotHelper } = require('../../core/utils/commonUtils');
 const { expect } = require('@playwright/test');
+const { JobApplyNoCVSubmitHelper } = require('./apply/JobApplyNoCVSubmitHelper');
 
 class JobApplyNoCVPage extends BasePage {
   constructor(page) {
@@ -196,7 +197,9 @@ class JobApplyNoCVPage extends BasePage {
     ).first();
 
     const verificationDialogVisible = await verificationDialogPhone.isVisible({ timeout: 8000 }).catch(() => false);
-    if (verificationDialogVisible && phoneNumber) {
+    // App có thể nhảy thẳng sang bước nhập mã (ô inputmode numeric) → không điền SĐT vào ô OTP.
+    const codeStepShown = await this.isPhoneVerificationCodeInputVisible(verificationLocators, 1000);
+    if (verificationDialogVisible && phoneNumber && !codeStepShown) {
       // Luôn fill phone vào verification dialog (không check inputValue - input này LUÔN rỗng)
       await verificationDialogPhone.fill(phoneNumber).catch(() => null);
       // Click Tiếp tục để chuyển sang bước OTP
@@ -499,17 +502,8 @@ class JobApplyNoCVPage extends BasePage {
   }
 
   async submitProfile() {
-    await this.dismissGuestLoginModalIfVisible();
-    await this.waitForGlobalLoadingHidden(15000);
-    await this.dismissGuestLoginModalIfVisible();
-    await this.actions.waitForVisible(this.btnCommonSave, { timeout: 15000 });
-    // Đảm bảo button hiển thị và enabled
-    await this.btnCommonSave.waitFor({ state: 'visible' });
-    // Dismiss TẤT CẢ các modal/popup đang block pointer events
-    await this.dismissAllBlockingModals();
-    await this.dismissGuestLoginModalIfVisible();
-    // Dùng force:true để click dù có overlay mỏng
-    await this.clickElement(this.btnCommonSave, { force: true });
+    // Bấm "Nộp hồ sơ ngay", xác nhận form phản hồi và bấm lại khi lượt bấm bị nuốt (xem JobApplyNoCVSubmitHelper).
+    await new JobApplyNoCVSubmitHelper(this).submit();
   }
 
   async bulkApply(dataJob2) {
