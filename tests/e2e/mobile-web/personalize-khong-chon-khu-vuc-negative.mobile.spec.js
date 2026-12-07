@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/mobileWebTest');
 const { MobilePersonalizePage } = require('../../../pages/mobile-web/MobilePersonalizePage');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
-test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @bva @negative @mobile @e2e @REQ-008', () => {
+test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @bva @negative @mobile @e2e @REQ-008 @deep', () => {
   test('TC-102 - AC-024 Không chọn khu vực làm việc nào và tiếp tục (Giá trị biên dưới - Negative) trên mobile web', async ({ page }, testInfo) => {
     test.setTimeout(180000);
     const personalizePage = new MobilePersonalizePage(page, 'mobile_personalize_empty_locations_negative');

@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/mobileWebTest');
 const { MobilePersonalizePage } = require('../../../pages/mobile-web/MobilePersonalizePage');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
-test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @bva @personalize @mobile @e2e @REQ-008', () => {
+test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @bva @personalize @mobile @e2e @REQ-008 @deep', () => {
   test('TC-097 - AC-023 Kiểm tra giới hạn khi nhập vượt quá biên tối đa 5 trên mobile web', async ({ page }, testInfo) => {
     const personalizePage = new MobilePersonalizePage(page, 'mobile_personalize_boundary_max_5');
     test.setTimeout(240000);
@@ -42,9 +42,9 @@ test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tr
 
     await test.step('Then [2] Hệ thống kiểm soát biên: các lựa chọn còn lại bị khóa/vô hiệu hóa, không cho chọn quá 5 khu vực', async () => {
       // Xác nhận các lựa chọn chưa được chọn đều có trạng thái disabled
-      if (await personalizePage.sixthLocationBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-        await expect(personalizePage.sixthLocationBtn).toBeDisabled();
-      }
+      // Khu vực thứ 6 phải hiển thị và bị khoá; trước đây nhánh if bỏ qua kiểm tra khi không thấy nút nên test luôn xanh.
+      await expect(personalizePage.sixthLocationBtn).toBeVisible({ timeout: 10000 });
+      await expect(personalizePage.sixthLocationBtn).toBeDisabled();
       expect(page.url()).toContain(personalizePage.personalizedPath);
       await personalizePage.capture('05_mobile_boundary_exceeded_controlled_successfully');
     });

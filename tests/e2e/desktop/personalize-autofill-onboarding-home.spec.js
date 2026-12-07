@@ -4,7 +4,7 @@ const { PersonalizePage } = require('../../../pages/desktop/PersonalizePage');
 const { OnboardingPopup } = require('../../../pages/desktop/OnboardingPopup');
 const testData = require('../../../data/personalizeJobData.json');
 
-test.describe('Feature: Đồng bộ dữ liệu tiêu chí giữa Onboarding mini và Onboarding Home @personalize @onboarding @desktop @e2e @REQ-008', () => {
+test.describe('Feature: Đồng bộ dữ liệu tiêu chí giữa Onboarding mini và Onboarding Home @personalize @mini-onboarding @desktop @e2e @REQ-008 @guest @no-auth @deep', () => {
   test('TC-099 - AC-024 Kiểm tra autofill đồng bộ dữ liệu từ Onboarding mini sang Onboarding màn hình Home', async ({ page, pages }, testInfo) => {
     const homePage = pages.homePage;
     const personalizePage = new PersonalizePage(page, 'personalize_autofill_sync_home');

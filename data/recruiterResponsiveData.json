@@ -1,0 +1,18 @@
+{
+  "_comment": "REQ-018 (JS-9013/9014/9015). Experiment chia nhóm theo cookie định danh thiết bị sv_ckaid_v1 (sticky). Hai giá trị dưới đây đã được A/B engine trên QC gán cố định vào treatment / control (xác minh 04/12/2026). Nếu experiment bị tạo lại, chạy spec sẽ fail ngay ở bước Given với thông báo nhóm sai: lấy giá trị mới bằng cách mở trang tìm kiếm ở phiên ẩn danh và đọc group_name trong HTML.",
+  "experimentCode": "responsivelabel_web_jobcard_20261203",
+  "deviceCookieName": "sv_ckaid_v1",
+  "groups": {
+    "treatment": {
+      "groupName": "responsivelabel_jobcard_treatment",
+      "deviceId": "d535b2f7-04a1-41ae-aadc-d3e2bc19bf68"
+    },
+    "control": {
+      "groupName": "responsivelabel_jobcard_control",
+      "deviceId": "e8317a58-9ce0-4d27-b48f-8284c1b71b7d"
+    }
+  },
+  "searchParams": { "q": "nhân viên" },
+  "cardLabelText": "Tích cực phản hồi hồ sơ",
+  "detailBannerText": "Nhà tuyển dụng đang tích cực phản hồi hồ sơ"
+}

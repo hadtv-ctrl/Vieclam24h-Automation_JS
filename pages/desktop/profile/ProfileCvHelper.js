@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { confirmCvConversionWhenReady } = require('./cvConversionReview');
 
 class ProfileCvHelper {
   constructor(pageInstance) {
@@ -94,12 +95,8 @@ class ProfileCvHelper {
     await fileChooser.setFiles(filePath);
   }
 
-  async confirmCVConversion() {
-    if (typeof this.owner.capture === 'function') await this.owner.capture('before_confirm_cv_conversion', false);
-
-    const btnConfirm = this.owner.page.locator('[data-test-id="common__actions-button"] [data-test-id="common__button"]').first();
-    await this.owner.clickElement(btnConfirm);
-  }
+  /** Không bấm "Tạm đóng màn hình" khi đang chuyển đổi — xem cvConversionReview.js. */
+  async confirmCVConversion() { return confirmCvConversionWhenReady(this.owner); }
 
   /**
    * Hai luồng chuyển đổi CV:

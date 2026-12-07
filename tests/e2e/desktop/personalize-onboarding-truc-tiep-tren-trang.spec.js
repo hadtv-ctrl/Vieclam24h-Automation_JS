@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/baseTest');
 const { PersonalizePage } = require('../../../pages/desktop/PersonalizePage');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
-test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @personalize @onboarding @deeplink @desktop @e2e @REQ-008', () => {
+test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @personalize @mini-onboarding @deeplink @desktop @e2e @REQ-008 @guest @no-auth @deep', () => {
   test('TC-106 - AC-024: Thiết lập Mini-Onboarding 3 bước trực tiếp từ URL Personalized Page', async ({ page }, testInfo) => {
     test.setTimeout(180000);
     const personalizePage = new PersonalizePage(page, 'personalize_direct_onboarding');

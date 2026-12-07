@@ -61,6 +61,23 @@ class ChopChatbotOccupationHelper {
     await expect(panel.selectedOptions).toHaveCount(0);
   }
 
+  /**
+   * Chọn job title khác trong panel Occupation. Panel mở ra đã điền sẵn title lấy từ câu chat và chỉ
+   * liệt kê title khớp ô tìm kiếm, nên phải xoá ô tìm kiếm rồi gõ title mới (sau JS-9033/JS-9023).
+   * @param {string} title Tên hoặc tiền tố tên job title (khớp từ đầu, không phân biệt hoa/thường)
+   */
+  async selectOccupation(title) {
+    const panel = this.occupationPanel();
+    await this.owner.actions.waitForVisible(panel.searchInput, { timeout: 10000 });
+    if (await panel.clearSearchBtn.isVisible().catch(() => false)) await panel.clearSearchBtn.click();
+    await panel.searchInput.click();
+    await panel.searchInput.pressSequentially(title, { delay: 30 });
+    const option = panel.optionList.getByRole('button', { name: new RegExp(`^\\s*${escapeRegExp(title)}`, 'i') }).first();
+    await this.owner.actions.waitForVisible(option, { timeout: 15000 });
+    await option.click();
+    await expect(panel.selectedOptions.filter({ hasText: new RegExp(escapeRegExp(title), 'i') })).toHaveCount(1);
+  }
+
   /** Không còn job title nào: "Áp dụng" bị disabled, chỉ còn "Xoá lọc" dùng được (JS-9023). */
   async expectOccupationApplyDisabledAndClearEnabled() {
     const panel = this.occupationPanel();

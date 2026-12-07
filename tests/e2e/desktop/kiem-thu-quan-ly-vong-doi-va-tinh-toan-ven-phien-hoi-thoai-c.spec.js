@@ -1,7 +1,7 @@
 const { test, expect } = require('../../../core/fixtures/baseTest');
 const { ChopChatbotPage } = require('../../../pages/desktop/ChopChatbotPage');
 
-test.describe('Feature: Quản lý vòng đời và phiên hội thoại Chop AI chatbot @auth @chatbot @desktop @e2e @REQ-007', () => {
+test.describe('Feature: Quản lý vòng đời và phiên hội thoại Chop AI chatbot @auth @chatbot @desktop @e2e @REQ-007 @deep', () => {
   let chopChatbot;
 
   test('TC-050 - AC-022: Kiểm thử quản lý vòng đời và tính toàn vẹn phiên hội thoại Chatbot', async ({

@@ -15,7 +15,7 @@ test.describe('Feature: Enhance Personalized page v1.0 – nudge Job Goal trên 
     jobSearchPage = new JobSearchPage(page, FEATURE);
   });
 
-  test('TC-203 - AC-093 Khách vãng lai tìm kiếm có filter mức lương không thấy nudge Job Goal', async ({}, testInfo) => {
+  test('TC-203 - AC-093 Khách vãng lai tìm kiếm có filter mức lương không thấy nudge Job Goal @guest @no-auth @deep', async ({}, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai (chưa đăng nhập); Desktop 1920' });
     await test.step('Given Khách mở trang kết quả tìm kiếm có filter mức lương 10 - 15 triệu', async () => {
       await jobSearchPage.openSearchResults(data.salaryFilterSearch);
@@ -27,7 +27,7 @@ test.describe('Feature: Enhance Personalized page v1.0 – nudge Job Goal trên 
     });
   });
 
-  test('TC-204 - AC-093 Người dùng đã đăng nhập chỉ tìm theo từ khoá (không dùng filter Địa điểm/Lương/Ngành) không thấy nudge', async ({ authenticatedUser }, testInfo) => {
+  test('TC-204 - AC-093 Người dùng đã đăng nhập chỉ tìm theo từ khoá (không dùng filter Địa điểm/Lương/Ngành) không thấy nudge @auth @deep', async ({ authenticatedUser }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: `Ứng viên mới đăng nhập (${authenticatedUser.phone}), Job Goal trống cả 3 data` });
     await test.step('Given Ứng viên tìm kiếm chỉ bằng từ khoá', async () => {
       await jobSearchPage.openSearchResults(data.keywordOnlySearch);
@@ -39,7 +39,7 @@ test.describe('Feature: Enhance Personalized page v1.0 – nudge Job Goal trên 
     });
   });
 
-  test('TC-205 - AC-094 Người dùng có Job Goal trống Lương, filter mức lương thì nudge hỏi Lương điền sẵn đúng khoảng lương, sau job card thứ 5', async ({ authenticatedUser }, testInfo) => {
+  test('TC-205 - AC-094 Người dùng có Job Goal trống Lương, filter mức lương thì nudge hỏi Lương điền sẵn đúng khoảng lương, sau job card thứ 5 @auth @deep', async ({ authenticatedUser }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: `Ứng viên mới đăng nhập (${authenticatedUser.phone}), Job Goal trống cả 3 data` });
     await test.step('Given Ứng viên tìm kiếm có filter mức lương 10 - 15 triệu', async () => {
       await jobSearchPage.openSearchResults(data.salaryFilterSearch);
@@ -55,7 +55,7 @@ test.describe('Feature: Enhance Personalized page v1.0 – nudge Job Goal trên 
     });
   });
 
-  test('TC-206 - AC-094 Filter cả Địa điểm và Lương khi Job Goal trống thì nudge chỉ hỏi Địa điểm (ưu tiên Địa điểm > Lương)', async ({ authenticatedUser }, testInfo) => {
+  test('TC-206 - AC-094 Filter cả Địa điểm và Lương khi Job Goal trống thì nudge chỉ hỏi Địa điểm (ưu tiên Địa điểm > Lương) @auth @deep', async ({ authenticatedUser }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: `Ứng viên mới đăng nhập (${authenticatedUser.phone}), Job Goal trống cả 3 data` });
     await test.step('Given Ứng viên tìm kiếm có filter tỉnh thành TP.HCM và mức lương 10 - 15 triệu', async () => {
       await jobSearchPage.openSearchResultsPath(data.provinceAndSalarySearchPath);
@@ -67,7 +67,7 @@ test.describe('Feature: Enhance Personalized page v1.0 – nudge Job Goal trên 
     });
   });
 
-  test('TC-207 - AC-095 Lưu nudge Lương thì nudge biến mất, không hỏi lại, và Personalized page vào thẳng job list không cần mini-onboarding', async ({ page, authenticatedUser }, testInfo) => {
+  test('TC-207 - AC-095 Lưu nudge Lương thì nudge biến mất, không hỏi lại, và Personalized page vào thẳng job list không cần mini-onboarding @auth @regression', async ({ page, authenticatedUser }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: `Ứng viên mới đăng nhập (${authenticatedUser.phone}), Job Goal trống cả 3 data (0/3)` });
     await test.step('Given Ứng viên đang thấy nudge hỏi Lương sau khi filter mức lương', async () => {
       await jobSearchPage.openSearchResults(data.salaryFilterSearch);
@@ -104,7 +104,7 @@ test.describe('Feature: Enhance Personalized page v1.0 – nudge Job Goal trên 
     });
   }
 
-  test('TC-208 - AC-096 CTA "Xem thêm" ở Việc làm gợi ý trang Việc làm đã lưu dẫn về Personalized page, user 0/3 data làm mini-onboarding từ Khu vực', async ({ page, authenticatedUser }, testInfo) => {
+  test('TC-208 - AC-096 CTA "Xem thêm" ở Việc làm gợi ý trang Việc làm đã lưu dẫn về Personalized page, user 0/3 data làm mini-onboarding từ Khu vực @auth @deep', async ({ page, authenticatedUser }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: `Ứng viên mới đăng nhập (${authenticatedUser.phone}), Job Goal trống cả 3 data (0/3)` });
     await openSuggestedJobsSeeMoreFrom(page, data.manageJobPages.savedJobs);
 
@@ -117,7 +117,7 @@ test.describe('Feature: Enhance Personalized page v1.0 – nudge Job Goal trên 
     });
   });
 
-  test('TC-209 - AC-096 CTA "Xem thêm" ở Việc làm gợi ý trang Việc làm đã ứng tuyển dẫn về Personalized page, user 0/3 data làm mini-onboarding từ Khu vực', async ({ page, authenticatedUser }, testInfo) => {
+  test('TC-209 - AC-096 CTA "Xem thêm" ở Việc làm gợi ý trang Việc làm đã ứng tuyển dẫn về Personalized page, user 0/3 data làm mini-onboarding từ Khu vực @auth @deep', async ({ page, authenticatedUser }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: `Ứng viên mới đăng nhập (${authenticatedUser.phone}), Job Goal trống cả 3 data (0/3)` });
     await openSuggestedJobsSeeMoreFrom(page, data.manageJobPages.appliedJobs);
 

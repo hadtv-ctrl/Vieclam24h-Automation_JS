@@ -2,7 +2,7 @@
 id: REQ-003
 title: Ứng tuyển việc làm bằng CV hoặc hồ sơ trực tuyến
 status: Inferred
-version: 1.1
+version: 1.2
 risk: high
 owner: QA
 test_cases: test-cases/REQ-003-ung-tuyen-viec-lam.md
@@ -13,7 +13,7 @@ test_cases: test-cases/REQ-003-ung-tuyen-viec-lam.md
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã | REQ-003 |
-| Phiên bản | 1.1 — 25/11/2026: thêm AC-100 (JS-9044, đơn có CV vẫn hiển thị link file) |
+| Phiên bản | 1.2 — 04/12/2026: thêm AC-120 (JS-9143/JS-9147, toggle "Nhận thông báo việc làm tương tự"); 1.1 — 25/11/2026: thêm AC-100 (JS-9044) |
 | Vai trò | Người tìm việc đã đăng nhập |
 | Nguồn dựng | Automation hiện có, dựng ngược theo AI_PROMPTS.md mục 3.4 |
 | Trạng thái tổng thể | Inferred |
@@ -82,6 +82,35 @@ Luồng ứng tuyển không cần CV tách riêng tại REQ-004 vì nó có quy
 - Ghi nhận thêm: tải lên file có nội dung trùng file đã có (chỉ khác tên) thì đơn dùng lại file cũ và hiển thị tên file cũ — Needs confirmation, ngoài phạm vi JS-9044.
 - Nguồn: Jira JS-9044; tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js, tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js, tests/e2e/desktop/kiem-tra-trang-thai-viec-lam-da-ung-tuyen.spec.js
 
+### AC-120 — Toggle "Nhận thông báo việc làm tương tự" trên popup ứng tuyển (JS-9143, JS-9147)
+
+**Given** tôi đã đăng nhập và mở popup ứng tuyển (Desktop hoặc Mobile Web)
+**When** popup hiển thị phần chọn phương thức ứng tuyển
+**Then** footer popup có toggle "Nhận thông báo việc làm tương tự" cạnh nút "Nộp hồ sơ ngay", mặc định bật
+**And** nộp hồ sơ khi toggle bật thì request nộp gửi `alert_similar = 1` để tạo job alert (saved search)
+
+- Trạng thái: Confirmed — JS-9143 (Released) từng ẩn toggle trước khi migrate Job Alert; JS-9147 (Released) hiện lại toggle sau migrate. Quan sát QC 04/12/2026: `POST /mix/fe/seeker/resume/applied` chứa `"alert_similar":1`.
+- Needs confirmation: tắt toggle thì gửi `alert_similar = 0` và không tạo alert — chưa có automation, JS-9147 chưa có checklist test case trên Jira.
+- Nguồn: Jira JS-9143, JS-9147; tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js, tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js
+
+### AC-121 — Không cho ứng tuyển việc làm đã hết hạn hoặc đã đóng
+
+**Given** tôi đã đăng nhập và mở chi tiết một tin tuyển dụng đã hết hạn nộp hoặc đã bị đóng
+**When** tôi tìm cách ứng tuyển
+**Then** hệ thống không cho mở form ứng tuyển và không tạo đơn mới
+
+- Trạng thái: Needs confirmation — cách hiển thị (ẩn nút hay vô hiệu hoá, thông báo gì) cần PO chốt.
+- Test case: TC-244 (bổ sung 2026-12-04, chưa automation).
+
+### AC-122 — Thu hồi đơn ứng tuyển đã nộp
+
+**Given** tôi có một đơn trong Việc làm đã ứng tuyển
+**When** tôi chọn huỷ/thu hồi đơn và xác nhận
+**Then** đơn chuyển sang trạng thái đã huỷ hoặc biến mất khỏi danh sách
+
+- Trạng thái: Needs confirmation — chưa xác định sản phẩm có tính năng này.
+- Test case: TC-245 (bổ sung 2026-12-04, chưa automation).
+
 ## Nghiệp vụ và độ phủ Automation
 
 | Nhánh nghiệp vụ | Tình trạng | Test Case / Ghi chú |
@@ -90,8 +119,8 @@ Luồng ứng tuyển không cần CV tách riêng tại REQ-004 vì nó có quy
 | Tải lên file CV sai định dạng (.exe/.txt) | **Đã phủ** | TC-044 (tests/e2e/desktop/tai-len-cv-sai-dinh-dang.spec.js) |
 | Nộp hồ sơ hàng loạt (Bulk Apply) | **Đã phủ** | TC-045 (tests/e2e/desktop/nop-ho-so-hang-loat-bulk-apply.spec.js) |
 | Kiểm tra trạng thái việc làm đã ứng tuyển | **Đã phủ** | TC-046 (tests/e2e/desktop/kiem-tra-trang-thai-viec-lam-da-ung-tuyen.spec.js) |
-| Ứng tuyển việc làm đã hết hạn / đã đóng | Chưa phủ | Cần bổ sung kịch bản kiểm tra trạng thái việc làm hết hạn |
-| Hủy ứng tuyển | Chưa phủ | Tính năng thu hồi hồ sơ ứng tuyển |
+| Ứng tuyển việc làm đã hết hạn / đã đóng | Có test case, chưa automation | TC-244 (AC-121) — Cần bổ sung kịch bản kiểm tra trạng thái việc làm hết hạn |
+| Hủy ứng tuyển | Có test case, chưa automation | TC-245 (AC-122) — Tính năng thu hồi hồ sơ ứng tuyển |
 
 ## Open questions
 

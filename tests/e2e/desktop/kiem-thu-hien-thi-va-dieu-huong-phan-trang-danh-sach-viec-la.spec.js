@@ -1,7 +1,7 @@
 const { test, expect } = require('../../../core/fixtures/baseTest');
 const { ChopChatbotPage } = require('../../../pages/desktop/ChopChatbotPage');
 
-test.describe('Feature: Tìm kiếm việc làm qua trợ lý Chop AI chatbot @auth @chatbot @desktop @e2e @REQ-007', () => {
+test.describe('Feature: Tìm kiếm việc làm qua trợ lý Chop AI chatbot @auth @chatbot @desktop @e2e @REQ-007 @deep', () => {
   let chopChatbot;
 
   test('TC-049 - AC-022: Kiểm thử hiển thị và điều hướng phân trang danh sách việc làm trong Job Drawer của Chatbot', async ({

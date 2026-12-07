@@ -79,6 +79,8 @@ class HomeViewedJobCardHelper {
   }
 
   async clickDefaultLogin() {
+    // Popup chiến dịch .mbep-popup (VD "Việc vững vàng, đón xuân SANG") có thể hiện muộn sau khi trang tải và che nút
+    await this.owner.closeAdsIfVisible();
     await this.owner.actions.click(this.defaultLoginBtn);
   }
 }

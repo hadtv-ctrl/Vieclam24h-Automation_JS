@@ -35,6 +35,13 @@ tái hiện được và biết nguyên nhân gốc; không ghi credential hay d
   tài khoản đó. Đừng quy fail cho "dùng chung tài khoản" giữa các worker.
 - Không chạy lại test fail trước khi sao lưu `test-results/.../<test>/` — Playwright xoá thư mục
   output của test khi chạy lại (mất video/screenshot). Ảnh `capture()` vẫn còn ở `evidence/`.
+- **Chạy toàn repo trên QC (2026-12-05):** mọi project ghi chung `test-results/<ngày>/all/all-scripts/`
+  và mỗi lần `npx playwright test` xoá thư mục này → chạy từng project nối tiếp thì artifact project
+  trước mất. Sao lưu liên tục (`rsync -a test-results/ <backup>/` mỗi 10s) trong lúc chạy. Desktop
+  Regression đã gồm cả `@smoke` (config bỏ `grepInvert`), không chạy riêng Smoke. 170 test, 1 worker
+  ≈ 3,2h, không bị 403.
+- Fail chỉ xảy ra một lần, chạy lại đơn lẻ (cả trình duyệt kia) thì pass → nghi script/timing trước
+  khi báo bug; bật `PW_TRACE=on` khi chạy lại vì lần đầu chỉ có trace `on-first-retry`.
 
 ## Ứng tuyển
 
@@ -51,6 +58,21 @@ tái hiện được và biết nguyên nhân gốc; không ghi credential hay d
 - Luồng composite dài trên QC (lưu nhiều section, capture fullpage) có thể > 10 phút: đặt
   `test.setTimeout(900000)` trước `test.slow()`; với fixture đăng nhập dùng
   `test.describe.configure({ timeout })`.
+- **Phân trang Việc làm đã ứng tuyển trên Mobile Web (2026-12-05):** mobile hiển thị thẻ `<div>`, không
+  có `tbody tr`; chờ `tbody tr` đổi nội dung sẽ timeout dù app đã sang trang 2 (TC-012 Mobile Chrome).
+  `goToPageContaining()` so `innerText` của cả `appliedJobsList`. Kiểm tra lại:
+  `npx playwright test tests/e2e/mobile-web/apply_job_with_profile_flow-bdd.mobile.spec.js --project="Mobile Chrome Regression Tests"`.
+- **NoCV — bấm "Nộp hồ sơ ngay" bị nuốt (2026-12-05):** thỉnh thoảng form đứng yên, không sang bước
+  SĐT/OTP, không tạo đơn → danh sách đã ứng tuyển trống (TC-016 Chrome, TC-014 Safari); chạy lại thì
+  pass. `submitProfile()` gọi `JobApplyNoCVSubmitHelper.submit()`: chờ form đóng hoặc tín hiệu
+  (dialog xác thực, Bulk Apply, "Ứng tuyển thành công"), bấm lại tối đa 3 lần, không bấm lại khi có lỗi
+  validate/nút bị khoá; hết lượt thì throw rõ → lúc đó mới xem là bug. Files:
+  `pages/desktop/apply/JobApplyNoCVSubmitHelper.js`, `pages/desktop/JobApplyNoCVPage.js`.
+- **Khách vãng lai NoCV — SĐT bị gõ vào ô OTP (2026-12-05):** sau khi nộp, app có thể nhảy thẳng sang
+  bước nhập mã (ô `inputmode="numeric"` trong `#headlessui-portal-root`). `submitGuestProfile(phone)`
+  chỉ điền SĐT khi chưa thấy ô mã (`isPhoneVerificationCodeInputVisible`). Lưu ý `locator.isVisible()`
+  bỏ qua `timeout` (trả ngay) — đừng dùng nó để "chờ". Kiểm tra lại:
+  `npx playwright test tests/e2e/desktop/guest_apply_job_noCV_with_otp.spec.js --project="Desktop Regression Tests"`.
 
 ## Đăng ký
 
@@ -88,6 +110,11 @@ tái hiện được và biết nguyên nhân gốc; không ghi credential hay d
 - Xác định "hội thoại mới" của chatbot bằng `conversation_id` trong
   `POST apigw/api/v1/chatbot/chats`, không dựa vào UI. Tracking chatbot không bắn phía client trên
   QC → không kết luận tracking qua network.
+- **Chớp drawer — filter Ngành nghề là Occupation (2026-12-05, sau JS-9033/JS-9023):** panel mở ra đã
+  điền sẵn title lấy từ câu chat vào ô "Tìm kiếm ngành nghề" và chỉ liệt kê title khớp → bấm thẳng
+  option khác sẽ không thấy. Dùng `ChopChatbotOccupationHelper.selectOccupation(title)` (xoá ô tìm kiếm,
+  gõ title, chọn option khớp tiền tố). Kiểm tra lại:
+  `npx playwright test tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js --project="Desktop Regression Tests" -g "TC-025"`.
 
 ## Thêm bài học mới
 

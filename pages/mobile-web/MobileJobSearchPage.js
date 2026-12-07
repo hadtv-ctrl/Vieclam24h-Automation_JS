@@ -49,8 +49,8 @@ class MobileJobSearchPage extends JobSearchPage {
       .or(detailPage.getByRole('heading', { level: 1, name: title }))
       .first();
     await expect(detailTitle, `Chi tiết tin "${title}" phải hiển thị`).toBeVisible({ timeout: 20000 });
+    // Tên nút trên mobile có ký tự icon font đứng trước chữ (VD "\uE9xx Ứng tuyển ngay"), nên bỏ qua mọi ký tự không phải chữ/số ở đầu.
     await expect(
-      // Tên nút có thể bắt đầu bằng ký tự icon font (svicon, vùng private-use), không phải khoảng trắng
       detailPage.getByRole('button', { name: /^[^\p{L}\p{N}]*(Ứng tuyển( ngay)?|Nộp lại hồ sơ)\s*$/iu }).first(),
       'Chi tiết tin phải có nút Ứng tuyển'
     ).toBeVisible({ timeout: 15000 });

@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/baseTest');
 const { PersonalizePage } = require('../../../pages/desktop/PersonalizePage');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
-test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @edge-case @desktop @e2e @REQ-008', () => {
+test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @edge-case @desktop @e2e @REQ-008 @deep', () => {
   test('TC-103 - AC-024 Bỏ chọn khu vực khi đã đạt tối đa 5 và chọn lại khu vực mới (Edge case)', async ({ page }, testInfo) => {
     test.setTimeout(180000);
     const personalizePage = new PersonalizePage(page, 'personalize_deselect_reselect_locations');

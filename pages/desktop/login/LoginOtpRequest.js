@@ -1,4 +1,5 @@
 const { expect } = require('@playwright/test');
+const { otpPhonePattern } = require('./otpPhonePattern');
 
 /**
  * Yêu cầu OTP từ popup Đăng nhập/Đăng ký: kênh Zalo (mặc định, REQ-012), SMS qua "Phương thức khác",
@@ -24,7 +25,7 @@ class LoginOtpRequest {
   /** Màn "Xác thực OTP" hiển thị đúng SĐT vừa yêu cầu (dạng "SMS số <strong>phone</strong>"). */
   async expectOtpScreenForPhone(phone) {
     await this.popup.waitForOtpVisible();
-    await expect(this.page.getByText(phone, { exact: true })).toBeVisible();
+    await expect(this.page.getByText(new RegExp(`^\\s*${otpPhonePattern(phone)}\\s*$`))).toBeVisible();
   }
 
   /** Từ màn OTP quay lại bước nhập SĐT (không phải đóng/mở lại popup). */
@@ -105,7 +106,7 @@ class LoginOtpRequest {
 
   async expectOtpScreenForChannel(channel, phone) {
     await this.popup.waitForOtpVisible();
-    await expect(this.page.getByText(new RegExp(`${channel}[\\s\\S]*${phone}`)).first()).toBeVisible();
+    await expect(this.page.getByText(new RegExp(`${channel}[\\s\\S]*${otpPhonePattern(phone)}`)).first()).toBeVisible();
     await expect(this.otpExpiryText).toBeVisible();
   }
 

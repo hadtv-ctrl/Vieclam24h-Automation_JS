@@ -8,7 +8,7 @@ test.describe('Feature: Tải lên và chuyển đổi CV tại Hồ sơ của t
     const homePage = pages.homePage;
     const onboardingPopup = new OnboardingPopup(page);
     test.slow();
-    test.setTimeout(240000); // Tăng timeout cho luồng detect CV tốn thời gian
+    test.setTimeout(300000); // Tăng timeout cho luồng detect CV tốn thời gian
 
     await test.step('Given Tiền điều kiện: Người dùng đã đăng nhập và sẵn sàng tại trang Hồ sơ', async () => {
       await onboardingPopup.closeIfVisible(undefined, {

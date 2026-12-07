@@ -4,7 +4,7 @@ const { MobileHomePage } = require('../../../pages/mobile-web/MobileHomePage');
 const { MobileOnboardingPopup } = require('../../../pages/mobile-web/MobileOnboardingPopup');
 const { MobileUserProfilePage } = require('../../../pages/mobile-web/MobileUserProfilePage');
 
-test.describe('Mobile Feature: Chuẩn hóa kỹ năng khi thêm vào hồ sơ trên Mobile Web (Skill Normalization v1.1 – JS-8828) @auth @profile @mobile @e2e @REQ-005', () => {
+test.describe('Mobile Feature: Chuẩn hóa kỹ năng khi thêm vào hồ sơ trên Mobile Web (Skill Normalization v1.1 – JS-8828) @auth @profile @mobile @e2e @REQ-005 @deep', () => {
   // Timeout cấp describe áp dụng cả bước setup fixture authenticatedUser (WebKit đăng nhập chậm)
   test.describe.configure({ timeout: 600000 });
 

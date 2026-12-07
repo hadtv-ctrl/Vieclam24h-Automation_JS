@@ -1,7 +1,7 @@
 const { test, expect } = require('../../../core/fixtures/baseTest');
 const { PersonalizePage } = require('../../../pages/desktop/PersonalizePage');
 
-test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @guest @no-auth @personalize @deeplink @desktop @e2e @REQ-008', () => {
+test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @guest @no-auth @personalize @deeplink @desktop @e2e @REQ-008 @deep', () => {
   test('TC-104 - AC-023: Khách vãng lai truy cập deep link Personalized Page bắt buộc đăng nhập', async ({ page }, testInfo) => {
     test.setTimeout(120000);
     const personalizePage = new PersonalizePage(page, 'personalize_deeplink_auth');

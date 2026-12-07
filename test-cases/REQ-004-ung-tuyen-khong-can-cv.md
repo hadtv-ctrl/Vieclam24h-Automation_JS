@@ -10,6 +10,8 @@
 | TC-016 | AC-013 AC-014 AC-099 | Khách vãng lai ứng tuyển và tạo tài khoản bằng OTP trên mobile web | P0 | Có | tests/e2e/mobile-web/guest_apply_job_noCV_with_otp.mobile.spec.js |
 | TC-038 | AC-013 | Khách vãng lai ứng tuyển với số điện thoại đã có tài khoản | P0 | Có | tests/e2e/desktop/khach-vang-lai-ung-tuyen-sdt-da-ton-tai.spec.js |
 | TC-045 | AC-012 AC-013 | Ứng tuyển nhanh không cần CV và xác thực OTP | P2 | Có | tests/e2e/desktop/ung-tuyen-nhanh-nocv-otp.spec.js |
+| TC-246 | AC-128 | Khách vãng lai từ chối Consent sau khi đã nộp hồ sơ không CV (desktop) | P1 | Chưa | — |
+| TC-247 | AC-012 | Bỏ dở hồ sơ rút gọn giữa chừng rồi quay lại ứng tuyển (desktop) | P2 | Chưa | — |
 
 
 ## Chi tiết
@@ -86,3 +88,32 @@
 | 4 | Khách vãng lai nhập SĐT mới, nhập đúng OTP nhưng bấm 'Từ chối' popup Consent Form | Hệ thống dừng nộp đơn và thông báo yêu cầu đồng ý điều khoản dữ liệu để tiếp tục |
 | 5 | Đồng ý Consent Form | Hoàn tất tạo tài khoản ngầm và nộp đơn ứng tuyển thành công |
 
+## Test case bổ sung 2026-12-04 — chưa automation
+
+Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
+
+### TC-246 — Khách vãng lai từ chối Consent sau khi đã nộp hồ sơ không CV
+
+- **AC:** AC-128 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Negative / State transition
+- **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
+- **Tiền điều kiện:** Khách vãng lai, đã điền thông tin liên hệ và xác thực OTP thành công
+- **Dữ liệu kiểm thử:** SĐT mới ngẫu nhiên, OTP SMS cố định QC
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Popup Consent xuất hiện, bấm "Để sau"/đóng | Popup đóng |
+| 2 | Mở Việc làm đã ứng tuyển của tài khoản vừa tạo | **Needs confirmation:** đơn bị huỷ/không được gửi tới nhà tuyển dụng hay vẫn nộp |
+| 3 | Quan sát thông báo thành công | Không hiển thị "ứng tuyển thành công" nếu đơn bị huỷ |
+
+### TC-247 — Bỏ dở hồ sơ rút gọn giữa chừng rồi quay lại ứng tuyển
+
+- **AC:** AC-012 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** Lưu nháp / Session
+- **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
+- **Tiền điều kiện:** Đã đăng nhập, đang điền hồ sơ rút gọn của một việc không cần CV
+- **Dữ liệu kiểm thử:** `data/applyJobData.json` noCVApply.job1
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Điền một nửa form rồi đóng popup/tab | Popup đóng, chưa có đơn nào được tạo |
+| 2 | Mở lại cùng việc làm và bấm ứng tuyển không cần CV | **Needs confirmation:** dữ liệu đã điền có được giữ (cache bản nháp) không |
+| 3 | Hoàn tất và nộp | Đơn được tạo đúng 1 lần, hiển thị "Không có CV" (AC-099) |

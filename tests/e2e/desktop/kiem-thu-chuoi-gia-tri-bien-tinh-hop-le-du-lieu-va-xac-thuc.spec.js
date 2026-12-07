@@ -5,7 +5,7 @@ const { LoginPopup } = require('../../../pages/desktop/LoginPopup');
 const { PopupConsent } = require('../../../pages/desktop/PopupConsent');
 const { createRegisteredUserForPrecondition } = require('../../../core/utils/authSetup');
 
-test.describe('Feature: Đăng ký tài khoản người tìm việc - Kiểm thử chuỗi giá trị biên @guest @no-auth @register @desktop @e2e @REQ-001', () => {
+test.describe('Feature: Đăng ký tài khoản người tìm việc - Kiểm thử chuỗi giá trị biên @guest @no-auth @register @desktop @e2e @REQ-001 @deep', () => {
   test('TC-040 - AC-001 AC-002: Kiểm thử chuỗi giá trị biên, tính hợp lệ dữ liệu và xác thực đăng ký tài khoản', async ({ page, pages }, testInfo) => {
     const homePage = pages.homePage;
     const loginPopup = new LoginPopup(page);
