@@ -2,7 +2,7 @@
 id: REQ-003
 title: Ứng tuyển việc làm bằng CV hoặc hồ sơ trực tuyến
 status: Inferred
-version: 1.1
+version: 1.2
 risk: high
 owner: QA
 test_cases: test-cases/REQ-003-ung-tuyen-viec-lam.md
@@ -13,7 +13,7 @@ test_cases: test-cases/REQ-003-ung-tuyen-viec-lam.md
 | Thuộc tính | Giá trị |
 |---|---|
 | Mã | REQ-003 |
-| Phiên bản | 1.1 — 25/11/2026: thêm AC-100 (JS-9044, đơn có CV vẫn hiển thị link file) |
+| Phiên bản | 1.2 — 04/12/2026: thêm AC-120 (JS-9143/JS-9147, toggle "Nhận thông báo việc làm tương tự"); 1.1 — 25/11/2026: thêm AC-100 (JS-9044) |
 | Vai trò | Người tìm việc đã đăng nhập |
 | Nguồn dựng | Automation hiện có, dựng ngược theo AI_PROMPTS.md mục 3.4 |
 | Trạng thái tổng thể | Inferred |
@@ -81,6 +81,17 @@ Luồng ứng tuyển không cần CV tách riêng tại REQ-004 vì nó có quy
 - Trạng thái: Confirmed — kiểm thủ công trên QC ngày 25/11/2026: link CDN trả 200 đúng file, tên dài được rút gọn "…".
 - Ghi nhận thêm: tải lên file có nội dung trùng file đã có (chỉ khác tên) thì đơn dùng lại file cũ và hiển thị tên file cũ — Needs confirmation, ngoài phạm vi JS-9044.
 - Nguồn: Jira JS-9044; tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js, tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js, tests/e2e/desktop/kiem-tra-trang-thai-viec-lam-da-ung-tuyen.spec.js
+
+### AC-120 — Toggle "Nhận thông báo việc làm tương tự" trên popup ứng tuyển (JS-9143, JS-9147)
+
+**Given** tôi đã đăng nhập và mở popup ứng tuyển (Desktop hoặc Mobile Web)
+**When** popup hiển thị phần chọn phương thức ứng tuyển
+**Then** footer popup có toggle "Nhận thông báo việc làm tương tự" cạnh nút "Nộp hồ sơ ngay", mặc định bật
+**And** nộp hồ sơ khi toggle bật thì request nộp gửi `alert_similar = 1` để tạo job alert (saved search)
+
+- Trạng thái: Confirmed — JS-9143 (Released) từng ẩn toggle trước khi migrate Job Alert; JS-9147 (Released) hiện lại toggle sau migrate. Quan sát QC 04/12/2026: `POST /mix/fe/seeker/resume/applied` chứa `"alert_similar":1`.
+- Needs confirmation: tắt toggle thì gửi `alert_similar = 0` và không tạo alert — chưa có automation, JS-9147 chưa có checklist test case trên Jira.
+- Nguồn: Jira JS-9143, JS-9147; tests/e2e/desktop/apply_job_with_CV_flow-bdd.spec.js, tests/e2e/mobile-web/apply_job_with_CV_flow-bdd.mobile.spec.js
 
 ## Nghiệp vụ và độ phủ Automation
 
