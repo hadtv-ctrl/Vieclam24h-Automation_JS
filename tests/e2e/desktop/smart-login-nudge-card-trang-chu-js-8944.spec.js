@@ -19,7 +19,7 @@ async function viewJobValidly(jobDetailPage, jobPath) {
   return jobDetailPage.getDisplayedJobInfo();
 }
 
-test.describe('Feature: Smart login nudge – card việc vừa xem ở login section trang chủ (JS-8944) @desktop @e2e @REQ-015 @smart-login-nudge', () => {
+test.describe('Feature: Smart login nudge – card việc vừa xem ở login section trang chủ (JS-8944) @desktop @e2e @REQ-015 @smart-login-nudge @home', () => {
   test.describe.configure({ timeout: 240000 });
 
   let homePage;
@@ -44,7 +44,7 @@ test.describe('Feature: Smart login nudge – card việc vừa xem ở login se
     });
   }
 
-  test('TC-190 - AC-084 Khách xem hợp lệ 1 job thì login section trang chủ hiện card việc vừa xem', async ({}, testInfo) => {
+  test('TC-190 - AC-084 Khách xem hợp lệ 1 job thì login section trang chủ hiện card việc vừa xem @guest @no-auth @regression', async ({}, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai, thiết bị chưa có job xem hợp lệ; Desktop 1920' });
     await givenGuestWithJobsToView(1);
 
@@ -64,7 +64,7 @@ test.describe('Feature: Smart login nudge – card việc vừa xem ở login se
     });
   });
 
-  test('TC-191 - AC-085 Job chưa lướt tới khối Địa điểm làm việc không được tính lượt xem dù mở lâu hơn 20 giây', async ({}, testInfo) => {
+  test('TC-191 - AC-085 Job chưa lướt tới khối Địa điểm làm việc không được tính lượt xem dù mở lâu hơn 20 giây @guest @no-auth @deep', async ({}, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai, thiết bị chưa có job xem hợp lệ; Desktop 1920; 2 tab cùng trình duyệt' });
     await givenGuestWithJobsToView(2);
 
@@ -95,7 +95,7 @@ test.describe('Feature: Smart login nudge – card việc vừa xem ở login se
     });
   });
 
-  test('TC-192 - AC-086 Bấm job trên card mở Job detail không cần đăng nhập và job đó không hiện lại trên card', async ({}, testInfo) => {
+  test('TC-192 - AC-086 Bấm job trên card mở Job detail không cần đăng nhập và job đó không hiện lại trên card @guest @no-auth @deep', async ({}, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai đã xem hợp lệ đúng 1 job; Desktop 1920' });
     await givenGuestWithJobsToView(1);
     let viewedJob;
@@ -125,7 +125,7 @@ test.describe('Feature: Smart login nudge – card việc vừa xem ở login se
     });
   });
 
-  test('TC-193 - AC-087 Đăng nhập từ nút trên card thì chuyển tới trang Việc làm dành riêng cho bạn', async ({ page, workerUserData }, testInfo) => {
+  test('TC-193 - AC-087 Đăng nhập từ nút trên card thì chuyển tới trang Việc làm dành riêng cho bạn @guest @no-auth @deep', async ({ page, workerUserData }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai đã xem hợp lệ 1 job; tài khoản ứng viên đã đăng ký qua API (OTP SMS 1111)' });
     await givenGuestWithJobsToView(1);
     await test.step('Given Trang chủ đang hiện card việc vừa xem', async () => {
@@ -147,7 +147,7 @@ test.describe('Feature: Smart login nudge – card việc vừa xem ở login se
     });
   });
 
-  test('TC-194 - AC-087 Đăng nhập từ login section mặc định (không có card) thì ở lại trang chủ', async ({ page, workerUserData }, testInfo) => {
+  test('TC-194 - AC-087 Đăng nhập từ login section mặc định (không có card) thì ở lại trang chủ @guest @no-auth @deep', async ({ page, workerUserData }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai, thiết bị chưa có job xem hợp lệ; tài khoản ứng viên đã đăng ký qua API' });
     await test.step('Given Khách mở trang chủ, login section ở trạng thái mặc định', async () => {
       await homePage.navigate();
@@ -168,7 +168,7 @@ test.describe('Feature: Smart login nudge – card việc vừa xem ở login se
     });
   });
 
-  test('TC-195 - AC-088 Người dùng đã đăng nhập không thấy card việc vừa xem dù có job xem hợp lệ', async ({ authenticatedUser }, testInfo) => {
+  test('TC-195 - AC-088 Người dùng đã đăng nhập không thấy card việc vừa xem dù có job xem hợp lệ @auth @deep', async ({ authenticatedUser }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: `Ứng viên đã đăng nhập (${authenticatedUser.phone})` });
     await test.step('Given Ứng viên đã đăng nhập lấy job đang tuyển từ trang kết quả tìm kiếm', async () => {
       await jobSearchPage.openSearchResults(nudgeData.searchParams);

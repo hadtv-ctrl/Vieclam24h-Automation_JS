@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/baseTest');
 const { OnboardingPopup } = require('../../../pages/desktop/OnboardingPopup');
 const { LoginPopup } = require('../../../pages/desktop/LoginPopup');
 
-test.describe('Feature: Onboarding tiêu chí tìm việc sau khi đăng nhập @auth @onboarding @desktop @e2e @REQ-002', () => {
+test.describe('Feature: Onboarding tiêu chí tìm việc sau khi đăng nhập @auth @onboarding @desktop @e2e @REQ-002 @deep', () => {
   test('TC-041 - AC-005: Kiểm thử luồng Bỏ qua Onboarding (Skip flow) và hiển thị lại Onboarding khi đăng nhập lại mà tiêu chí còn thiếu', async ({ page, pages, authenticatedUser }, testInfo) => {
     const homePage = pages.homePage;
     const onboardingPopup = new OnboardingPopup(page);
@@ -57,30 +57,19 @@ test.describe('Feature: Onboarding tiêu chí tìm việc sau khi đăng nhập 
     });
 
     await test.step('When [4] Đăng nhập lại với tài khoản vừa thao tác', async () => {
-      if (!(await loginPopup.phoneInput.isVisible().catch(() => false))) {
+      if (!(await loginPopup.phoneInput.isVisible())) {
         // Sau đăng xuất, banner quảng cáo trang chủ che nút "Đăng ký/Đăng nhập" ở header
         await homePage.closeAllPopupsIfVisible();
         await loginPopup.clickLoginHeader();
         await loginPopup.waitForModalVisible();
       }
+      // TC-041: đăng nhập lại bằng SĐT + OTP SMS (OTP cố định của QC chỉ áp dụng kênh SMS).
+      // Không còn nhánh email/mật khẩu mặc định: thiếu SĐT là lỗi precondition, không đoán dữ liệu.
       const userPhone = authenticatedUser.phone || authenticatedUser.username;
-      const userEmail = authenticatedUser.email;
-      if (userPhone) {
-        await loginPopup.fillPhone(userPhone);
-        // Zalo OTP mặc định: OTP cố định 1111 của QC chỉ áp dụng kênh SMS (không còn mật khẩu)
-        await loginPopup.requestSmsOtp({ maxAttempts: 3 });
-        await loginPopup.fillOtpCode(authenticatedUser.otp || '1111');
-      } else if (userEmail) {
-        await loginPopup.clickEmailLoginOption().catch(() => null);
-        await loginPopup.fillEmail(userEmail);
-        await loginPopup.clickContinue();
-        if (await loginPopup.loginPasswordInput.isVisible({ timeout: 5000 }).catch(() => false)) {
-          await loginPopup.loginPasswordInput.fill(authenticatedUser.password || 'Test@1234');
-          await loginPopup.clickSubmit();
-        } else if (await loginPopup.otpInputs.first().isVisible({ timeout: 5000 }).catch(() => false)) {
-          await loginPopup.fillOtpCode(authenticatedUser.otp || '1111');
-        }
-      }
+      expect(userPhone, 'authenticatedUser phải có SĐT để đăng nhập lại').toBeTruthy();
+      await loginPopup.fillPhone(userPhone);
+      await loginPopup.requestSmsOtp({ maxAttempts: 3 });
+      await loginPopup.fillOtpCode(authenticatedUser.otp || '1111');
       await homePage.capture('re_login_submitted', false);
     });
 

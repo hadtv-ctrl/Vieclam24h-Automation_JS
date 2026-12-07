@@ -43,7 +43,7 @@ test.describe('Ứng tuyển việc làm - Bulk Apply @auth @applyjob @desktop @
     await test.step('When [1] Mở danh sách việc làm và click vào việc làm đầu tiên trên QC', async () => {
       await homePage.closeBlockingModalIfVisible();
       await homePage.openJobSearch();
-      await jobSearchPage.firstJobLink.waitFor({ state: 'visible', timeout: 15000 });
+      await jobSearchPage.waitForJobListVisible();
       await jobSearchPage.capture('job_search_results_visible');
 
       newPage = await jobSearchPage.clickFirstJob();

@@ -21,6 +21,9 @@
 | TC-179 | AC-077 | AI gợi ý kỹ năng: chạm 20/20 vẫn hiện gợi ý nhưng không thêm được, mở lại khi đủ 20 thì không còn gợi ý trên desktop | P1 | Có | tests/e2e/desktop/goi-y-ky-nang-ai-js-8837.spec.js |
 | TC-180 | AC-074 | AI gợi ý kỹ năng: có job title thì hiện khu vực gợi ý, tối đa 5 chip đúng thứ tự trên mobile web | P1 | Có | tests/e2e/mobile-web/goi-y-ky-nang-ai-js-8837.mobile.spec.js |
 | TC-181 | AC-075 | AI gợi ý kỹ năng: chọn chip thì skill lên đầu, chip kế bù chỗ, lưu được vào hồ sơ trên mobile web | P1 | Có | tests/e2e/mobile-web/goi-y-ky-nang-ai-js-8837.mobile.spec.js |
+| TC-248 | AC-123 | Sửa một mục Kinh nghiệm làm việc đã lưu (desktop) | P1 | Chưa | — |
+| TC-249 | AC-123 | Xoá một mục Học vấn đã lưu (desktop) | P1 | Chưa | — |
+| TC-250 | AC-124 | Tắt lại cho phép nhà tuyển dụng tìm kiếm hồ sơ (desktop) | P2 | Chưa | — |
 
 
 ## Chi tiết
@@ -140,3 +143,46 @@
 | 3 | Nhập mã OTP chính xác từ Email | Xác minh thành công, công tắc Cho phép tìm kiếm hồ sơ chuyển sang Bật |
 | 4 | Dùng tài khoản chưa xác thực SĐT, bật tìm kiếm hồ sơ và nhập OTP test '1111' | Hệ thống chấp nhận mã 1111, kích hoạt tìm kiếm hồ sơ thành công |
 
+## Test case bổ sung 2026-12-04 — chưa automation
+
+Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
+
+### TC-248 — Sửa một mục Kinh nghiệm làm việc đã lưu
+
+- **AC:** AC-123 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** CRUD / Data integrity
+- **Automation:** Chưa | **Trạng thái expected:** Inferred
+- **Tiền điều kiện:** Đã đăng nhập, hồ sơ có sẵn 1 mục Kinh nghiệm làm việc (tạo trong setup)
+- **Dữ liệu kiểm thử:** Chức danh/công ty mới khác giá trị cũ
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Mở trang Hồ sơ của tôi, bấm sửa mục Kinh nghiệm | Form mở với dữ liệu cũ điền sẵn |
+| 2 | Đổi chức danh, công ty và lưu | Form đóng, mục hiển thị giá trị mới |
+| 3 | Tải lại trang | Giá trị mới vẫn còn, không sinh bản ghi trùng |
+
+### TC-249 — Xoá một mục Học vấn đã lưu
+
+- **AC:** AC-123 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** CRUD / Data integrity
+- **Automation:** Chưa | **Trạng thái expected:** Inferred
+- **Tiền điều kiện:** Đã đăng nhập, hồ sơ có sẵn 1 mục Học vấn
+- **Dữ liệu kiểm thử:** —
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Bấm xoá mục Học vấn | Hệ thống hỏi xác nhận |
+| 2 | Xác nhận xoá | Mục biến mất khỏi hồ sơ |
+| 3 | Tải lại trang | Mục không xuất hiện lại; điểm hoàn thiện hồ sơ cập nhật nếu có |
+
+### TC-250 — Tắt lại cho phép nhà tuyển dụng tìm kiếm hồ sơ
+
+- **AC:** AC-124 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** State transition / Quyền riêng tư
+- **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
+- **Tiền điều kiện:** Đã đăng nhập, hồ sơ đang ở trạng thái cho phép tìm kiếm (đã qua TC-047)
+- **Dữ liệu kiểm thử:** —
+> *Ghi chú:* Ràng buộc quyền riêng tư: chiều tắt quan trọng ngang chiều bật (AC-017).
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Tắt toggle cho phép tìm kiếm hồ sơ | **Needs confirmation:** có hỏi xác nhận/OTP khi tắt không |
+| 2 | Tải lại trang Hồ sơ | Toggle giữ trạng thái tắt |
+| 3 | Kiểm tra phía nhà tuyển dụng (nếu có quyền truy cập) | Hồ sơ không còn xuất hiện trong kết quả tìm kiếm ứng viên |

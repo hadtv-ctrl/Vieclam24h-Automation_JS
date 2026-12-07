@@ -14,6 +14,8 @@
 | TC-109 | AC-029 | Ứng viên có job goal không có mức lương thấy chip lương lấy câu salary_min đầu tiên của cấu hình | P1 | Có | tests/e2e/desktop/chop-web-cau-mau-theo-config-bdd.spec.js |
 | TC-210 | AC-097 | Job title viết HOA trùng title gợi ý thì filter Occupation chỉ có 1 title, không hiện "+1" (regression JS-9033) | P1 | Có | tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js |
 | TC-211 | AC-098 | Xoá job title trong filter Occupation thì nút Áp dụng bị disabled, chỉ còn Xoá bộ lọc (regression JS-9023) | P1 | Có | tests/e2e/desktop/chop_chatbot_job_search-bdd.spec.js |
+| TC-253 | AC-126 | Chatbot Chớp không tìm thấy việc làm phù hợp (desktop) | P1 | Chưa | — |
+| TC-254 | AC-127 | Ứng tuyển trực tiếp từ Job Drawer trong danh sách việc của chatbot (desktop) | P1 | Chưa | — |
 
 
 ## Chi tiết
@@ -166,3 +168,32 @@
 | 2 | Bấm X xoá job title trong ô tìm kiếm ngành nghề | Ô trống, không còn option nào được chọn |
 | 3 | Kiểm tra nút ở chân panel | "Áp dụng" disabled, "Xoá bộ lọc" bấm được |
 
+## Test case bổ sung 2026-12-04 — chưa automation
+
+Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
+
+### TC-253 — Chatbot Chớp không tìm thấy việc làm phù hợp
+
+- **AC:** AC-126 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Negative / Empty state
+- **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
+- **Tiền điều kiện:** Đang ở trang tìm việc, mở Chop AI chatbot
+- **Dữ liệu kiểm thử:** Từ khoá vô nghĩa, ví dụ "zzq khong co ket qua"
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Nhập từ khoá không có kết quả | Chatbot trả lời không có việc làm phù hợp, không hiện số lượng 0 kèm danh sách rỗng |
+| 2 | Quan sát gợi ý tiếp theo | **Needs confirmation:** chatbot gợi ý nới bộ lọc / câu mẫu khác |
+| 3 | Nhập từ khoá hợp lệ | Chatbot hoạt động bình thường như AC-022 |
+
+### TC-254 — Ứng tuyển trực tiếp từ Job Drawer trong danh sách việc của chatbot
+
+- **AC:** AC-127 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** End-to-end
+- **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
+- **Tiền điều kiện:** Đã đăng nhập, có CV; chatbot đã trả về danh sách việc làm
+- **Dữ liệu kiểm thử:** CV trong `data/applyJobData.json`
+
+| Bước | Thao tác | Kết quả mong đợi |
+|---|---|---|
+| 1 | Mở chi tiết một việc trong Job Drawer của chatbot | Drawer hiển thị nút ứng tuyển |
+| 2 | Bấm ứng tuyển và hoàn tất bằng CV | Hiển thị ứng tuyển thành công, không rời khỏi phiên chat |
+| 3 | Mở Việc làm đã ứng tuyển | Đơn vừa nộp có trong danh sách với link CV (AC-100) |

@@ -77,6 +77,15 @@ vừa nhập. Đây là lý do luồng này tách khỏi REQ-003 thay vì là m�
 - Bật "Đính kèm CV của tôi" trong form không CV thì đơn được tính là có CV, hiển thị link file (xem AC-100 của REQ-003).
 - Nguồn: Jira JS-9044; tests/e2e/desktop/apply_job_noCV_flow.spec.js, tests/e2e/mobile-web/apply_job_noCV_flow.mobile.spec.js, tests/e2e/desktop/guest_apply_job_noCV_with_otp.spec.js, tests/e2e/mobile-web/guest_apply_job_noCV_with_otp.mobile.spec.js
 
+### AC-128 — Khách vãng lai từ chối Consent sau khi đã nộp hồ sơ không CV
+
+**Given** tôi là khách vãng lai, đã điền thông tin liên hệ và xác thực OTP
+**When** popup Consent xuất hiện và tôi không đồng ý (bấm "Để sau"/đóng)
+**Then** hệ thống xử lý đơn theo quy tắc Consent (huỷ hoặc giữ đơn — chờ PO chốt)
+
+- Trạng thái: Needs confirmation.
+- Test case: TC-246 (bổ sung 2026-12-04, chưa automation).
+
 ## Nghiệp vụ và độ phủ Automation
 
 | Nhánh nghiệp vụ | Tình trạng | Test Case / Ghi chú |
@@ -84,8 +93,8 @@ vừa nhập. Đây là lý do luồng này tách khỏi REQ-003 thay vì là m�
 | Khách vãng lai nhập SĐT đã tồn tại tài khoản | **Đã phủ** | TC-042 (tests/e2e/desktop/khach-vang-lai-ung-tuyen-sdt-da-ton-tai.spec.js) |
 | Chu trình xác thực OTP & hoàn thiện hồ sơ | **Đã phủ** | TC-043 (tests/e2e/desktop/kiem-thu-chu-trinh-xac-thuc-otp-va-dieu-kien-hoan-thien-ho-so.spec.js) |
 | Ứng tuyển nhanh không CV kèm xác thực OTP | **Đã phủ** | TC-036 (tests/e2e/desktop/ung-tuyen-nhanh-nocv-otp.spec.js) |
-| Khách vãng lai từ chối consent sau khi đã nộp | Chưa phủ | Kiểm tra hủy đơn khi từ chối consent |
-| Bỏ dở giữa chừng rồi quay lại | Chưa phủ | Kiểm tra lưu cache bản nháp hồ sơ rút gọn |
+| Khách vãng lai từ chối consent sau khi đã nộp | Có test case, chưa automation | TC-246 (AC-128) — Kiểm tra hủy đơn khi từ chối consent |
+| Bỏ dở giữa chừng rồi quay lại | Có test case, chưa automation | TC-247 — Kiểm tra lưu cache bản nháp hồ sơ rút gọn |
 
 ## Open questions
 

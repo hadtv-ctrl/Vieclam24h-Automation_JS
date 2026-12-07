@@ -46,7 +46,7 @@ test.describe('Feature: Guest ứng tuyển việc không cần CV @guest @no-au
     await test.step('When [1] Người dùng mở chi tiết một việc làm không cần CV', async () => {
       await homePage.closeBlockingModalIfVisible().catch(() => null);
       await homePage.clickNoCVJobLink();
-      await jobSearchPage.firstJobLink.waitFor({ state: 'visible', timeout: 15000 });
+      await jobSearchPage.waitForJobListVisible();
       await jobSearchPage.capture('nocv_jobs_list_visible', true);
 
       const jobPage = await jobSearchPage.clickFirstJob();

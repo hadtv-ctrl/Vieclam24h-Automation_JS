@@ -38,8 +38,7 @@ test.describe('Feature: Hoàn thành profile mini và ứng tuyển job không c
     await test.step('When Người dùng chọn Xem việc không cần CV và mở chi tiết việc làm', async () => {
       await homePage.closeBlockingModalIfVisible();
       await homePage.clickNoCVJobLink();
-      // Wait for the job list to appear instead of hard sleep
-      await jobSearchPage.firstJobLink.waitFor({ state: 'visible', timeout: 15000 });
+      await jobSearchPage.waitForJobListVisible();
 
       const newPage = await jobSearchPage.clickFirstJob();
 

@@ -5,7 +5,7 @@ const { LoginPopup } = require('../../../pages/desktop/LoginPopup');
 
 const FEATURE = 'smart_login_nudge_job_alert_section';
 
-test.describe('Feature: Smart login nudge – section bật thông báo cuối danh sách việc (JS-8944) @desktop @e2e @REQ-015 @smart-login-nudge', () => {
+test.describe('Feature: Smart login nudge – section bật thông báo cuối danh sách việc (JS-8944) @desktop @e2e @REQ-015 @smart-login-nudge @search', () => {
   test.describe.configure({ timeout: 180000 });
 
   let jobSearchPage;
@@ -14,7 +14,7 @@ test.describe('Feature: Smart login nudge – section bật thông báo cuối d
     jobSearchPage = new JobSearchPage(page, FEATURE);
   });
 
-  test('TC-196 - AC-089 Section "Chưa tìm thấy việc làm ưng ý?" nằm sau job cuối, trước phân trang, ở cả trang 1 và trang 2', async ({}, testInfo) => {
+  test('TC-196 - AC-089 Section "Chưa tìm thấy việc làm ưng ý?" nằm sau job cuối, trước phân trang, ở cả trang 1 và trang 2 @guest @no-auth @deep', async ({}, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai; kết quả tìm kiếm có nhiều trang; Desktop 1920' });
     await test.step('Given Khách mở trang kết quả tìm kiếm theo từ khoá', async () => {
       await jobSearchPage.openSearchResults(nudgeData.searchParams);
@@ -36,7 +36,7 @@ test.describe('Feature: Smart login nudge – section bật thông báo cuối d
     });
   });
 
-  test('TC-198 - AC-089 Trang kết quả không có tiêu chí tìm kiếm thì không có section bật thông báo', async ({}, testInfo) => {
+  test('TC-198 - AC-089 Trang kết quả không có tiêu chí tìm kiếm thì không có section bật thông báo @guest @no-auth @deep', async ({}, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai; trang tìm việc không có từ khoá / bộ lọc (Q11 đã chốt 17/11/2026)' });
     await test.step('Given Khách mở trang tìm việc không kèm tiêu chí', async () => {
       await jobSearchPage.navigate();
@@ -49,7 +49,7 @@ test.describe('Feature: Smart login nudge – section bật thông báo cuối d
     });
   });
 
-  test('TC-199 - AC-090 Khách bấm "Nhận thông báo", đăng nhập thành công thì job alert được tạo theo bộ lọc và quay lại đúng trang kết quả', async ({ page, workerUserData }, testInfo) => {
+  test('TC-199 - AC-090 Khách bấm "Nhận thông báo", đăng nhập thành công thì job alert được tạo theo bộ lọc và quay lại đúng trang kết quả @guest @no-auth @deep', async ({ page, workerUserData }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai đang ở trang 2 kết quả tìm kiếm; tài khoản ứng viên mới đăng ký qua API, chưa có job alert' });
     let resultsUrl;
     await test.step('Given Khách đang xem trang 2 của kết quả tìm kiếm theo từ khoá', async () => {
@@ -76,7 +76,7 @@ test.describe('Feature: Smart login nudge – section bật thông báo cuối d
     });
   });
 
-  test('TC-200 - AC-091 Người dùng đã đăng nhập bấm "Nhận thông báo" thì job alert được tạo ngay, không mở đăng nhập', async ({ page, authenticatedUser }, testInfo) => {
+  test('TC-200 - AC-091 Người dùng đã đăng nhập bấm "Nhận thông báo" thì job alert được tạo ngay, không mở đăng nhập @auth @regression', async ({ page, authenticatedUser }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: `Ứng viên đã đăng nhập (${authenticatedUser.phone}), chưa có job alert` });
     let resultsUrl;
     await test.step('Given Ứng viên đang xem kết quả tìm kiếm, chưa lưu tìm kiếm nào', async () => {
@@ -104,7 +104,7 @@ test.describe('Feature: Smart login nudge – section bật thông báo cuối d
     });
   });
 
-  test('TC-201 - AC-092 Khách huỷ đăng nhập sau khi bấm "Nhận thông báo" thì không tạo alert, kể cả khi đăng nhập lại từ header', async ({ page, workerUserData }, testInfo) => {
+  test('TC-201 - AC-092 Khách huỷ đăng nhập sau khi bấm "Nhận thông báo" thì không tạo alert, kể cả khi đăng nhập lại từ header @guest @no-auth @deep', async ({ page, workerUserData }, testInfo) => {
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai đang ở trang kết quả tìm kiếm; tài khoản ứng viên mới đăng ký qua API' });
     let resultsUrl;
     await test.step('Given Khách đang xem kết quả tìm kiếm theo từ khoá', async () => {

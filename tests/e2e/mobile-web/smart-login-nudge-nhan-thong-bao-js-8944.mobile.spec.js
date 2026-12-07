@@ -6,7 +6,7 @@ const { MobileLoginPopup } = require('../../../pages/mobile-web/MobileLoginPopup
 const FEATURE = 'smart_login_nudge_job_alert_section_mobile';
 
 // Card việc vừa xem ở trang chủ chỉ làm cho Desktop (Q9 chốt 17/11/2026) nên Mobile Web chỉ phủ điểm chạm 2.
-test.describe('Mobile Feature: Smart login nudge – section bật thông báo cuối danh sách việc (JS-8944) @mobile @e2e @REQ-015 @smart-login-nudge', () => {
+test.describe('Mobile Feature: Smart login nudge – section bật thông báo cuối danh sách việc (JS-8944) @mobile @e2e @REQ-015 @smart-login-nudge @search @auth @regression', () => {
   test.describe.configure({ timeout: 180000 });
 
   test('TC-202 - AC-091 Mobile Web: người dùng đã đăng nhập bấm "Nhận thông báo" cuối danh sách thì job alert được tạo ngay và section ẩn đi', async ({ page, authenticatedUser }, testInfo) => {

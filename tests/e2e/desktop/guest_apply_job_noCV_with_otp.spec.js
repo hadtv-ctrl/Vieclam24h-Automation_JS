@@ -49,7 +49,7 @@ test.describe('Feature: Guest ứng tuyển việc không cần CV bằng OTP @g
     await test.step('When Người dùng mở chi tiết một việc không cần CV', async () => {
       await homePage.closeBlockingModalIfVisible();
       await homePage.clickNoCVJobLink();
-      await jobSearchPage.firstJobLink.waitFor({ state: 'visible', timeout: 15000 });
+      await jobSearchPage.waitForJobListVisible();
       await jobSearchPage.capture('nocv_jobs_list_visible', true);
 
       const jobPage = await jobSearchPage.clickFirstJob();
