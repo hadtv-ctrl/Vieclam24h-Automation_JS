@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/mobileWebTest');
 const { MobilePersonalizePage } = require('../../../pages/mobile-web/MobilePersonalizePage');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
-test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @edge-case @mobile @e2e @REQ-008', () => {
+test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @edge-case @mobile @e2e @REQ-008 @deep', () => {
   test('TC-103 - AC-024 Bỏ chọn khu vực khi đã đạt tối đa 5 và chọn lại khu vực mới (Edge case) trên mobile web', async ({ page }, testInfo) => {
     test.setTimeout(180000);
     const personalizePage = new MobilePersonalizePage(page, 'mobile_personalize_deselect_reselect_locations');
@@ -62,7 +62,7 @@ test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tr
     });
 
     await test.step('When [5] Bấm Tiếp theo để lưu danh sách 5 khu vực đã cập nhật trên mobile', async () => {
-      await personalizePage.tiepTheoBtn.click({ force: true });
+      await personalizePage.clickTiepTheo();
     });
 
     await test.step('Then [3] Hệ thống lưu thành công danh sách khu vực và chuyển sang Bước 2/3 (Mức lương)', async () => {

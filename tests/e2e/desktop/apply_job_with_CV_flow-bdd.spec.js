@@ -4,6 +4,7 @@ const applyData = require('../../../data/applyJobData.json');
 const usersData = require('../../../data/users.json');
 const { OnboardingPopup } = require('../../../pages/desktop/OnboardingPopup');
 const { JobApplyPage } = require('../../../pages/desktop/JobApplyPage');
+const { ApplySimilarJobAlertToggle } = require('../../../pages/desktop/apply/ApplySimilarJobAlertToggle');
 
 test.describe('Feature: Ứng tuyển việc làm @auth @applyjob @desktop @e2e @REQ-003 @smoke @smoke-desktop', () => {
   let jobApplyPage;
@@ -13,7 +14,7 @@ test.describe('Feature: Ứng tuyển việc làm @auth @applyjob @desktop @e2e 
     if (newPage) await newPage.close();
   });
 
-  test('TC-009 - AC-008 AC-100 Ứng tuyển việc làm bằng file CV tải lên', async ({
+  test('TC-009 - AC-008 AC-100 AC-120 Ứng tuyển việc làm bằng file CV tải lên', async ({
     page,
     authenticatedUser,
     pages,
@@ -60,9 +61,22 @@ test.describe('Feature: Ứng tuyển việc làm @auth @applyjob @desktop @e2e 
       await jobApplyPage.uploadCV(applyData.cvPath);
     });
 
+    let similarAlertToggle;
+    await test.step('And Popup ứng tuyển hiển thị toggle "Nhận thông báo việc làm tương tự" đang bật (JS-9147)', async () => {
+      similarAlertToggle = new ApplySimilarJobAlertToggle(newPage);
+      await similarAlertToggle.expectVisibleAndOn();
+    });
+
+    let applyRequestBody;
     await test.step('And Tôi tiếp tục', async () => {
       await jobApplyPage.capture('before_and_continue');
+      const applyRequest = similarAlertToggle.waitForApplyRequestBody();
       await jobApplyPage.continueApplyCV();
+      applyRequestBody = await applyRequest;
+    });
+
+    await test.step('Then Hồ sơ nộp kèm yêu cầu tạo thông báo việc làm tương tự (alert_similar = 1)', async () => {
+      expect(applyRequestBody.alert_similar, 'Toggle bật thì request nộp hồ sơ gửi alert_similar = 1').toBe(1);
     });
 
     await test.step('Then Tôi click bulk apply', async () => {

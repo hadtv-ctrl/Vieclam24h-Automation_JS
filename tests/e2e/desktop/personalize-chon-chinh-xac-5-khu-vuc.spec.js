@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/baseTest');
 const { PersonalizePage } = require('../../../pages/desktop/PersonalizePage');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
-test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @bva @desktop @e2e @REQ-008', () => {
+test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & kiểm tra giá trị biên @guest @no-auth @personalize @bva @desktop @e2e @REQ-008 @deep', () => {
   test('TC-101 - AC-024 Chọn chính xác 5 khu vực làm việc (Giá trị biên tối đa)', async ({ page }, testInfo) => {
     test.setTimeout(240000);
     const personalizePage = new PersonalizePage(page, 'personalize_5_locations_bva');

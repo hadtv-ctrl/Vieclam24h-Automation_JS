@@ -3,10 +3,10 @@ const chopWebData = require('../../../data/chopWebData.json');
 const { ChopWebEntryPage } = require('../../../pages/desktop/ChopWebEntryPage');
 const { setJobGoalByApi, getChopPromptConfigByApi } = require('../../../core/utils/chopWebApiHelper');
 
-test.describe('Feature: Câu mẫu Chớp Web hiển thị theo cấu hình admin @chatbot @desktop @e2e @REQ-007', () => {
+test.describe('Feature: Câu mẫu Chớp Web hiển thị theo cấu hình admin @chatbot @desktop @e2e @REQ-007 @deep', () => {
   test.setTimeout(180000);
 
-  test('TC-107 - AC-027 Khách vãng lai thấy 3 câu mẫu đầu của cấu hình ở floating panel, dialog Hỏi Chớp và dropdown tìm kiếm', async ({ page }, testInfo) => {
+  test('TC-107 - AC-027 Khách vãng lai thấy 3 câu mẫu đầu của cấu hình ở floating panel, dialog Hỏi Chớp và dropdown tìm kiếm @guest @no-auth', async ({ page }, testInfo) => {
     const chopWeb = new ChopWebEntryPage(page, 'chop_web_cau_mau_guest');
     testInfo.annotations.push({ type: 'Precondition', description: 'Khách vãng lai truy cập trang chủ (Chưa đăng nhập)' });
 
@@ -46,7 +46,7 @@ test.describe('Feature: Câu mẫu Chớp Web hiển thị theo cấu hình admi
     });
   });
 
-  test('TC-108 - AC-028 Khách chọn câu mẫu ở floating panel, gửi và đăng nhập thì Chớp nhận đúng câu đã chọn', async ({ page, workerUserData }, testInfo) => {
+  test('TC-108 - AC-028 Khách chọn câu mẫu ở floating panel, gửi và đăng nhập thì Chớp nhận đúng câu đã chọn @auth', async ({ page, workerUserData }, testInfo) => {
     const chopWeb = new ChopWebEntryPage(page, 'chop_web_cau_mau_send');
     testInfo.annotations.push({
       type: 'Precondition',
@@ -79,7 +79,7 @@ test.describe('Feature: Câu mẫu Chớp Web hiển thị theo cấu hình admi
     });
   });
 
-  test('TC-109 - AC-029 Ứng viên có job goal không có mức lương thấy chip lương lấy câu salary_min đầu tiên của cấu hình', async ({ page, workerUserData }, testInfo) => {
+  test('TC-109 - AC-029 Ứng viên có job goal không có mức lương thấy chip lương lấy câu salary_min đầu tiên của cấu hình @auth', async ({ page, workerUserData }, testInfo) => {
     const chopWeb = new ChopWebEntryPage(page, 'chop_web_cau_mau_fallback');
     testInfo.annotations.push({
       type: 'Precondition',

@@ -1,7 +1,7 @@
 const { test, expect } = require('../../../core/fixtures/baseTest');
 const { UserProfilePage } = require('../../../pages/desktop/UserProfilePage');
 
-test.describe('Feature: Trợ lý AI hoàn thiện nội dung hồ sơ @auth @profile @ai @desktop @e2e @REQ-006', () => {
+test.describe('Feature: Trợ lý AI hoàn thiện nội dung hồ sơ @auth @profile @ai @desktop @e2e @REQ-006 @deep', () => {
   let userProfilePage;
 
   test('TC-048 - AC-020 AC-021: Kiểm thử tương tác trợ lý AI hoàn thiện hồ sơ', async ({

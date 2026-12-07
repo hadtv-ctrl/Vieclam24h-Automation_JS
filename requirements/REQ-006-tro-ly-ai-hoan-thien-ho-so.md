@@ -53,6 +53,16 @@ Giọng văn quan sát được trong dữ liệu test: Chuyên nghiệp, Thuy�
 - Ràng buộc quan sát được: AI tạo mô tả dựa trên các trường đã điền, nên các trường đó phải có trước.
 - Nguồn: tests/e2e/desktop/profile_ai_writing-bdd.spec.js, tests/e2e/mobile-web/profile_ai_writing-bdd.mobile.spec.js
 
+### AC-125 — Dịch vụ AI lỗi hoặc timeout không làm mất nội dung
+
+**Given** tôi đang mở form Giới thiệu bản thân với một đoạn nội dung
+**When** tôi yêu cầu AI viết lại nhưng dịch vụ AI lỗi hoặc quá thời gian
+**Then** hệ thống hiển thị thông báo lỗi thân thiện
+**And** nội dung gốc được giữ nguyên
+
+- Trạng thái: Needs confirmation — wording thông báo lỗi.
+- Test case: TC-251 (bổ sung 2026-12-04, chưa automation).
+
 ## Nghiệp vụ và độ phủ Automation
 
 | Nhánh nghiệp vụ | Tình trạng | Test Case / Ghi chú |
@@ -60,8 +70,8 @@ Giọng văn quan sát được trong dữ liệu test: Chuyên nghiệp, Thuy�
 | Viết lại giới thiệu bản thân bằng AI đa giọng văn | **Đã phủ** | TC-017 (tests/e2e/desktop/profile_ai_writing-bdd.spec.js) |
 | Tạo mô tả kinh nghiệm bằng AI từ thông tin điền sẵn | **Đã phủ** | TC-018 (tests/e2e/desktop/profile_ai_writing-bdd.spec.js) |
 | Kiểm thử tương tác trợ lý AI hoàn thiện hồ sơ | **Đã phủ** | TC-052 (tests/e2e/desktop/kiem-thu-tuong-tac-tro-ly-ai-hoan-thien-ho-so.spec.js) |
-| Dịch vụ AI lỗi hoặc timeout | Chưa phủ | Kiểm tra hiển thị popup báo lỗi khi API AI gián đoạn |
-| Hoàn tác bản AI viết lại về nội dung gốc | Chưa phủ | Kiểm tra nút hoàn tác/undo trên form |
+| Dịch vụ AI lỗi hoặc timeout | Có test case, chưa automation | TC-251 (AC-125) — Kiểm tra hiển thị popup báo lỗi khi API AI gián đoạn |
+| Hoàn tác bản AI viết lại về nội dung gốc | Có test case, chưa automation | TC-252 — Kiểm tra nút hoàn tác/undo trên form |
 
 ## Open questions
 

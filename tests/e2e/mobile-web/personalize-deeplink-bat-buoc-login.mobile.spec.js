@@ -1,7 +1,7 @@
 const { test, expect } = require('../../../core/fixtures/mobileWebTest');
 const { MobilePersonalizePage } = require('../../../pages/mobile-web/MobilePersonalizePage');
 
-test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @guest @no-auth @personalize @deeplink @mobile @e2e @REQ-008', () => {
+test.describe('Mobile Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @guest @no-auth @personalize @deeplink @mobile @e2e @REQ-008 @deep', () => {
   test('TC-104 - AC-023: Khách vãng lai truy cập deep link Personalized Page bắt buộc đăng nhập trên mobile web', async ({ page }, testInfo) => {
     test.setTimeout(120000);
     const personalizePage = new MobilePersonalizePage(page, 'mobile_personalize_deeplink_auth');

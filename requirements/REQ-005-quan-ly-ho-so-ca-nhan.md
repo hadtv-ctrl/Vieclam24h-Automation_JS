@@ -153,6 +153,24 @@ Việc cho phép nhà tuyển dụng tìm thấy hồ sơ là một hành độn
 - Bộ đếm chuyển màu đỏ và có thông báo "Bạn đã thêm đủ 20 kỹ năng rồi nhé!" — chỉ kiểm thủ công (kiểm tra thị giác).
 - Nguồn: tests/e2e/desktop/goi-y-ky-nang-ai-js-8837.spec.js
 
+### AC-123 — Sửa và xoá một mục hồ sơ đã lưu
+
+**Given** hồ sơ của tôi đã có mục Kinh nghiệm làm việc / Học vấn
+**When** tôi sửa hoặc xoá mục đó
+**Then** thay đổi được lưu, tải lại trang vẫn đúng và không sinh bản ghi trùng
+
+- Trạng thái: Inferred — suy ra từ AC-018 (mỗi mục là form độc lập).
+- Test case: TC-248, TC-249 (bổ sung 2026-12-04, chưa automation).
+
+### AC-124 — Tắt cho phép nhà tuyển dụng tìm kiếm hồ sơ
+
+**Given** hồ sơ đang được cho phép tìm kiếm
+**When** tôi tắt toggle cho phép tìm kiếm
+**Then** trạng thái tắt được lưu và hồ sơ không còn công khai cho nhà tuyển dụng
+
+- Trạng thái: Needs confirmation — có cần xác minh khi tắt không.
+- Test case: TC-250 (bổ sung 2026-12-04, chưa automation).
+
 ## Nghiệp vụ và độ phủ Automation
 
 | Nhánh nghiệp vụ | Tình trạng | Test Case / Ghi chú |
@@ -160,11 +178,11 @@ Việc cho phép nhà tuyển dụng tìm thấy hồ sơ là một hành độn
 | Hoàn thiện hồ sơ qua chuyển đổi CV | **Đã phủ** | TC-037 (tests/e2e/desktop/hoan-thien-ho-so-chuyen-doi-cv.spec.js) |
 | Xác minh OTP kích hoạt tìm kiếm hồ sơ | **Đã phủ** | TC-038 (tests/e2e/desktop/xac-minh-otp-tim-kiem-ho-so.spec.js) |
 | Chu trình bảo mật OTP (Email & SĐT) kích hoạt hồ sơ | **Đã phủ** | TC-048 (tests/e2e/desktop/kiem-thu-chu-trinh-xac-minh-bao-mat-otp-email-sdt-khi-kich-h.spec.js) |
-| Sửa và xóa một mục hồ sơ đã lưu | Chưa phủ | Kiểm tra chỉnh sửa/xóa các bản ghi kinh nghiệm, học vấn |
+| Sửa và xóa một mục hồ sơ đã lưu | Có test case, chưa automation | TC-248, TC-249 (AC-123) — Kiểm tra chỉnh sửa/xóa các bản ghi kinh nghiệm, học vấn |
 | Chuẩn hóa kỹ năng — ẩn nút Thêm khi trùng thư viện (JS-8828) | **Đã phủ** | TC-170 (Desktop), TC-171 (Mobile Web) |
 | AI gợi ý kỹ năng theo job title — hiển thị, chọn, chip trùng, giới hạn 20 (JS-8837) | **Đã phủ** | TC-175 → TC-179 (Desktop), TC-180, TC-181 (Mobile Web) |
 | AI gợi ý kỹ năng trong luồng Ứng tuyển với hồ sơ (JS-8837) | Chưa phủ | Đã kiểm thủ công 2026-11-10; thuộc REQ-003 |
-| Tắt lại cho phép tìm kiếm hồ sơ | Chưa phủ | Kiểm tra trạng thái hồ sơ khi tắt toggle tìm kiếm |
+| Tắt lại cho phép tìm kiếm hồ sơ | Có test case, chưa automation | TC-250 (AC-124) — Kiểm tra trạng thái hồ sơ khi tắt toggle tìm kiếm |
 
 ## Open questions
 

@@ -39,8 +39,9 @@ test.describe('Feature: Đăng ký tài khoản người tìm việc bằng Số
     });
 
     await test.step('And [2] Người dùng có thể yêu cầu gửi lại mã và màn hình OTP vẫn hoạt động', async () => {
-      if (await loginPopup.resendOtpBtn.isVisible().catch(() => false)) {
-        await loginPopup.clickResendOtp().catch(() => null);
+      // Nút "Gửi lại" chỉ hiện sau khi hết đếm ngược; khi đã hiện thì bấm phải thành công, không nuốt lỗi.
+      if (await loginPopup.resendOtpBtn.isVisible()) {
+        await loginPopup.clickResendOtp();
       }
       await expect(loginPopup.otpInputs.first()).toBeVisible();
       await loginPopup.capture('otp_input_still_active');

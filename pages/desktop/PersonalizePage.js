@@ -117,6 +117,8 @@ class PersonalizePage extends BasePage {
   async reachMiniOnboardingFirstStep(phone, otp, fullName) { return this.onboardingHelper.reachMiniOnboardingFirstStep(phone, otp, fullName); }
   async deselectLocation(btnName = 'Cần Thơ', options = {}) { return this.onboardingHelper.toggleLocation(btnName, 'location_deselected', options); }
   async selectSingleLocation(btnName = 'Cần Thơ', options = {}) { return this.onboardingHelper.toggleLocation(btnName, 'location_selected', options); }
+  /** Bấm "Tiếp theo" của Mini-Onboarding qua UiActions (chờ nút enabled thay vì force click). */
+  async clickTiepTheo() { return this.actions.click(this.tiepTheoBtn); }
 
   // --- PersonalizeRecordedFlowHelper (personalize/PersonalizeRecordedFlowHelper.js) ---
   async setupInitialCriteria(options) { return this.recordedFlowHelper.setupInitialCriteria(options); }

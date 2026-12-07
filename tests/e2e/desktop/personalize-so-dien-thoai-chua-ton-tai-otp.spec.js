@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/baseTest');
 const { PersonalizePage } = require('../../../pages/desktop/PersonalizePage');
 const { generateRandomVNPhone } = require('../../../core/utils/commonUtils');
 
-test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @guest @no-auth @personalize @desktop @e2e @REQ-008', () => {
+test.describe('Feature: Cá nhân hóa tiêu chí tìm việc & gợi ý việc làm phù hợp @guest @no-auth @personalize @desktop @e2e @REQ-008 @deep', () => {
   test('TC-100 - AC-023 Số điện thoại chưa tồn tại chuyển hướng sang luồng xác thực OTP và hiển thị popup thêm thông tin Họ tên / Email', async ({ page }, testInfo) => {
     const personalizePage = new PersonalizePage(page, 'personalize_phone_not_exist_otp');
     test.setTimeout(180000);

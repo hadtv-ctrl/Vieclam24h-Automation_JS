@@ -2,7 +2,7 @@ const { test, expect } = require('../../../core/fixtures/mobileWebTest');
 const { MobileChopWebEntryPage } = require('../../../pages/mobile-web/MobileChopWebEntryPage');
 const { getChopPromptConfigByApi } = require('../../../core/utils/chopWebApiHelper');
 
-test.describe('Mobile Feature: Câu mẫu Chớp Web hiển thị theo cấu hình admin @chatbot @mobile @e2e @REQ-007', () => {
+test.describe('Mobile Feature: Câu mẫu Chớp Web hiển thị theo cấu hình admin @chatbot @mobile @e2e @REQ-007 @guest @no-auth @deep', () => {
   test.setTimeout(180000);
 
   test('TC-107 - AC-027 Khách vãng lai trên Mobile Web thấy 3 câu mẫu đầu của cấu hình ở floating panel, dialog Hỏi Chớp và dropdown tìm kiếm', async ({ page }, testInfo) => {
