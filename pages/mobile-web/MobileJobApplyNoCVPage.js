@@ -56,6 +56,8 @@ class MobileJobApplyNoCVPage extends JobApplyNoCVPage {
       }
     }
 
+    await this.ensureDistrictsSelected(data);
+
     // Một số tin bắt buộc Giới tính ("Vui lòng chọn giới tính"); không có <input type=radio>:
     // <label><i class="svicon-circle|svicon-circle-dot-s"/><span>Nam</span></label> — icon dot = đã chọn
     if (data.gender) {
@@ -74,6 +76,26 @@ class MobileJobApplyNoCVPage extends JobApplyNoCVPage {
         }).toPass({ timeout: 15000 });
       }
     }
+  }
+
+  /**
+   * Dự phòng chọn quận: bản desktop mở dropdown bằng mouse.click theo toạ độ, trên Chrome Android
+   * thật cú click đó có thể không mở được menu → ô vẫn "Chọn quận" và form báo thiếu quận.
+   */
+  async ensureDistrictsSelected(data) {
+    const districts = (data.districts || (data.district ? [data.district] : [])).map((d) => String(d || '').trim()).filter(Boolean);
+    if (!districts.length || !(await this.txtDistrict.isVisible().catch(() => false))) return;
+    try {
+      await this.txtDistrict.scrollIntoViewIfNeeded();
+      await this.txtDistrict.click();
+      for (const name of districts) {
+        const option = this.page.getByText(name, { exact: true }).filter({ visible: true }).last();
+        await option.click({ timeout: 10000 });
+      }
+    } catch (err) {
+      console.log('Mobile district fallback notice:', err.message);
+    }
+    await this.closeActiveDropdownIfAny();
   }
 
   /**
