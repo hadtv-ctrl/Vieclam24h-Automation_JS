@@ -13,8 +13,8 @@
 | TC-042 | AC-008 AC-009 | Hồ sơ trực tuyến chưa hoàn thiện bị chặn nộp, nộp bằng CV thành công không cần đủ 7 mục hồ sơ | P2 | Có | tests/e2e/desktop/kiem-thu-chu-trinh-xac-thuc-otp-va-dieu-kien-hoan-thien-ho-so.spec.js |
 | TC-043 | AC-011 | Kiểm thử quy tắc kiểm soát tần suất nộp lại hồ sơ cho cùng một công việc (chặn nộp lại trong ngày, mở khóa khi sang ngày mới) | P2 | Có | tests/e2e/desktop/kiem-thu-quy-tac-kiem-soat-tan-suat-nop-lai-ho-so-cho-cung-mot-cong-viec.spec.js |
 | TC-044 | AC-010 | Nộp hồ sơ hàng loạt (Bulk Apply) kèm các điều kiện biên | P2 | Có | tests/e2e/desktop/nop-ho-so-hang-loat-bulk-apply.spec.js |
-| TC-217 | AC-101 | Không cho ứng tuyển việc làm đã hết hạn hoặc đã đóng (desktop) | P1 | Chưa | — |
-| TC-218 | AC-102 | Huỷ / thu hồi đơn ứng tuyển đã nộp (desktop) | P2 | Chưa | — |
+| TC-244 | AC-121 | Không cho ứng tuyển việc làm đã hết hạn hoặc đã đóng (desktop) | P1 | Chưa | — |
+| TC-245 | AC-122 | Huỷ / thu hồi đơn ứng tuyển đã nộp (desktop) | P2 | Chưa | — |
 
 
 ## Chi tiết
@@ -142,9 +142,9 @@
 
 Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
 
-### TC-217 — Không cho ứng tuyển việc làm đã hết hạn hoặc đã đóng
+### TC-244 — Không cho ứng tuyển việc làm đã hết hạn hoặc đã đóng
 
-- **AC:** AC-101 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Negative / State
+- **AC:** AC-121 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Negative / State
 - **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
 - **Tiền điều kiện:** Đã đăng nhập; có một tin tuyển dụng đã hết hạn nộp hoặc nhà tuyển dụng đã đóng tin
 - **Dữ liệu kiểm thử:** URL tin hết hạn lấy từ admin ERP hoặc tin test tự đóng
@@ -156,9 +156,9 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Tìm nút "Ứng tuyển ngay" | Nút bị ẩn hoặc vô hiệu hoá; không mở được form ứng tuyển |
 | 3 | Gọi lại luồng nộp từ link ứng tuyển trực tiếp (nếu có) | Hệ thống từ chối, không tạo đơn trong Việc làm đã ứng tuyển |
 
-### TC-218 — Huỷ / thu hồi đơn ứng tuyển đã nộp
+### TC-245 — Huỷ / thu hồi đơn ứng tuyển đã nộp
 
-- **AC:** AC-102 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** State transition
+- **AC:** AC-122 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** State transition
 - **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
 - **Tiền điều kiện:** Đã đăng nhập và có ít nhất 1 đơn trong Việc làm đã ứng tuyển
 - **Dữ liệu kiểm thử:** Đơn vừa nộp bằng CV

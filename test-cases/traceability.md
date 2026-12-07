@@ -9,7 +9,7 @@ Sinh lại bằng máy:
 
 ## Tổng quan
 
-Cập nhật 2026-12-04: thêm TC-212…TC-241 (30 test case chưa automation) và AC-101…AC-108 cho các nhánh "Chưa phủ".
+Cập nhật 2026-12-04: thêm TC-239…TC-268 (30 test case chưa automation) và AC-121…AC-128 cho các nhánh "Chưa phủ".
 
 | Requirement | Chủ đề | Số AC | Số TC | Số spec |
 |---|---|---|---|---|
@@ -152,36 +152,36 @@ AC-011 thuộc REQ-003 nhưng cũng được phủ bởi các test case của RE
 | TC-160 | REQ-009 | AC-060 | Desktop | P0 | Có | tests/e2e/desktop/job_near_me_radius_filter-bdd.spec.js |
 | TC-161 | REQ-009 | AC-061 | Desktop | P1 | Có | tests/e2e/desktop/job_near_me_radius_filter-bdd.spec.js |
 | TC-162 | REQ-009 | AC-062 | Mobile web | P1 | Có | tests/e2e/mobile-web/job_near_me_radius_filter-bdd.mobile.spec.js |
-| TC-212 | REQ-001 | AC-002 | Desktop | P1 | Chưa | — |
-| TC-213 | REQ-002 | AC-007 | Desktop | P0 | Chưa | — |
-| TC-214 | REQ-002 | AC-006 | Desktop | P2 | Chưa | — |
-| TC-215 | REQ-002 | AC-006 | Desktop | P2 | Chưa | — |
-| TC-216 | REQ-002 | AC-006 | Desktop | P1 | Chưa | — |
-| TC-217 | REQ-003 | AC-101 | Desktop | P1 | Chưa | — |
-| TC-218 | REQ-003 | AC-102 | Desktop | P2 | Chưa | — |
-| TC-219 | REQ-004 | AC-108 | Desktop | P1 | Chưa | — |
-| TC-220 | REQ-004 | AC-012 | Desktop | P2 | Chưa | — |
-| TC-221 | REQ-005 | AC-103 | Desktop | P1 | Chưa | — |
-| TC-222 | REQ-005 | AC-103 | Desktop | P1 | Chưa | — |
-| TC-223 | REQ-005 | AC-104 | Desktop | P2 | Chưa | — |
-| TC-224 | REQ-006 | AC-105 | Desktop | P1 | Chưa | — |
-| TC-225 | REQ-006 | AC-020 | Desktop | P2 | Chưa | — |
-| TC-226 | REQ-007 | AC-106 | Desktop | P1 | Chưa | — |
-| TC-227 | REQ-007 | AC-107 | Desktop | P1 | Chưa | — |
-| TC-228 | REQ-008 | AC-023 | Desktop | P1 | Chưa | — |
-| TC-229 | REQ-008 | AC-023 | Desktop | P1 | Chưa | — |
-| TC-230 | REQ-008 | AC-023 | Mobile web | P2 | Chưa | — |
-| TC-231 | REQ-008 | AC-023 | Desktop | P2 | Chưa | — |
-| TC-232 | REQ-008 | AC-023 | Desktop | P2 | Chưa | — |
-| TC-233 | REQ-008 | AC-023 | Desktop | P2 | Chưa | — |
-| TC-234 | REQ-008 | AC-024 | Desktop | P1 | Chưa | — |
-| TC-235 | REQ-008 | AC-024 | Desktop | P3 | Chưa | — |
-| TC-236 | REQ-008 | AC-025 | Desktop | P1 | Chưa | — |
-| TC-237 | REQ-008 | AC-025 | Desktop | P1 | Chưa | — |
-| TC-238 | REQ-008 | AC-026 | Desktop | P2 | Chưa | — |
-| TC-239 | REQ-009 | AC-061 | Desktop | P2 | Chưa | — |
-| TC-240 | REQ-009 | AC-061 | Desktop | P2 | Chưa | — |
-| TC-241 | REQ-009 | AC-062 | Mobile web | P1 | Chưa | — |
+| TC-239 | REQ-001 | AC-002 | Desktop | P1 | Chưa | — |
+| TC-240 | REQ-002 | AC-007 | Desktop | P0 | Chưa | — |
+| TC-241 | REQ-002 | AC-006 | Desktop | P2 | Chưa | — |
+| TC-242 | REQ-002 | AC-006 | Desktop | P2 | Chưa | — |
+| TC-243 | REQ-002 | AC-006 | Desktop | P1 | Chưa | — |
+| TC-244 | REQ-003 | AC-121 | Desktop | P1 | Chưa | — |
+| TC-245 | REQ-003 | AC-122 | Desktop | P2 | Chưa | — |
+| TC-246 | REQ-004 | AC-128 | Desktop | P1 | Chưa | — |
+| TC-247 | REQ-004 | AC-012 | Desktop | P2 | Chưa | — |
+| TC-248 | REQ-005 | AC-123 | Desktop | P1 | Chưa | — |
+| TC-249 | REQ-005 | AC-123 | Desktop | P1 | Chưa | — |
+| TC-250 | REQ-005 | AC-124 | Desktop | P2 | Chưa | — |
+| TC-251 | REQ-006 | AC-125 | Desktop | P1 | Chưa | — |
+| TC-252 | REQ-006 | AC-020 | Desktop | P2 | Chưa | — |
+| TC-253 | REQ-007 | AC-126 | Desktop | P1 | Chưa | — |
+| TC-254 | REQ-007 | AC-127 | Desktop | P1 | Chưa | — |
+| TC-255 | REQ-008 | AC-023 | Desktop | P1 | Chưa | — |
+| TC-256 | REQ-008 | AC-023 | Desktop | P1 | Chưa | — |
+| TC-257 | REQ-008 | AC-023 | Mobile web | P2 | Chưa | — |
+| TC-258 | REQ-008 | AC-023 | Desktop | P2 | Chưa | — |
+| TC-259 | REQ-008 | AC-023 | Desktop | P2 | Chưa | — |
+| TC-260 | REQ-008 | AC-023 | Desktop | P2 | Chưa | — |
+| TC-261 | REQ-008 | AC-024 | Desktop | P1 | Chưa | — |
+| TC-262 | REQ-008 | AC-024 | Desktop | P3 | Chưa | — |
+| TC-263 | REQ-008 | AC-025 | Desktop | P1 | Chưa | — |
+| TC-264 | REQ-008 | AC-025 | Desktop | P1 | Chưa | — |
+| TC-265 | REQ-008 | AC-026 | Desktop | P2 | Chưa | — |
+| TC-266 | REQ-009 | AC-061 | Desktop | P2 | Chưa | — |
+| TC-267 | REQ-009 | AC-061 | Desktop | P2 | Chưa | — |
+| TC-268 | REQ-009 | AC-062 | Mobile web | P1 | Chưa | — |
 
 ## Chất lượng bằng chứng của từng test case
 

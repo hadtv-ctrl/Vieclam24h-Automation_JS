@@ -21,9 +21,9 @@
 | TC-179 | AC-077 | AI gợi ý kỹ năng: chạm 20/20 vẫn hiện gợi ý nhưng không thêm được, mở lại khi đủ 20 thì không còn gợi ý trên desktop | P1 | Có | tests/e2e/desktop/goi-y-ky-nang-ai-js-8837.spec.js |
 | TC-180 | AC-074 | AI gợi ý kỹ năng: có job title thì hiện khu vực gợi ý, tối đa 5 chip đúng thứ tự trên mobile web | P1 | Có | tests/e2e/mobile-web/goi-y-ky-nang-ai-js-8837.mobile.spec.js |
 | TC-181 | AC-075 | AI gợi ý kỹ năng: chọn chip thì skill lên đầu, chip kế bù chỗ, lưu được vào hồ sơ trên mobile web | P1 | Có | tests/e2e/mobile-web/goi-y-ky-nang-ai-js-8837.mobile.spec.js |
-| TC-221 | AC-103 | Sửa một mục Kinh nghiệm làm việc đã lưu (desktop) | P1 | Chưa | — |
-| TC-222 | AC-103 | Xoá một mục Học vấn đã lưu (desktop) | P1 | Chưa | — |
-| TC-223 | AC-104 | Tắt lại cho phép nhà tuyển dụng tìm kiếm hồ sơ (desktop) | P2 | Chưa | — |
+| TC-248 | AC-123 | Sửa một mục Kinh nghiệm làm việc đã lưu (desktop) | P1 | Chưa | — |
+| TC-249 | AC-123 | Xoá một mục Học vấn đã lưu (desktop) | P1 | Chưa | — |
+| TC-250 | AC-124 | Tắt lại cho phép nhà tuyển dụng tìm kiếm hồ sơ (desktop) | P2 | Chưa | — |
 
 
 ## Chi tiết
@@ -147,9 +147,9 @@
 
 Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
 
-### TC-221 — Sửa một mục Kinh nghiệm làm việc đã lưu
+### TC-248 — Sửa một mục Kinh nghiệm làm việc đã lưu
 
-- **AC:** AC-103 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** CRUD / Data integrity
+- **AC:** AC-123 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** CRUD / Data integrity
 - **Automation:** Chưa | **Trạng thái expected:** Inferred
 - **Tiền điều kiện:** Đã đăng nhập, hồ sơ có sẵn 1 mục Kinh nghiệm làm việc (tạo trong setup)
 - **Dữ liệu kiểm thử:** Chức danh/công ty mới khác giá trị cũ
@@ -160,9 +160,9 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Đổi chức danh, công ty và lưu | Form đóng, mục hiển thị giá trị mới |
 | 3 | Tải lại trang | Giá trị mới vẫn còn, không sinh bản ghi trùng |
 
-### TC-222 — Xoá một mục Học vấn đã lưu
+### TC-249 — Xoá một mục Học vấn đã lưu
 
-- **AC:** AC-103 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** CRUD / Data integrity
+- **AC:** AC-123 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** CRUD / Data integrity
 - **Automation:** Chưa | **Trạng thái expected:** Inferred
 - **Tiền điều kiện:** Đã đăng nhập, hồ sơ có sẵn 1 mục Học vấn
 - **Dữ liệu kiểm thử:** —
@@ -173,9 +173,9 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Xác nhận xoá | Mục biến mất khỏi hồ sơ |
 | 3 | Tải lại trang | Mục không xuất hiện lại; điểm hoàn thiện hồ sơ cập nhật nếu có |
 
-### TC-223 — Tắt lại cho phép nhà tuyển dụng tìm kiếm hồ sơ
+### TC-250 — Tắt lại cho phép nhà tuyển dụng tìm kiếm hồ sơ
 
-- **AC:** AC-104 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** State transition / Quyền riêng tư
+- **AC:** AC-124 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** State transition / Quyền riêng tư
 - **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
 - **Tiền điều kiện:** Đã đăng nhập, hồ sơ đang ở trạng thái cho phép tìm kiếm (đã qua TC-047)
 - **Dữ liệu kiểm thử:** —

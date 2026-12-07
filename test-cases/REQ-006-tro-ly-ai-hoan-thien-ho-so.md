@@ -7,8 +7,8 @@
 | TC-023 | AC-020 AC-021 | Viết lại giới thiệu và tạo mô tả kinh nghiệm bằng AI trên desktop | P2 | Có | tests/e2e/desktop/profile_ai_writing-bdd.spec.js |
 | TC-024 | AC-020 AC-021 | Viết lại giới thiệu và tạo mô tả kinh nghiệm bằng AI trên mobile web | P2 | Có | tests/e2e/mobile-web/profile_ai_writing-bdd.mobile.spec.js |
 | TC-048 | AC-020 AC-021 | Kiểm thử tương tác trợ lý AI hoàn thiện hồ sơ (chuyển đổi giọng văn, áp dụng/từ chối nội dung, tạo mô tả từ trường trống và xử lý sự cố lỗi) | P2 | Có | tests/e2e/desktop/kiem-thu-tuong-tac-tro-ly-ai-hoan-thien-ho-so.spec.js |
-| TC-224 | AC-105 | Dịch vụ AI lỗi hoặc timeout khi viết lại Giới thiệu bản thân (desktop) | P1 | Chưa | — |
-| TC-225 | AC-020 | Hoàn tác bản AI viết lại về nội dung gốc (desktop) | P2 | Chưa | — |
+| TC-251 | AC-125 | Dịch vụ AI lỗi hoặc timeout khi viết lại Giới thiệu bản thân (desktop) | P1 | Chưa | — |
+| TC-252 | AC-020 | Hoàn tác bản AI viết lại về nội dung gốc (desktop) | P2 | Chưa | — |
 
 
 ## Chi tiết
@@ -59,9 +59,9 @@
 
 Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
 
-### TC-224 — Dịch vụ AI lỗi hoặc timeout khi viết lại Giới thiệu bản thân
+### TC-251 — Dịch vụ AI lỗi hoặc timeout khi viết lại Giới thiệu bản thân
 
-- **AC:** AC-105 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Fault injection
+- **AC:** AC-125 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Fault injection
 - **Automation:** Chưa | **Trạng thái expected:** Needs confirmation
 - **Tiền điều kiện:** Đã đăng nhập, mở form Giới thiệu bản thân, đã nhập đoạn gốc
 - **Dữ liệu kiểm thử:** Chặn API AI bằng route trả 500 / không phản hồi (mock trong test)
@@ -73,7 +73,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Quan sát nội dung ô giới thiệu | Nội dung gốc giữ nguyên, không bị xoá hoặc thay bằng rỗng |
 | 3 | Bỏ chặn API và thử lại | AI viết lại thành công như AC-020 |
 
-### TC-225 — Hoàn tác bản AI viết lại về nội dung gốc
+### TC-252 — Hoàn tác bản AI viết lại về nội dung gốc
 
 - **AC:** AC-020 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** State transition
 - **Automation:** Chưa | **Trạng thái expected:** Needs confirmation

@@ -20,7 +20,7 @@
 | TC-034 | AC-001 | Kiểm tra báo lỗi khi nhập email sai định dạng | P1 | Có | tests/e2e/desktop/kiem-tra-bao-loi-khi-nhap-email-sai-dinh-dang.spec.js |
 | TC-039 | AC-002 | Bấm gửi lại mã OTP khi đăng ký bằng số điện thoại | P2 | Có | tests/e2e/desktop/gui-lai-ma-otp-dang-ky.spec.js |
 | TC-040 | AC-001 AC-002 | Kiểm thử chuỗi giá trị biên, tính hợp lệ dữ liệu và xác thực đăng ký tài khoản (SĐT sai định dạng/đã tồn tại/mới, Email tùy chọn, OTP môi trường test) | P2 | Có | tests/e2e/desktop/kiem-thu-chuoi-gia-tri-bien-tinh-hop-le-du-lieu-va-xac-thuc.spec.js |
-| TC-212 | AC-002 | Từ chối popup Consent (bấm "Để sau") khi đăng ký bằng SĐT (desktop) | P1 | Chưa | — |
+| TC-239 | AC-002 | Từ chối popup Consent (bấm "Để sau") khi đăng ký bằng SĐT (desktop) | P1 | Chưa | — |
 
 
 ## Chi tiết
@@ -236,7 +236,7 @@ Các test case dưới đây **chưa được viết thành tài liệu chính t
 
 Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
 
-### TC-212 — Từ chối popup Consent (bấm "Để sau") khi đăng ký bằng SĐT
+### TC-239 — Từ chối popup Consent (bấm "Để sau") khi đăng ký bằng SĐT
 
 - **AC:** AC-002 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** State transition / Negative
 - **Automation:** Chưa | **Trạng thái expected:** Needs confirmation

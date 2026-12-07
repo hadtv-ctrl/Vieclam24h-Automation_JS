@@ -88,7 +88,7 @@ Sau khi tạo tài khoản, hệ thống yêu cầu người dùng chấp thuậ
 | Mật khẩu thiếu chữ cái | **Đã phủ** | TC-029 (tests/e2e/desktop/kiem-tra-that-bai-khi-mat-khau-chi-chua-chu-so-thieu-chu-cai.spec.js) |
 | Email sai định dạng | **Đã phủ** | TC-034 (tests/e2e/desktop/kiem-tra-bao-loi-khi-nhap-email-sai-dinh-dang.spec.js) |
 | Bỏ trống trường SĐT tùy chọn | **Đã phủ** | TC-026, TC-030 (tests/e2e/desktop/xac-nhan-thanh-cong-khi-bo-trong-so-dien-thoai-truong-tuy-ch.spec.js) |
-| Từ chối consent (Bấm Để sau) | Có test case, chưa automation | TC-212 — Cần bổ sung spec kiểm tra điều hướng khi bấm "Để sau" ở popup Consent |
+| Từ chối consent (Bấm Để sau) | Có test case, chưa automation | TC-239 — Cần bổ sung spec kiểm tra điều hướng khi bấm "Để sau" ở popup Consent |
 
 ## Open questions
 

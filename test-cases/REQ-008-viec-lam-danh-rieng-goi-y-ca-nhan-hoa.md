@@ -16,17 +16,17 @@
 | TC-104 | AC-023 | Khách vãng lai truy cập deep link Personalized Page bắt buộc đăng nhập | P0 | Có | tests/e2e/desktop/personalize-deeplink-bat-buoc-login.spec.js<br>tests/e2e/mobile-web/personalize-deeplink-bat-buoc-login.mobile.spec.js |
 | TC-105 | AC-023 | Kiểm tra cấu hình SEO Metadata và Open Graph tags trên Personalized Page | P2 | Không | - |
 | TC-106 | AC-024 | Thiết lập Mini-Onboarding 3 bước trực tiếp từ URL Personalized Page | P1 | Có | tests/e2e/desktop/personalize-onboarding-truc-tiep-tren-trang.spec.js<br>tests/e2e/mobile-web/personalize-onboarding-truc-tiep-tren-trang.mobile.spec.js |
-| TC-228 | AC-023 | Trang chủ khách vãng lai: 4 banner tĩnh khi chưa có behavior, ≥3 job gợi ý thì hiện tối đa 9 job card (US-01) (desktop) | P1 | Chưa | — |
-| TC-229 | AC-023 | Trang chủ đã đăng nhập: tiêu đề "Việc làm dành riêng cho {Tên user}" và điều hướng theo Job Goal (US-02) (desktop) | P1 | Chưa | — |
-| TC-230 | AC-023 | Mobile web: tiêu đề section luôn là "Việc làm dành riêng cho bạn" (US-02 tiêu chí 2.5) (mobile web) | P2 | Chưa | — |
-| TC-231 | AC-023 | Toast gợi ý khám phá hiện khi cuộn khuất header, tự ẩn khi card đầu chạm viewport, 1 lần/phiên (US-03) (desktop) | P2 | Chưa | — |
-| TC-232 | AC-023 | CTA ở section "Việc làm dành riêng cho bạn" trang Search dẫn về Personalized page (US-04) (desktop) | P2 | Chưa | — |
-| TC-233 | AC-023 | Entry point mới ở menu "Việc làm" và menu dưới Avatar (US-11) (desktop) | P2 | Chưa | — |
-| TC-234 | AC-024 | Thoát giữa chừng Mini-onboarding, lần sau vào thẳng danh sách việc (lưu nháp tức thì, tiêu chí 7.2) (desktop) | P1 | Chưa | — |
-| TC-235 | AC-024 | Chuyển bước Mini-onboarding không reload trang và tiêu đề dynamic loop (tiêu chí 12.6, 12.7) (desktop) | P3 | Chưa | — |
-| TC-236 | AC-025 | Personalized page hiển thị 30 job card mỗi trang và phân trang chuẩn (US-08) (desktop) | P1 | Chưa | — |
-| TC-237 | AC-025 | Ba chế độ sắp xếp Liên quan nhất / Lương cao nhất / Mới nhất (US-09) (desktop) | P1 | Chưa | — |
-| TC-238 | AC-026 | Bỏ qua câu hỏi bổ sung thì section hỏi vẫn hiện lại ở lần tải sau (tiêu chí 8.4) (desktop) | P2 | Chưa | — |
+| TC-255 | AC-023 | Trang chủ khách vãng lai: 4 banner tĩnh khi chưa có behavior, ≥3 job gợi ý thì hiện tối đa 9 job card (US-01) (desktop) | P1 | Chưa | — |
+| TC-256 | AC-023 | Trang chủ đã đăng nhập: tiêu đề "Việc làm dành riêng cho {Tên user}" và điều hướng theo Job Goal (US-02) (desktop) | P1 | Chưa | — |
+| TC-257 | AC-023 | Mobile web: tiêu đề section luôn là "Việc làm dành riêng cho bạn" (US-02 tiêu chí 2.5) (mobile web) | P2 | Chưa | — |
+| TC-258 | AC-023 | Toast gợi ý khám phá hiện khi cuộn khuất header, tự ẩn khi card đầu chạm viewport, 1 lần/phiên (US-03) (desktop) | P2 | Chưa | — |
+| TC-259 | AC-023 | CTA ở section "Việc làm dành riêng cho bạn" trang Search dẫn về Personalized page (US-04) (desktop) | P2 | Chưa | — |
+| TC-260 | AC-023 | Entry point mới ở menu "Việc làm" và menu dưới Avatar (US-11) (desktop) | P2 | Chưa | — |
+| TC-261 | AC-024 | Thoát giữa chừng Mini-onboarding, lần sau vào thẳng danh sách việc (lưu nháp tức thì, tiêu chí 7.2) (desktop) | P1 | Chưa | — |
+| TC-262 | AC-024 | Chuyển bước Mini-onboarding không reload trang và tiêu đề dynamic loop (tiêu chí 12.6, 12.7) (desktop) | P3 | Chưa | — |
+| TC-263 | AC-025 | Personalized page hiển thị 30 job card mỗi trang và phân trang chuẩn (US-08) (desktop) | P1 | Chưa | — |
+| TC-264 | AC-025 | Ba chế độ sắp xếp Liên quan nhất / Lương cao nhất / Mới nhất (US-09) (desktop) | P1 | Chưa | — |
+| TC-265 | AC-026 | Bỏ qua câu hỏi bổ sung thì section hỏi vẫn hiện lại ở lần tải sau (tiêu chí 8.4) (desktop) | P2 | Chưa | — |
 
 
 ## Chi tiết
@@ -226,7 +226,7 @@
 
 Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bước nào đánh dấu **Needs confirmation** thì chưa được viết script cho tới khi PO/BA chốt expected result.
 
-### TC-228 — Trang chủ khách vãng lai: 4 banner tĩnh khi chưa có behavior, ≥3 job gợi ý thì hiện tối đa 9 job card (US-01)
+### TC-255 — Trang chủ khách vãng lai: 4 banner tĩnh khi chưa có behavior, ≥3 job gợi ý thì hiện tối đa 9 job card (US-01)
 
 - **AC:** AC-023 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Decision table
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -239,7 +239,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Tìm kiếm 1 từ khoá và mở 1 job, quay lại trang chủ | Nếu engine trả ≥3 job: hiển thị tối đa 9 job card, không carousel/phân trang, kèm CTA (tiêu chí 1.2) |
 | 3 | Bấm banner/CTA/job card | Điều hướng sang Personalized page và yêu cầu đăng nhập (tiêu chí 1.4, US-06) |
 
-### TC-229 — Trang chủ đã đăng nhập: tiêu đề "Việc làm dành riêng cho {Tên user}" và điều hướng theo Job Goal (US-02)
+### TC-256 — Trang chủ đã đăng nhập: tiêu đề "Việc làm dành riêng cho {Tên user}" và điều hướng theo Job Goal (US-02)
 
 - **AC:** AC-023 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Decision table
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -251,7 +251,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 1 | Mở trang chủ | Section hiển thị tiêu đề "Việc làm dành riêng cho {Tên user}" và tối đa 9 job card (tiêu chí 2.2, 2.5) |
 | 2 | Bấm CTA của section | Vào thẳng Personalized page, hiển thị danh sách việc (US-08), không có Mini-onboarding |
 
-### TC-230 — Mobile web: tiêu đề section luôn là "Việc làm dành riêng cho bạn" (US-02 tiêu chí 2.5)
+### TC-257 — Mobile web: tiêu đề section luôn là "Việc làm dành riêng cho bạn" (US-02 tiêu chí 2.5)
 
 - **AC:** AC-023 | **Nền tảng:** Mobile web | **Ưu tiên:** P2 | **Kỹ thuật:** UI rule
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -262,7 +262,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 |---|---|---|
 | 1 | Mở trang chủ Mobile web | Tiêu đề cố định "Việc làm dành riêng cho bạn", không chèn tên user, không vỡ bố cục |
 
-### TC-231 — Toast gợi ý khám phá hiện khi cuộn khuất header, tự ẩn khi card đầu chạm viewport, 1 lần/phiên (US-03)
+### TC-258 — Toast gợi ý khám phá hiện khi cuộn khuất header, tự ẩn khi card đầu chạm viewport, 1 lần/phiên (US-03)
 
 - **AC:** AC-023 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** State transition / Session
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -277,7 +277,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 3 | Cuộn lên rồi xuống lại trong cùng phiên | Toast không hiện lại (tiêu chí 3.1, 3.3) |
 | 4 | Mở phiên mới (context mới) và lặp lại bước 1 | Toast được phép hiện lại |
 
-### TC-232 — CTA ở section "Việc làm dành riêng cho bạn" trang Search dẫn về Personalized page (US-04)
+### TC-259 — CTA ở section "Việc làm dành riêng cho bạn" trang Search dẫn về Personalized page (US-04)
 
 - **AC:** AC-023 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** Entry point
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -290,7 +290,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Người dùng đã đăng nhập bấm CTA | Vào thẳng Personalized page theo US-07/US-08 |
 | 3 | Quan sát danh sách kết quả tìm kiếm | Không thay đổi so với trước khi có CTA (tiêu chí 4.3) |
 
-### TC-233 — Entry point mới ở menu "Việc làm" và menu dưới Avatar (US-11)
+### TC-260 — Entry point mới ở menu "Việc làm" và menu dưới Avatar (US-11)
 
 - **AC:** AC-023 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** Entry point
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -303,7 +303,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Bấm mục đó | Mở Personalized page |
 | 3 | Mở menu dưới Avatar | Có mục tương tự ngay dưới "Quản lý việc làm", bấm vào mở Personalized page |
 
-### TC-234 — Thoát giữa chừng Mini-onboarding, lần sau vào thẳng danh sách việc (lưu nháp tức thì, tiêu chí 7.2)
+### TC-261 — Thoát giữa chừng Mini-onboarding, lần sau vào thẳng danh sách việc (lưu nháp tức thì, tiêu chí 7.2)
 
 - **AC:** AC-024 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Lưu nháp / Session
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -317,7 +317,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Đóng tab / rời trang | — |
 | 3 | Mở lại Personalized page | Không hiện Mini-onboarding; hiển thị danh sách việc (US-08) và section hỏi bổ sung Lương, Vị trí (tiêu chí 8.2) |
 
-### TC-235 — Chuyển bước Mini-onboarding không reload trang và tiêu đề dynamic loop (tiêu chí 12.6, 12.7)
+### TC-262 — Chuyển bước Mini-onboarding không reload trang và tiêu đề dynamic loop (tiêu chí 12.6, 12.7)
 
 - **AC:** AC-024 | **Nền tảng:** Desktop | **Ưu tiên:** P3 | **Kỹ thuật:** UI behaviour
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -331,7 +331,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Bấm Tiếp theo ở câu 1 và câu 2 | Không có request điều hướng toàn trang (document); chỉ đổi nội dung câu hỏi |
 | 3 | Bấm Hoàn tất ở câu 3 | Trang fetch lại và hiển thị danh sách việc gợi ý |
 
-### TC-236 — Personalized page hiển thị 30 job card mỗi trang và phân trang chuẩn (US-08)
+### TC-263 — Personalized page hiển thị 30 job card mỗi trang và phân trang chuẩn (US-08)
 
 - **AC:** AC-025 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Phân tích giá trị biên
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -344,7 +344,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Chuyển sang trang 2 | Trang 2 hiển thị job khác trang 1, không trùng |
 | 3 | Quay lại trang 1 | Danh sách giống lần đầu |
 
-### TC-237 — Ba chế độ sắp xếp Liên quan nhất / Lương cao nhất / Mới nhất (US-09)
+### TC-264 — Ba chế độ sắp xếp Liên quan nhất / Lương cao nhất / Mới nhất (US-09)
 
 - **AC:** AC-025 | **Nền tảng:** Desktop | **Ưu tiên:** P1 | **Kỹ thuật:** Sắp xếp / Data
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
@@ -358,7 +358,7 @@ Dựng từ các nhánh "Chưa phủ"/"Đã quy hoạch" trong requirement. Bư�
 | 2 | Chọn "Lương cao nhất" | Lương tối đa của các job giảm dần |
 | 3 | Chọn "Mới nhất" | Thời gian đăng tin giảm dần, khớp logic "Mới nhất" ở trang Search |
 
-### TC-238 — Bỏ qua câu hỏi bổ sung thì section hỏi vẫn hiện lại ở lần tải sau (tiêu chí 8.4)
+### TC-265 — Bỏ qua câu hỏi bổ sung thì section hỏi vẫn hiện lại ở lần tải sau (tiêu chí 8.4)
 
 - **AC:** AC-026 | **Nền tảng:** Desktop | **Ưu tiên:** P2 | **Kỹ thuật:** State transition
 - **Automation:** Chưa | **Trạng thái expected:** Confirmed
