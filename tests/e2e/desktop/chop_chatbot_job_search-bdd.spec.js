@@ -75,7 +75,8 @@ test.describe('Feature: Người dùng tìm việc qua Chop AI chatbot @auth @ch
     await test.step('And Người dùng lọc theo ngành nghề và xóa bộ lọc', async () => {
       await chopChatbot.openIndustryFilter();
       await chopChatbot.capture('modal_industry_filter_opened');
-      await chopChatbot.selectIndustry(chatbotData.industryOption);
+      // Panel Occupation mở ra đã điền sẵn title từ câu chat → xoá ô tìm kiếm, gõ title khác rồi chọn.
+      await chopChatbot.occupationHelper.selectOccupation(chatbotData.industryOption);
       await chopChatbot.confirmFilter();
       await chopChatbot.capture('industry_filter_applied');
       // Xóa bộ lọc ngành nghề

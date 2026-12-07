@@ -141,15 +141,16 @@ class AppliedJobsHelper {
    */
   async goToPageContaining(jobBlocks, maxPages = 5) {
     const list = this.owner.appliedJobsList;
-    const firstRow = list.locator('tbody tr').first();
+    // So cả nội dung danh sách: desktop là bảng <tr>, Mobile Web là thẻ <div> (không có tbody tr).
+    const listText = () => list.innerText().catch(() => '');
     for (let pageNo = 1; pageNo < maxPages; pageNo += 1) {
       const found = await jobBlocks.first().waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
       if (found) return;
       const next = this.owner.page.locator('a[rel="next"][data-page]').first();
       if (!(await next.isVisible().catch(() => false))) return;
-      const before = await firstRow.innerText().catch(() => '');
+      const before = await listText();
       await next.click();
-      await expect(firstRow, 'Danh sách phải chuyển sang trang kế tiếp').not.toHaveText(before, { timeout: 10000 });
+      await expect.poll(listText, { message: 'Danh sách phải chuyển sang trang kế tiếp', timeout: 10000 }).not.toBe(before);
     }
   }
 }
