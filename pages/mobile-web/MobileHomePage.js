@@ -31,6 +31,16 @@ class MobileHomePage extends HomePage {
     await this.closeNavigationPopups();
   }
 
+  /**
+   * Mở trang chủ nhưng giữ nguyên modal Onboarding Home (cũng là #common__modal) để test kiểm tra
+   * được nó; chỉ đóng popup mở app. `navigate()` thì đóng mọi popup che màn hình.
+   */
+  async navigateKeepingOnboarding(relativeUrl = '/') {
+    await super.navigate(relativeUrl);
+    await this.expectHomepageVisible();
+    await this.closePopupIfVisible(this.appInstallPopup, this.appInstallPopupCloseBtn, 'popup mở app');
+  }
+
   async closeNavigationPopups() {
     await this.closePopupIfVisible(this.appInstallPopup, this.appInstallPopupCloseBtn, 'popup mở app');
     await this.closePopupIfVisible(this.commonPopup, this.commonPopupCloseBtn, 'common modal');
