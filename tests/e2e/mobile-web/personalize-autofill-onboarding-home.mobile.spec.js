@@ -41,29 +41,23 @@ test.describe('Mobile Feature: Đồng bộ dữ liệu tiêu chí giữa Onboar
 
     await test.step('When Người dùng điều hướng quay lại màn hình Trang chủ trên mobile', async () => {
       // Điều hướng về Trang chủ để kiểm tra tác động đồng bộ luồng Onboarding Home
-      await homePage.navigate();
-      await page.waitForLoadState('domcontentloaded');
-      await homePage.expectHomepageVisible();
+      // Không dùng navigate(): nó đóng mọi #common__modal, gồm cả modal Onboarding Home cần kiểm tra
+      await homePage.navigateKeepingOnboarding();
     });
 
     await test.step('Then Các thông tin đã chọn từ Onboarding mini được autofill hoặc đồng bộ trạng thái ở Onboarding Home mobile', async () => {
       // Chờ modal Onboarding Home xuất hiện (nếu có)
       const isOnboardingHomeVisible = await onboardingPopup.modal
-        .waitFor({ state: 'visible', timeout: 7000 })
+        .waitFor({ state: 'visible', timeout: 15000 })
         .then(() => true)
         .catch(() => false);
 
       if (isOnboardingHomeVisible) {
-        // Do Mini-onboarding đã lưu địa điểm (TP.HCM), Onboarding Home tự động nhảy đến Bước 2 (Ngành nghề)
-        // hoặc hiển thị các trường tiêu chí đồng bộ tương ứng
-        const syncIndicator = onboardingPopup.step2Title
-          .or(onboardingPopup.industryDropdown)
-          .or(onboardingPopup.modal.getByText(/2\/5 câu hỏi/i))
-          .or(onboardingPopup.hcmLocationBtn)
-          .or(onboardingPopup.jobTitleInput)
-          .or(onboardingPopup.salaryOption1);
-
-        await expect(syncIndicator.first()).toBeVisible({ timeout: 10000 });
+        // Mini-onboarding đã lưu địa điểm (TP.HCM) nên Onboarding Home bỏ qua Bước 1 và mở thẳng
+        // Bước 2/5 (Ngành nghề) — đã xác nhận trên máy Android thật 08/12/2026.
+        await expect(onboardingPopup.step2Title).toBeVisible({ timeout: 10000 });
+        // Không assert step1Title hidden: các bước là slide của carousel, Bước 1 vẫn nằm trong DOM với kích thước thật.
+        await expect(onboardingPopup.modal.getByText(/2\/5 câu hỏi/i)).toBeVisible();
         await onboardingPopup.capture('03_mobile_onboarding_home_autofill_verified');
       } else {
         // Hệ thống đã đồng bộ tiêu chí từ Onboarding mini vào hồ sơ nên không hiển thị lại câu hỏi trùng lặp tại Home
