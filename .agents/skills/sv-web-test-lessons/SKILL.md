@@ -27,6 +27,10 @@ tái hiện được và biết nguyên nhân gốc; không ghi credential hay d
   (dotenv không ghi đè biến đã set) → mọi test `@auth` mất phiên; suite tổng hợp (`smoke-all`) từng
   chạy toàn repo vì UI không mở rộng suite con (server nay nhận diện suite theo `suiteLabel`). Đã sửa ở `dashboard/services/runnerService.js`,
   `dashboard/routes/runnerRoutes.js`, `scripts/lib/suiteRunnerHelper.js`.
+- **Tên nút có ký tự icon font (2026-12-03):** nút như "Ứng tuyển ngay" trên chi tiết tin mobile có
+  accessible name `"<glyph svicon> Ứng tuyển ngay"` (ký tự private-use, không phải khoảng trắng) →
+  regex `^\s*Ứng tuyển` không khớp dù UI đúng. Dùng `/^[^\p{L}\p{N}]*(Ứng tuyển…)\s*$/iu`.
+  File: `pages/mobile-web/MobileJobSearchPage.js` (`expectJobDetailOpened`).
 - Mỗi worker tự đăng ký một tài khoản mới (email + SĐT ngẫu nhiên); test trong cùng worker dùng chung
   tài khoản đó. Đừng quy fail cho "dùng chung tài khoản" giữa các worker.
 - Không chạy lại test fail trước khi sao lưu `test-results/.../<test>/` — Playwright xoá thư mục
