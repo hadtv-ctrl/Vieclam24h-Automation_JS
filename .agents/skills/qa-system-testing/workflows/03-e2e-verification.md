@@ -69,7 +69,7 @@ Khi phát hiện một test fail hoặc hành vi bất thường, **bắt buộc
 1. **Bước 4.1 — Loại trừ lỗi do Test Script / Môi trường:**
    - Kiểm tra xem lỗi có phải do sai locator, thiếu `await`, bấm khi trang chưa hydrate, dữ liệu test bị trùng từ lần chạy trước, hay cấu hình thiếu biến môi trường không. Nếu do test $\to$ sửa test ngay, **cấm báo là bug của ứng dụng**.
 2. **Bước 4.2 — Xác minh khả năng tái hiện (Reproducibility Verification):**
-   - Chạy lại kịch bản trong trạng thái sạch (`npx playwright test <spec> --repeat-each=3` hoặc gọi lại API độc lập). Chỉ khi lỗi tái hiện nhất quán mới được công nhận là **Confirmed Bug (`BUG-xx`)**.
+   - Chạy lại kịch bản trong trạng thái sạch: **2 lần liên tiếp** (`npx playwright test <spec> --repeat-each=2`) cho bug deterministic, **3 lần** (`--repeat-each=3`) cho bug intermittent/flaky, hoặc gọi lại API độc lập. Chỉ khi lỗi tái hiện nhất quán mới được công nhận là **Confirmed Bug (`BUG-xx`)**.
 3. **Bước 4.3 — Bằng chứng kép & Trình bày Báo cáo Bug (Dual Proof):**
    - **Mục mô tả tình huống:** Đặt tên đúng là **`Bối cảnh nghiệp vụ`** (ngắn gọn, tự nhiên, dễ hình dung tác động tới người dùng/hệ thống).
    - **Bằng chứng thực thi:** Log từ `runtimeTrap`, cURL/HTTP status & payload thực tế, kết quả truy vấn DB thực tế so với mong đợi.
@@ -88,7 +88,7 @@ Nếu task có checklist test case (`test-cases/REQ-xxx-*.md`, Jira issue hoặc
 ---
 
 ### Bước 5: Chạy Cổng Kiểm Chứng Cuối & Tự Review Giới Hạn Code (Final Quality & Modularity Gates)
-Sau khi cập nhật spec, Page Object, fixture, test case hoặc requirement, bắt buộc tự kiểm tra giới hạn kích thước code (Rule 15: spec có trần 800 dòng, vùng vàng từ 640 và spec mới/được bổ sung giữ dưới 640; Page Object / Fixture / Support / Data / `ApiClient` trong `tests/` có trần 250, vùng vàng từ 200; Service ngoài `tests/` có trần 200, vùng vàng từ 160; Utils ngoài `tests/` có trần 150, vùng vàng từ 120; dòng đơn $\le 500$ ký tự, trung bình dòng $\le 100$ ký tự, không để file `.ai-test.`/`.scratch.`) và chạy tuần tự:
+Sau khi cập nhật spec, Page Object, fixture, test case hoặc requirement, bắt buộc tự kiểm tra giới hạn kích thước code theo nguồn chuẩn tại `.github/copilot-instructions.md` (Rule 15) và chạy tuần tự:
 1. Trong `playwright/`: `npm run verify` (đảm bảo pass TypeScript, ESLint `max-lines`/`max-len`, `limits` và `playwright test --list`).
 2. Ở thư mục gốc:
    ```bash
